@@ -1,10 +1,10 @@
-import { card } from '../../components/ui';
 import { monthGrid, type DayStatus } from '../../domain/calendar';
 import { today } from '../../domain/dates';
 import { useDays } from './useDays';
 import { dateLocale } from '../../i18n';
 
-const CELL: Record<DayStatus, string> = { done: 'bg-green-500', rest: 'bg-neutral-800/70' };
+// The month view's day looks, on small squares.
+const CELL: Record<DayStatus, string> = { done: 'ui-day-done', rest: 'ui-day-idle' };
 
 /**
  * The whole year at a glance: twelve small month grids. A day with a workout is green
@@ -16,7 +16,7 @@ export default function YearView({ year, onPickMonth }: { year: number; onPickMo
   const now = today();
 
   return (
-    <section className={`${card} grid grid-cols-3 gap-x-3 gap-y-5 p-3`}>
+    <div className="grid grid-cols-3 gap-x-3 gap-y-5">
       {Array.from({ length: 12 }, (_, m) => (
         <button key={m} className="flex flex-col gap-1.5 text-left" onClick={() => onPickMonth(m)}>
           <span className="text-xs font-semibold text-neutral-300">
@@ -26,7 +26,7 @@ export default function YearView({ year, onPickMonth }: { year: number; onPickMo
             {monthGrid(year, m).map((date, i) => (
               <span
                 key={date ?? `pad${i}`}
-                className={`aspect-square rounded-[3px] ${
+                className={`aspect-square rounded-[4px] ${
                   date === null ? '' : CELL[status.get(date) ?? 'rest']
                 } ${date === now ? 'outline outline-1 outline-white' : ''}`}
               />
@@ -34,6 +34,6 @@ export default function YearView({ year, onPickMonth }: { year: number; onPickMo
           </span>
         </button>
       ))}
-    </section>
+    </div>
   );
 }

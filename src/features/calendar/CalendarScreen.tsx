@@ -43,13 +43,16 @@ export default function CalendarScreen() {
   const byDate = new Map(days?.map((d) => [d.date, d]));
   const day = today();
 
-  const shift = (n: number) =>
-    view === 'year'
-      ? setMonth(({ y, m }) => ({ y: y + n, m }))
-      : setMonth(({ y, m }) => ({
-          y: m + n < 0 ? y - 1 : m + n > 11 ? y + 1 : y,
-          m: (m + n + 12) % 12,
-        }));
+  // Which side the new month / year slides in from; none until one is changed.
+  const [slide, setSlide] = useState('');
+  const shift = (n: number) => {
+    setSlide(n > 0 ? 'slide-next' : 'slide-prev');
+    setMonth(({ y, m }) =>
+      view === 'year'
+        ? { y: y + n, m }
+        : { y: m + n < 0 ? y - 1 : m + n > 11 ? y + 1 : y, m: (m + n + 12) % 12 },
+    );
+  };
 
   const done = days?.filter((d) => d.status === 'done').length ?? 0;
 
@@ -67,50 +70,39 @@ export default function CalendarScreen() {
 
       <div className="flex gap-2">
         {(['month', 'year'] as const).map((v) => (
-          <button key={v} className={`${btn.chip(view === v)} flex-1`} onClick={() => setView(v)}>
+          <button key={v} className={`${btn.chip(view === v)} flex-1`} onClick={() => (setSlide(''), setView(v))}>
             {t(`calendar.${v}`)}
           </button>
         ))}
       </div>
 
-      {view === 'year' && (
-        <>
-          <div className="flex items-center justify-between">
-            <button className={btn.icon} onClick={() => shift(-1)} aria-label={t('calendar.prevYear')}>
-              <Icon name="back" />
-            </button>
-            <span className="font-semibold">{month.y}</span>
-            <button className={btn.icon} onClick={() => shift(1)} aria-label={t('calendar.nextYear')}>
-              <Icon name="chevronRight" />
-            </button>
-          </div>
-          <YearView
-            year={month.y}
-            onPickMonth={(m) => {
-              setMonth({ y: month.y, m });
-              setView('month');
-            }}
-          />
-        </>
-      )}
-
-      {view === 'month' && (
-        <>
-          <section className={`${card} p-3`}>
-            <div className="mb-3 flex items-center justify-between">
-              <button className={btn.icon} onClick={() => shift(-1)} aria-label={t('calendar.prevMonth')}>
-                <Icon name="back" />
-              </button>
-              <span className="font-semibold">
-                {new Date(month.y, month.m).toLocaleDateString(dateLocale(), {
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </span>
-              <button className={btn.icon} onClick={() => shift(1)} aria-label={t('calendar.nextMonth')}>
-                <Icon name="chevronRight" />
-              </button>
-            </div>
+      {/* One card for both views, with the arrows inside. */}
+      <section className={`${card} overflow-hidden p-3`}>
+        <div className="mb-3 flex items-center justify-between">
+          <button className={btn.icon} onClick={() => shift(-1)} aria-label={t(view === 'year' ? 'calendar.prevYear' : 'calendar.prevMonth')}>
+            <Icon name="back" />
+          </button>
+          <span className="font-semibold">
+            {view === 'year'
+              ? month.y
+              : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
+          </span>
+          <button className={btn.icon} onClick={() => shift(1)} aria-label={t(view === 'year' ? 'calendar.nextYear' : 'calendar.nextMonth')}>
+            <Icon name="chevronRight" />
+          </button>
+        </div>
+        {/* keyed: a new month / year is a new element, which replays the animation */}
+        <div key={view === 'year' ? month.y : first} className={slide}>
+          {view === 'year' ? (
+            <YearView
+              year={month.y}
+              onPickMonth={(m) => {
+                setSlide('');
+                setMonth({ y: month.y, m });
+                setView('month');
+              }}
+            />
+          ) : (
             <div className="grid grid-cols-7 gap-1.5 text-center">
               {t('calendar.weekdays').split(' ').map((d, i) => (
                 <span key={i} className="pb-1 text-[11px] font-semibold text-neutral-500">
@@ -148,16 +140,18 @@ export default function CalendarScreen() {
                 );
               })}
             </div>
-          </section>
+          )}
+        </div>
+      </section>
 
-          <section className="flex flex-col gap-2">
-            <SectionTitle>{t('calendar.thisMonth')}</SectionTitle>
-            <div className={`${card} p-4 text-center`}>
-              <div className="text-2xl font-bold text-green-500">{done}</div>
-              <div className="text-xs text-neutral-400">{t('status.done')}</div>
-            </div>
-          </section>
-        </>
+      {view === 'month' && (
+        <section className="flex flex-col gap-2">
+          <SectionTitle>{t('calendar.thisMonth')}</SectionTitle>
+          <div className={`${card} p-4 text-center`}>
+            <div className="text-2xl font-bold text-green-500">{done}</div>
+            <div className="text-xs text-neutral-400">{t('status.done')}</div>
+          </div>
+        </section>
       )}
 
       {open && byDate.get(open) && <DaySheet day={byDate.get(open)!} onClose={() => setOpen(null)} />}

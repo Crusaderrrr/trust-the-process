@@ -98,8 +98,13 @@ body {
 .sheet-up { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes fade-in { from { opacity: 0; } }
 .fade-in { animation: fade-in 0.2s ease-out; }
+/* the sheet's slide, sideways: calendar month / year changes */
+@keyframes slide-next { from { transform: translateX(100%); } }
+@keyframes slide-prev { from { transform: translateX(-100%); } }
+.slide-next { animation: slide-next 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.slide-prev { animation: slide-prev 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .pop, .sheet-up, .fade-in, .shake { animation: none; }
+  .pop, .sheet-up, .fade-in, .shake, .slide-next, .slide-prev { animation: none; }
 }
 
 /* iOS zooms into inputs with font-size < 16px; inputs must stay selectable. */
