@@ -7,12 +7,14 @@ import { useDbQuery, useNow } from './hooks/useDbQuery';
 import SyncBadge from './components/SyncBadge';
 import UpdateBanner from './components/UpdateBanner';
 import { refreshLastSets } from './repositories/lastSets';
-import { getActiveWorkout } from './repositories/workouts';
+import { deleteWorkout, getActiveWorkout } from './repositories/workouts';
 import TodayScreen from './features/today/TodayScreen';
 import HistoryScreen from './features/history/HistoryScreen';
 import { EditWorkoutScreen, WorkoutDetailScreen } from './features/history/WorkoutDetailScreen';
 import CalendarScreen from './features/calendar/CalendarScreen';
 import ProfileScreen from './features/profile/ProfileScreen';
+import ExercisesScreen from './features/exercises/ExercisesScreen';
+import SettingsScreen from './features/settings/SettingsScreen';
 import ExerciseProgressScreen from './features/progress/ExerciseProgressScreen';
 import ActiveWorkoutScreen from './features/workout/ActiveWorkoutScreen';
 import { t } from './i18n';
@@ -30,7 +32,7 @@ export default function App() {
   return (
     <div className={`flex h-full flex-col ${fullScreen ? '' : 'pt-[env(safe-area-inset-top)]'}`}>
       {/* Logging screens manage their own scrolling (fixed header + scrolling body). */}
-      <main className={fullScreen ? 'min-h-0 flex-1' : 'scroll-area min-h-0 flex-1 px-4 pt-3 pb-36'}>
+      <main className={fullScreen ? 'min-h-0 flex-1' : 'scroll-area min-h-0 flex-1 overflow-x-hidden px-4 pt-3 pb-36'}>
         <Routes>
           <Route path="/" element={<TodayScreen />} />
           <Route path="/workout" element={<ActiveWorkoutScreen />} />
@@ -39,9 +41,9 @@ export default function App() {
           <Route path="/history/:id/edit" element={<EditWorkoutScreen />} />
           <Route path="/calendar" element={<CalendarScreen />} />
           <Route path="/profile" element={<ProfileScreen />} />
-          <Route path="/exercises" element={<ProfileScreen />} />
+          <Route path="/exercises" element={<ExercisesScreen />} />
           <Route path="/exercises/:id" element={<ExerciseProgressScreen />} />
-          <Route path="/settings" element={<ProfileScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -64,17 +66,23 @@ function ActiveWorkoutBar() {
   const now = useNow();
   if (!active) return null;
   return (
-    <Link
-      to="/workout"
-      className="pointer-events-auto mx-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-green-500 px-4 py-2.5 text-neutral-950 shadow-lg shadow-black/40"
-    >
-      <Icon name="dumbbell" className="h-5 w-5" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{active.title}</span>
-        <span className="text-xs font-medium opacity-75">{t('workout.inProgress')}</span>
-      </span>
-      <span className="font-semibold tabular-nums">{formatClock((now - Date.parse(active.startedAt)) / 1000)}</span>
-      <Icon name="chevronRight" className="h-5 w-5" />
-    </Link>
+    <div className="pointer-events-auto mx-auto flex w-full max-w-md items-center rounded-2xl bg-green-500 text-neutral-950 shadow-lg shadow-black/40">
+      <Link to="/workout" className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-4">
+        <Icon name="dumbbell" className="h-5 w-5" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{active.title}</span>
+          <span className="text-xs font-medium opacity-75">{t('workout.inProgress')}</span>
+        </span>
+        <span className="font-semibold tabular-nums">{formatClock((now - Date.parse(active.startedAt)) / 1000)}</span>
+        <Icon name="chevronRight" className="h-5 w-5" />
+      </Link>
+      <button
+        className="mx-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl active:bg-black/15"
+        onClick={() => confirm(t('editor.discardConfirm')) && void deleteWorkout(active.id)}
+        aria-label={t('editor.discard')}
+      >
+        <Icon name="delete" className="h-5 w-5" />
+      </button>
+    </div>
   );
 }

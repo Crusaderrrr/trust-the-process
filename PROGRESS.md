@@ -258,3 +258,23 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Profile shows the username, workout count, total volume and time, first workout date
 - [x] Russian start button says just "Начать" (English unchanged)
 - [ ] Check in the browser and on the phone
+
+## 0.11.1 — Glass in the workout screen
+- [x] Exercise "…" menu and the rest-timer bar are glass; set rows take the card background, their fields and tick are glass; so are the grip and rest badges and the grip dropdown
+- [ ] Check in the browser and on the phone
+
+## 0.12.0 — Slide animations, discard from the mini bar
+- [x] The workout screen slides up when opened and down when minimized; sheets (exercise picker included) slide down on close, a bit faster than they open; calendar month and year changes slide sideways. Month and year views share one card with the arrows inside; year days use the month's look
+- [x] The "Workout in progress" bar has a delete button (asks first)
+- [ ] Check in the browser and on the iPhone
+
+## 0.12.0 — Muscle distribution
+- [x] Profile shows a hexagon of sets per muscle group (back, chest, core, shoulders, arms, legs) for 1 month / 3 months / 1 year / all, against the period before, with workouts, duration, volume and sets (EN + RU)
+- [x] Muscles come from the library entry's primary muscles, else the exercise's own group; cardio and unlinked full-body exercises fill no corner
+- [ ] Check in the browser and on the phone
+
+## 0.12.0 — Profile avatar
+- [x] Avatar on the profile, tap to change; stored per account (migration 016)
+- [x] Profile totals show workouts and time only
+- [x] The Profile | Exercises | Settings switch is gone: Settings is a gear on the profile, Exercises a row; both pages have Back. Exercises and Settings slide in from the right and back out on Back; the gear sits on its own row
+- [ ] Check in the browser and on the phone; 016 must run on the deployed DB

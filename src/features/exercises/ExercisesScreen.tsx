@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
-import { btn, PageHeader } from '../../components/ui';
+import { useSidePage } from '../../components/useSidePage';
+import { BackButton, btn, PageHeader } from '../../components/ui';
 import ExerciseList from './ExerciseList';
 import NewExerciseSheet from './NewExerciseSheet';
 import { t } from '../../i18n';
@@ -10,9 +11,11 @@ export default function ExercisesScreen() {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const [archived, setArchived] = useState(false);
+  const { ref: pageRef, className: slideIn, slideOut } = useSidePage();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={pageRef} className={`flex flex-col gap-4 ${slideIn}`}>
+      <BackButton onBack={slideOut} />
       <PageHeader
         title={archived ? t('exercise.archived') : t('tab.exercises')}
         action={

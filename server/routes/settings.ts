@@ -43,5 +43,20 @@ export function settingsRoutes(sql: Sql) {
     return c.json({ ok: true });
   });
 
+  app.get('/avatar', async (c) => {
+    const rows = await sql<{ avatar: string | null }[]>`SELECT avatar FROM user_settings WHERE user_id = ${userId(c)}`;
+    return c.json({ avatar: rows[0]?.avatar ?? null });
+  });
+
+  app.put('/avatar', async (c) => {
+    // the client sends a ~40 KB JPEG; the cap leaves plenty of room
+    const { data, error } = await parseBody(c, z.object({ avatar: z.string().startsWith('data:image/jpeg;base64,').max(300_000) }));
+    if (error) return error;
+    await sql`
+      INSERT INTO user_settings (user_id, avatar) VALUES (${userId(c)}, ${data.avatar})
+      ON CONFLICT (user_id) DO UPDATE SET avatar = excluded.avatar`;
+    return c.json({ ok: true });
+  });
+
   return app;
 }

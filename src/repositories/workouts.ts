@@ -1,7 +1,7 @@
 import { api, isNetworkError } from '../api/client';
 import { parseLocalDate, today } from '../domain/dates';
 import type { Rating } from '../domain/checkIn';
-import { type Grip } from '../domain/exercises';
+import { type Grip, type MuscleGroup } from '../domain/exercises';
 import type { CompletedValues, SetType, SetValues } from '../domain/sets';
 import * as doc from '../domain/workoutDoc';
 import type { Workout, WorkoutDetail } from '../domain/workoutDoc';
@@ -142,7 +142,7 @@ export async function finalizeWorkout(
 // ---- lists (always from the server) ----
 
 export type HistoryItem = Workout & {
-  exercises: { name: string; sets: number; grip: Grip | null }[];
+  exercises: { name: string; sets: number; grip: Grip | null; groups: MuscleGroup[] }[];
   volume: number;
 };
 

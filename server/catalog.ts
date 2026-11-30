@@ -73,6 +73,13 @@ const MUSCLES: Record<string, MuscleGroup> = {
   quadratus_lumborum: 'core',
 };
 
+/** The groups an exercise targets: its catalog entry's primary muscles, else the exercise's own group. */
+export function targetGroups(own: string, primary: string[] | null): string[] {
+  if (own === 'cardio') return [own];
+  const groups = [...new Set((primary ?? []).flatMap((m) => MUSCLES[m] ?? []))];
+  return groups.length ? groups : [own];
+}
+
 export function toMuscleGroup(primary: string[], category: string): MuscleGroup {
   if (category === 'cardio') return 'cardio';
   if (category === 'olympic' || category === 'plyometrics') return 'full_body';

@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { importCatalog, syncLibrary, toEquipment, toMuscleGroup } from './catalog.js';
+import { importCatalog, syncLibrary, targetGroups, toEquipment, toMuscleGroup } from './catalog.js';
 import { migrate, type Sql } from './db.js';
 import { seedExercises } from './seed.js';
 import { tempSchema } from './test-db.js';
@@ -115,6 +115,12 @@ describe('catalog sync', () => {
 });
 
 describe('dataset mapping', () => {
+  it('targets the catalog primary muscles, else the exercise own group', () => {
+    expect(targetGroups('full_body', ['latissimus_dorsi', 'rhomboids', 'biceps_brachii'])).toEqual(['back', 'biceps']);
+    expect(targetGroups('chest', null)).toEqual(['chest']);
+    expect(targetGroups('cardio', ['quadriceps'])).toEqual(['cardio']);
+  });
+
   it('maps muscles and equipment to the app categories', () => {
     expect(toMuscleGroup(['rhomboids'], 'strength')).toBe('back');
     expect(toMuscleGroup(['quadriceps'], 'olympic')).toBe('full_body');

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import Icon from '../../components/Icon';
+import { useSidePage } from '../../components/useSidePage';
 import Sheet from '../../components/Sheet';
-import { btn, card, PageHeader, Row, SectionTitle } from '../../components/ui';
+import { BackButton, btn, card, PageHeader, Row, SectionTitle } from '../../components/ui';
 import { today } from '../../domain/dates';
 import { formatRest, REST_OPTIONS } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
@@ -22,6 +23,7 @@ export default function SettingsScreen() {
   const [importMsg, setImportMsg] = useState('');
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const { ref: pageRef, className: slideIn, slideOut } = useSidePage();
 
   async function runImport(file: File) {
     setImporting(true);
@@ -63,7 +65,8 @@ export default function SettingsScreen() {
     }
   }
   return (
-    <div className="flex flex-col gap-5">
+    <div ref={pageRef} className={`flex flex-col gap-5 ${slideIn}`}>
+      <BackButton onBack={slideOut} />
       <PageHeader title={t('tab.settings')} />
 
       <section className="flex flex-col gap-2">

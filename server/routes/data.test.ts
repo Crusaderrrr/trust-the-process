@@ -350,6 +350,16 @@ describe('workouts', () => {
   });
 });
 
+describe('avatar', () => {
+  it('is stored per user and must be a JPEG data URL', async () => {
+    const avatar = 'data:image/jpeg;base64,AAAA';
+    expect((await call('PUT', '/api/settings/avatar', ann, { avatar })).status).toBe(200);
+    expect((await call('GET', '/api/settings/avatar', ann)).json).toEqual({ avatar });
+    expect((await call('GET', '/api/settings/avatar', bob)).json).toEqual({ avatar: null });
+    expect((await call('PUT', '/api/settings/avatar', ann, { avatar: 'https://example.com/a.jpg' })).status).toBe(400);
+  });
+});
+
 describe('history, calendar and progress', () => {
   it('lists finished workouts newest first with per-exercise set counts and volume (warm-ups excluded)', async () => {
     const press = await exerciseId(ann, 'Overhead Press');
@@ -362,7 +372,7 @@ describe('history, calendar and progress', () => {
     await call('PUT', `/api/workouts/${w.id}`, ann, w);
     const { json } = await call('GET', '/api/history', ann);
     expect(json[0]).toMatchObject({ id: w.id, title: 'Press day', volume: 200 });
-    expect(json[0].exercises).toEqual([{ name: 'Overhead Press', sets: 2, grip: null }]);
+    expect(json[0].exercises).toEqual([{ name: 'Overhead Press', sets: 2, grip: null, groups: ['shoulders'] }]);
     const dates = json.map((h: Json) => h.date);
     expect(dates).toEqual([...dates].sort().reverse());
     expect((await call('GET', '/api/history', bob)).json.every((h: Json) => h.id !== w.id)).toBe(true);

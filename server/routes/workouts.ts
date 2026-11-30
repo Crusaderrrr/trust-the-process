@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { targetGroups } from '../catalog.js';
 import type { Sql } from '../db.js';
 import type { Push } from '../push.js';
 import { previousKey, previousSetsMany } from '../previous.js';
@@ -296,14 +297,17 @@ export function historyRoutes(sql: Sql) {
     const workouts = await sql<WorkoutRow[]>`
       SELECT id, title, date, started_at, finished_at, notes, rest_ends_at, rating, feelings, template_id FROM workout
       WHERE user_id = ${uid} AND finished_at IS NOT NULL ORDER BY date DESC, started_at DESC`;
-    const rows = await sql<{ workout_id: string; name: string; grip: string | null; sets: string; volume: number }[]>`
-      SELECT we.workout_id, e.name, we.grip, COUNT(s.id) AS sets,
+    const rows = await sql<
+      { workout_id: string; name: string; muscle_group: string; primary_muscles: string[] | null; grip: string | null; sets: string; volume: number }[]
+    >`
+      SELECT we.workout_id, e.name, e.muscle_group, c.data->'primaryMuscles' AS primary_muscles, we.grip, COUNT(s.id) AS sets,
              COALESCE(SUM(CASE WHEN s.set_type <> 'warmup' THEN s.weight_kg * s.reps END), 0) AS volume
       FROM workout_exercise we
       JOIN exercise e ON e.id = we.exercise_id
       JOIN workout w ON w.id = we.workout_id AND w.finished_at IS NOT NULL AND w.user_id = ${uid}
+      LEFT JOIN catalog_exercise c ON c.id = e.catalog_id
       LEFT JOIN workout_set s ON s.workout_exercise_id = we.id AND s.completed
-      GROUP BY we.id, e.name ORDER BY we.position, we.id`;
+      GROUP BY we.id, e.name, e.muscle_group, c.data ORDER BY we.position, we.id`;
     return c.json(
       workouts.map((w) => {
         const mine = rows.filter((r) => r.workout_id === w.id);
@@ -318,7 +322,12 @@ export function historyRoutes(sql: Sql) {
           rating: w.rating,
           feelings: w.feelings,
           templateId: w.template_id,
-          exercises: mine.map((r) => ({ name: r.name, sets: Number(r.sets), grip: r.grip })),
+          exercises: mine.map((r) => ({
+            name: r.name,
+            sets: Number(r.sets),
+            grip: r.grip,
+            groups: targetGroups(r.muscle_group, r.primary_muscles),
+          })),
           volume: mine.reduce((a, r) => a + r.volume, 0),
         };
       }),

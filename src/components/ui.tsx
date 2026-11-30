@@ -32,10 +32,10 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function BackButton({ label = t('common.back') }: { label?: string }) {
+export function BackButton({ label = t('common.back'), onBack }: { label?: string; onBack?: () => void }) {
   const navigate = useNavigate();
   return (
-    <button className="-ml-1.5 inline-flex items-center self-start text-green-500" onClick={() => navigate(-1)}>
+    <button className="-ml-1.5 inline-flex items-center self-start text-green-500" onClick={() => (onBack?.(), navigate(-1))}>
       <Icon name="back" className="h-6 w-6" />
       {label}
     </button>
