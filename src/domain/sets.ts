@@ -1,11 +1,7 @@
+import { t, tn } from '../i18n';
+
 export type SetType = 'normal' | 'warmup' | 'drop' | 'failure';
 export const SET_TYPES: SetType[] = ['normal', 'warmup', 'drop', 'failure'];
-export const SET_TYPE_NAMES: Record<SetType, string> = {
-  normal: 'Normal',
-  warmup: 'Warm-up',
-  drop: 'Drop set',
-  failure: 'Failure',
-};
 
 /**
  * Cardio exercises (treadmill) reuse the columns: `reps` = time in seconds, `weightKg` = 0,
@@ -20,7 +16,7 @@ export type SetValues = {
 };
 export type CompletedValues = { weightKg: number; reps: number; speedKmh: number | null; inclinePct: number | null };
 
-const LETTERS: Record<SetType, string> = { normal: '', warmup: 'W', drop: 'D', failure: 'F' };
+const LETTERS: Record<SetType, string> = { normal: '', warmup: t('setLetter.warmup'), drop: t('setLetter.drop'), failure: t('setLetter.failure') };
 
 /** Hevy-style labels: normal sets are numbered; warm-ups don't advance the counter; W/D/F letters. */
 export function setLabels(types: SetType[]): string[] {
@@ -99,11 +95,13 @@ export function formatSet(s: SetValues, cardio: boolean): string {
   if (cardio) {
     return [
       formatTime(s.reps),
-      s.speedKmh != null && `${formatWeight(s.speedKmh)} km/h`,
+      s.speedKmh != null && t('unit.kmhValue', { v: formatWeight(s.speedKmh) }),
       s.inclinePct != null && `${formatWeight(s.inclinePct)}%`,
     ]
       .filter(Boolean)
       .join(' · ');
   }
-  return s.weightKg ? `${formatWeight(s.weightKg)} kg × ${s.reps}` : `${s.reps} reps`;
+  return s.weightKg
+    ? t('unit.kgReps', { v: formatWeight(s.weightKg), reps: s.reps })
+    : tn(s.reps, 'unit.reps');
 }

@@ -1,6 +1,7 @@
 import { notifyChange } from './events';
+import { lang, t, tMaybe } from '../i18n';
 
-/** Thrown for any non-2xx answer; `message` is the server's user-facing text when it sent one. */
+/** Thrown for any non-2xx answer; `message` is user-facing: the UI-language text for the server's error code if there is one, else the server's own text. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -23,7 +24,11 @@ export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   });
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    const message = (data as { message?: string } | null)?.message ?? `Request failed (${res.status})`;
+    const body = data as { error?: string; message?: string } | null;
+    // Validation details only exist in English; other languages get a generic line.
+    const generic = body?.error === 'invalid_input' && lang !== 'en' ? t('error.invalidInput') : undefined;
+    const message =
+      generic ?? (body?.error && tMaybe(`error.${body.error}`)) ?? body?.message ?? t('error.status', { status: res.status });
     throw new ApiError(res.status, message);
   }
   // Saving a workout document changes nothing on screen (the local copy is the truth; every edit already

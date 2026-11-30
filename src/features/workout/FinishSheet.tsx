@@ -10,6 +10,7 @@ import { finishedAtFor, formatDuration, summarize } from '../../domain/workout';
 import { useDbQuery, useNow } from '../../hooks/useDbQuery';
 import { sessionsByExercise } from '../../repositories/progress';
 import { finalizeWorkout, type WorkoutDetail } from '../../repositories/workouts';
+import { t, tn } from '../../i18n';
 
 /** Incomplete sets that could be ticked now (have values, or Previous to fall back on). */
 export function resolvableSets(w: WorkoutDetail) {
@@ -56,27 +57,27 @@ export default function FinishSheet({
 
   if (incomplete > 0) {
     return (
-      <Sheet title="Unfinished sets" onClose={onClose}>
+      <Sheet title={t('finish.unfinished')} onClose={onClose}>
         <p className="mb-4 flex items-center gap-2 text-neutral-400">
           <Icon name="warning" className="h-5 w-5 text-amber-400" />
-          {incomplete} set{incomplete === 1 ? ' is' : 's are'} not marked done.
-          {completed > 0 && ' Finishing anyway discards them.'}
+          {tn(incomplete, 'finish.notDone')}
+          {completed > 0 && ` ${t('finish.discards')}`}
         </p>
         <div className="flex flex-col gap-2 pb-2">
           {completed > 0 && (
             <button className={btn.primary} onClick={() => finalizeWorkout(workout.id, [], {})}>
               <Icon name="finish" />
-              Finish anyway
+              {t('finish.anyway')}
             </button>
           )}
           {resolvable.length > 0 && (
             <button className={btn.secondary} onClick={() => finalizeWorkout(workout.id, resolvable, {})}>
               <Icon name="check" className="h-5 w-5" />
-              Complete {resolvable.length === incomplete ? 'them' : `${resolvable.length} with values`}
+              {resolvable.length === incomplete ? t('finish.completeAll') : tn(resolvable.length, 'finish.completeSome')}
             </button>
           )}
           <button className={btn.secondary} onClick={onClose}>
-            Keep logging
+            {t('finish.keep')}
           </button>
         </div>
       </Sheet>
@@ -88,9 +89,9 @@ export default function FinishSheet({
   const duration = (Date.parse(finishedAt) - Date.parse(workout.startedAt)) / 1000;
 
   return (
-    <Sheet title="Save workout" onClose={onClose}>
+    <Sheet title={t('finish.save')} onClose={onClose}>
       <div className="flex flex-col gap-3 pb-2">
-        <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" />
+        <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('workout.title')} />
         <CheckIn
           rating={rating}
           feelings={feelings}
@@ -104,13 +105,13 @@ export default function FinishSheet({
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Notes..."
+          placeholder={t('workout.notes')}
         />
         <div className={`${card} grid grid-cols-4 gap-1 p-3 text-center`}>
-          <Stat icon="clock" label="Time" value={formatDuration(duration)} />
-          <Stat icon="weight" label="Volume" value={`${formatWeight(summary.volume)} kg`} />
-          <Stat icon="sets" label="Sets" value={String(summary.sets)} />
-          <Stat icon="trophy" label="PRs" value={prs === undefined ? '…' : String(prs)} />
+          <Stat icon="clock" label={t('stat.time')} value={formatDuration(duration)} />
+          <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
+          <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
+          <Stat icon="trophy" label={t('stat.prs')} value={prs === undefined ? '…' : String(prs)} />
         </div>
         <button
           className={btn.primary}
@@ -126,7 +127,7 @@ export default function FinishSheet({
           }}
         >
           <Icon name="save" />
-          Save workout
+          {t('finish.save')}
         </button>
       </div>
     </Sheet>

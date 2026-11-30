@@ -5,13 +5,14 @@ import { card, SectionTitle } from '../../components/ui';
 import { catalogImage, equipmentInfo, muscleInfo, type CatalogEntry } from '../../domain/catalog';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { listExercises } from '../../repositories/exercises';
+import { t } from '../../i18n';
 
 /** Start / peak pictures; entries with a single pose show just that one. */
 export function ExercisePoses({ entry }: { entry: CatalogEntry }) {
   const { start, peak, main } = entry.images;
   const poses = [
-    ['Start', start],
-    ['Peak', peak],
+    [t('about.start'), start],
+    [t('about.peak'), peak],
     ['', main],
   ].filter((p): p is [string, string] => !!p[1]);
   return (
@@ -65,20 +66,20 @@ export default function ExerciseAbout({ entry }: { entry: CatalogEntry }) {
       <p className="px-1 text-neutral-300">{entry.description}</p>
 
       <section className="flex flex-col gap-2">
-        <SectionTitle>Target muscles</SectionTitle>
-        <Muscles title="Primary" ids={entry.primaryMuscles} />
-        <Muscles title="Secondary" ids={entry.secondaryMuscles} />
+        <SectionTitle>{t('about.targetMuscles')}</SectionTitle>
+        <Muscles title={t('about.primary')} ids={entry.primaryMuscles} />
+        <Muscles title={t('about.secondary')} ids={entry.secondaryMuscles} />
       </section>
 
       <section className="flex flex-col gap-2">
-        <SectionTitle>Equipment</SectionTitle>
+        <SectionTitle>{t('exercise.equipment')}</SectionTitle>
         <ul className="flex flex-wrap gap-2">
-          <Chip image={equipment?.image ?? null} name={equipment?.name ?? 'Bodyweight'} />
+          <Chip image={equipment?.image ?? null} name={equipment?.name ?? t('equipment.bodyweight')} />
         </ul>
       </section>
 
       <section className="flex flex-col gap-2">
-        <SectionTitle>How to do it</SectionTitle>
+        <SectionTitle>{t('about.howTo')}</SectionTitle>
         <ol className={`${card} flex list-decimal flex-col gap-2 py-3 pr-3 pl-8 text-sm`}>
           {entry.instructions.map((step, i) => (
             <li key={i}>{step}</li>
@@ -88,7 +89,7 @@ export default function ExerciseAbout({ entry }: { entry: CatalogEntry }) {
 
       {entry.tips.length > 0 && (
         <section className="flex flex-col gap-2">
-          <SectionTitle>Form tips</SectionTitle>
+          <SectionTitle>{t('about.tips')}</SectionTitle>
           <ul className={`${card} flex list-disc flex-col gap-2 py-3 pr-3 pl-8 text-sm`}>
             {entry.tips.map((tip, i) => (
               <li key={i}>{tip}</li>
@@ -99,7 +100,7 @@ export default function ExerciseAbout({ entry }: { entry: CatalogEntry }) {
 
       {related.length > 0 && (
         <section className="flex flex-col gap-2">
-          <SectionTitle>Related exercises</SectionTitle>
+          <SectionTitle>{t('about.related')}</SectionTitle>
           <ul className={`${card} divide-y divide-white/[0.06]`}>
             {related.map((e) => (
               <li key={e.id}>

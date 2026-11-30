@@ -1,12 +1,13 @@
 import { NavLink } from 'react-router';
 import Icon, { type IconName } from './Icon';
+import { t } from '../i18n';
 
 const tabs: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Today', icon: 'today' },
-  { to: '/history', label: 'History', icon: 'history' },
-  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
-  { to: '/exercises', label: 'Exercises', icon: 'dumbbell' },
-  { to: '/settings', label: 'Settings', icon: 'settings' },
+  { to: '/', label: t('tab.today'), icon: 'today' },
+  { to: '/history', label: t('tab.history'), icon: 'history' },
+  { to: '/calendar', label: t('tab.calendar'), icon: 'calendar' },
+  { to: '/exercises', label: t('tab.exercises'), icon: 'dumbbell' },
+  { to: '/settings', label: t('tab.settings'), icon: 'settings' },
 ];
 
 /** Floating pill; its look and the active tab's come from the theme. */

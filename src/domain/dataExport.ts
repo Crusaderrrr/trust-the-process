@@ -4,6 +4,7 @@ import { EQUIPMENT, GRIP_SETS, GRIPS, MUSCLE_GROUPS, type Exercise, type Grip, t
 import type { ImportWorkout } from './hevyImport';
 import { SET_TYPES } from './sets';
 import type { WorkoutDetail } from './workoutDoc';
+import { t } from '../i18n';
 
 // The app's own backup file: finished workouts with exercises by name (ids differ per account), so a
 // file restores into the same or another account. Bump `version` on an incompatible change.
@@ -100,10 +101,10 @@ export function parseExport(text: string): ImportWorkout[] {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('This is not a valid JSON file.');
+    throw new Error(t('import.notJson'));
   }
   const parsed = fileSchema.safeParse(json);
-  if (!parsed.success) throw new Error('This is not a TTP export file.');
+  if (!parsed.success) throw new Error(t('import.notTtp'));
   return parsed.data.workouts.map((w) => ({
     ...w,
     key: w.id,

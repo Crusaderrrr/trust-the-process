@@ -1,4 +1,5 @@
 import type { MuscleGroup } from './exercises';
+import { t } from '../i18n';
 
 // A template is an ordered list of sections. Each section is one exercise slot restricted to a
 // muscle group, filled during the workout. Built-in for now; user-made templates come later.
@@ -6,32 +7,36 @@ import type { MuscleGroup } from './exercises';
 export type TemplateSlot = { key: string; name: string; muscle: MuscleGroup };
 export type Template = { id: string; name: string; slots: TemplateSlot[] };
 
-const slots = (...defs: [MuscleGroup, string, number?][]): TemplateSlot[] =>
-  defs.map(([muscle, name, n]) => ({ key: n ? `${muscle}${n}` : muscle, name: n ? `${name} ${n}` : name, muscle }));
+// Names are in the UI language, which is fixed for the page's lifetime (i18n).
+const slots = (...defs: [MuscleGroup, number?][]): TemplateSlot[] =>
+  defs.map(([muscle, n]) => {
+    const name = t(`muscle.${muscle}`);
+    return { key: n ? `${muscle}${n}` : muscle, name: n ? `${name} ${n}` : name, muscle };
+  });
 
 export const TEMPLATES: Template[] = [
   {
     id: 'upper',
-    name: 'Upper body',
+    name: t('template.upper'),
     slots: slots(
-      ['chest', 'Chest', 1],
-      ['back', 'Back', 1],
-      ['chest', 'Chest', 2],
-      ['back', 'Back', 2],
-      ['triceps', 'Triceps'],
-      ['biceps', 'Biceps'],
+      ['chest', 1],
+      ['back', 1],
+      ['chest', 2],
+      ['back', 2],
+      ['triceps'],
+      ['biceps'],
     ),
   },
   {
     id: 'lower',
-    name: 'Lower body',
+    name: t('template.lower'),
     slots: slots(
-      ['legs', 'Legs', 1],
-      ['shoulders', 'Shoulders', 1],
-      ['legs', 'Legs', 2],
-      ['shoulders', 'Shoulders', 2],
-      ['legs', 'Legs', 3],
-      ['shoulders', 'Shoulders', 3],
+      ['legs', 1],
+      ['shoulders', 1],
+      ['legs', 2],
+      ['shoulders', 2],
+      ['legs', 3],
+      ['shoulders', 3],
     ),
   },
 ];

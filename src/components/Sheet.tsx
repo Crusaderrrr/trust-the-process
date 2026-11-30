@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
+import { t } from '../i18n';
 
 /** Bottom sheet over a dimmed backdrop; tap outside to close. */
 export default function Sheet({
@@ -30,7 +31,7 @@ export default function Sheet({
           <button
             className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-neutral-400"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <Icon name="close" className="h-5 w-5" />
           </button>

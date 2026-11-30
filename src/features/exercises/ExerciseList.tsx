@@ -4,7 +4,6 @@ import Icon from "../../components/Icon";
 import { btn, card, input, SectionTitle } from "../../components/ui";
 import { useDbQuery } from "../../hooks/useDbQuery";
 import {
-  label,
   cachedLibrary,
   listExercises,
   MUSCLE_GROUPS,
@@ -12,6 +11,7 @@ import {
   type Exercise,
   type MuscleGroup,
 } from "../../repositories/exercises";
+import { t } from "../../i18n";
 
 // The Exercises tab's chosen group, kept while an exercise is open (until the app is reloaded).
 let rememberedMuscle: MuscleGroup | null = null;
@@ -80,8 +80,8 @@ export default function ExerciseList({
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{e.name}</span>
           <span className="text-sm text-neutral-400">
-            {label(e.muscleGroup)} · {label(e.equipment)}
-            {e.isCustom ? " · Custom" : ""}
+            {t(`muscle.${e.muscleGroup}`)} · {t(`equipment.${e.equipment}`)}
+            {e.isCustom ? ` · ${t('exercise.custom')}` : ""}
           </span>
         </span>
         {selected?.has(e.id) && (
@@ -96,7 +96,7 @@ export default function ExerciseList({
           setPopped(e.id);
           void setFavorite(e.id, !e.favorite);
         }}
-        aria-label={e.favorite ? "Remove from favourites" : "Add to favourites"}
+        aria-label={e.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
       >
         <Icon
           name={e.favorite ? "star" : "starOutline"}
@@ -118,7 +118,7 @@ export default function ExerciseList({
         />
         <input
           className={`${input} pl-10`}
-          placeholder="Search exercises"
+          placeholder={t('exercise.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           type="search"
@@ -130,7 +130,7 @@ export default function ExerciseList({
             className={btn.chip(muscle === null)}
             onClick={() => setMuscle(null)}
           >
-            All
+            {t('chart.all')}
           </button>
           {MUSCLE_GROUPS.map((m) => (
             <button
@@ -139,25 +139,25 @@ export default function ExerciseList({
               className={btn.chip(muscle === m)}
               onClick={() => setMuscle(muscle === m ? null : m)}
             >
-              {label(m)}
+              {t(`muscle.${m}`)}
             </button>
           ))}
         </div>
       )}
       {favorites.length > 0 && (
         <>
-          <SectionTitle>Favourites</SectionTitle>
+          <SectionTitle>{t('exercise.favourites')}</SectionTitle>
           <ul className={`${card} divide-y divide-white/[0.06]`}>
             {favorites.map(row)}
           </ul>
-          <SectionTitle>All exercises</SectionTitle>
+          <SectionTitle>{t('exercise.all')}</SectionTitle>
         </>
       )}
       <ul className={`${card} divide-y divide-white/[0.06]`}>
         {shown.map(row)}
         {all && shown.length === 0 && (
           <li className="py-8 text-center text-neutral-500">
-            No exercises found
+            {t('exercise.none')}
           </li>
         )}
       </ul>

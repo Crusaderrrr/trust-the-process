@@ -7,11 +7,8 @@ import { btn, input, SectionTitle } from '../../components/ui';
 import {
   createExercise,
   EQUIPMENT,
-  GRIP_NAMES,
-  GRIP_SET_NAMES,
   GRIP_SETS,
   GRIPS,
-  label,
   MUSCLE_GROUPS,
   type Equipment,
   type Grip,
@@ -19,6 +16,7 @@ import {
   type MuscleGroup,
 } from '../../repositories/exercises';
 import { photoToDataUrl } from './photo';
+import { t } from '../../i18n';
 
 export default function NewExerciseSheet({
   onClose,
@@ -51,16 +49,16 @@ export default function NewExerciseSheet({
   };
 
   return (
-    <Sheet title="New exercise" onClose={onClose}>
+    <Sheet title={t('exercise.new')} onClose={onClose}>
       <div className="flex flex-col gap-4 pb-2">
         <div className="flex items-center gap-3">
-          <label className="shrink-0" aria-label="Add photo">
+          <label className="shrink-0" aria-label={t('exercise.addPhoto')}>
             {image ? (
               <ExerciseThumb image={image} muscleGroup={muscleGroup} size={56} />
             ) : (
               <span className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-white/[0.06] text-[10px] text-neutral-400">
                 <Icon name="camera" className="h-6 w-6" />
-                Photo
+                {t('exercise.photo')}
               </span>
             )}
             <input
@@ -73,42 +71,42 @@ export default function NewExerciseSheet({
               }}
             />
           </label>
-          <input className={input} placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className={input} placeholder={t('exercise.name')} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="flex flex-col gap-2">
-          <SectionTitle>Muscle group</SectionTitle>
+          <SectionTitle>{t('exercise.muscleGroup')}</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {MUSCLE_GROUPS.map((m) => (
               <button key={m} className={btn.chip(m === muscleGroup)} onClick={() => setMuscleGroup(m)}>
-                {label(m)}
+                {t(`muscle.${m}`)}
               </button>
             ))}
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <SectionTitle>Equipment</SectionTitle>
+          <SectionTitle>{t('exercise.equipment')}</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {EQUIPMENT.map((m) => (
               <button key={m} className={btn.chip(m === equipment)} onClick={() => setEquipment(m)}>
-                {label(m)}
+                {t(`equipment.${m}`)}
               </button>
             ))}
           </div>
         </div>
         {muscleGroup !== 'cardio' && (
           <div className="flex flex-col gap-2">
-            <SectionTitle>Grips</SectionTitle>
+            <SectionTitle>{t('exercise.grips')}</SectionTitle>
             <div className="flex gap-2">
               {[false, true].map((on) => (
                 <button key={String(on)} className={btn.chip(on === gripsOn)} onClick={() => setGripsOn(on)}>
-                  {on ? 'On' : 'Off'}
+                  {on ? t('common.on') : t('common.off')}
                 </button>
               ))}
             </div>
             {gripsOn &&
               (Object.keys(GRIP_SETS) as GripSet[]).map((set) => (
                 <div key={set} className="flex flex-col gap-1.5">
-                  <h3 className="px-1 text-sm text-neutral-400">{GRIP_SET_NAMES[set]}</h3>
+                  <h3 className="px-1 text-sm text-neutral-400">{t(`gripSet.${set}`)}</h3>
                   <div className="flex flex-wrap gap-2">
                     {GRIP_SETS[set].map((g) => (
                       <button
@@ -119,7 +117,7 @@ export default function NewExerciseSheet({
                         onClick={() => toggleGrip(g)}
                       >
                         <GripIcon grip={g} className="h-5 w-5" />
-                        {GRIP_NAMES[g]}
+                        {t(`grip.${g}`)}
                       </button>
                     ))}
                   </div>
@@ -130,7 +128,7 @@ export default function NewExerciseSheet({
         {error && <p className="text-sm text-red-400">{error}</p>}
         <button className={btn.primary} disabled={!name.trim() || (withGrips && !grips.length)} onClick={save}>
           <Icon name="save" />
-          Save
+          {t('common.save')}
         </button>
       </div>
     </Sheet>

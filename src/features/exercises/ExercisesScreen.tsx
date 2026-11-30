@@ -4,6 +4,7 @@ import Icon from '../../components/Icon';
 import { btn, PageHeader } from '../../components/ui';
 import ExerciseList from './ExerciseList';
 import NewExerciseSheet from './NewExerciseSheet';
+import { t } from '../../i18n';
 
 export default function ExercisesScreen() {
   const navigate = useNavigate();
@@ -13,11 +14,11 @@ export default function ExercisesScreen() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        title={archived ? 'Archived' : 'Exercises'}
+        title={archived ? t('exercise.archived') : t('tab.exercises')}
         action={
           <button className={`${btn.secondary} py-2 text-sm`} onClick={() => setCreating(true)}>
             <Icon name="add" className="h-5 w-5" />
-            New
+            {t('exercise.newShort')}
           </button>
         }
       />
@@ -27,7 +28,7 @@ export default function ExercisesScreen() {
         onClick={() => setArchived(!archived)}
       >
         <Icon name={archived ? 'back' : 'archive'} className="h-4 w-4" />
-        {archived ? 'Back to exercises' : 'Show archived exercises'}
+        {archived ? t('exercise.backToList') : t('exercise.showArchived')}
       </button>
       {creating && <NewExerciseSheet onClose={() => setCreating(false)} />}
     </div>

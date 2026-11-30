@@ -2,6 +2,7 @@ import { toLocalDate } from './dates';
 import type { Feeling, Rating } from './checkIn';
 import { defaultGrip, type Equipment, type Grip, type MuscleGroup } from './exercises';
 import type { SetType } from './sets';
+import { t } from '../i18n';
 
 // Hevy's "Export workout data" CSV: one row per set, columns
 // title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,
@@ -138,13 +139,13 @@ export function parseHevy(text: string): ImportWorkout[] {
   const [head, ...rows] = parseCsv(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); // strip a BOM
   const col = (name: string) => head?.indexOf(name) ?? -1;
   const need = ['title', 'start_time', 'end_time', 'exercise_title', 'set_index', 'set_type', 'weight_kg', 'reps'];
-  if (!head || need.some((n) => col(n) < 0)) throw new Error('This is not a Hevy workout export (CSV).');
+  if (!head || need.some((n) => col(n) < 0)) throw new Error(t('import.notHevy'));
   const at = (r: string[], name: string) => r[col(name)] ?? '';
 
   const byWorkout = new Map<string, { w: ImportWorkout; sets: Map<string, { index: number; set: ImportSet }[]> }>();
   for (const r of rows) {
     const start = parseHevyDate(at(r, 'start_time'));
-    if (!start) throw new Error(`Unreadable date "${at(r, 'start_time')}".`);
+    if (!start) throw new Error(t('import.badDate', { date: at(r, 'start_time') }));
     const end = parseHevyDate(at(r, 'end_time'));
     const key = `${at(r, 'title')}|${at(r, 'start_time')}`;
     let entry = byWorkout.get(key);
@@ -153,7 +154,7 @@ export function parseHevy(text: string): ImportWorkout[] {
       entry = {
         w: {
           key,
-          title: at(r, 'title').trim().slice(0, 200) || 'Workout',
+          title: at(r, 'title').trim().slice(0, 200) || t('title.workout'),
           date: toLocalDate(start),
           startedAt: start.toISOString(),
           finishedAt: finished.toISOString(),

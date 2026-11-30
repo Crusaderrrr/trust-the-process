@@ -2,17 +2,17 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import ExerciseThumb from '../../components/ExerciseThumb';
 import Icon from '../../components/Icon';
 import { BackButton, btn, card, Stat } from '../../components/ui';
-import { FEELING_NAMES, RATING_COLOR, RATING_NAMES } from '../../domain/checkIn';
+import { RATING_COLOR } from '../../domain/checkIn';
 import { setRecordFlags } from '../../domain/progress';
 import { formatSet, formatWeight, setLabels } from '../../domain/sets';
 import { formatDuration, summarize } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
-import { GRIP_NAMES } from '../../repositories/exercises';
 import { sessionsByExercise } from '../../repositories/progress';
 import { deleteWorkout, getWorkout } from '../../repositories/workouts';
 import { SET_TYPE_COLOR } from '../workout/SetRow';
 import WorkoutEditor from '../workout/WorkoutEditor';
 import { formatDate } from './HistoryScreen';
+import { t } from '../../i18n';
 
 function useWorkoutParam() {
   const id = useParams().id ?? '';
@@ -37,19 +37,19 @@ export function WorkoutDetailScreen() {
         <h1 className="text-[28px] leading-tight font-bold tracking-tight">{w.title}</h1>
       </div>
       <div className={`${card} grid grid-cols-3 gap-2 p-3 text-center`}>
-        <Stat icon="clock" label="Duration" value={formatDuration((Date.parse(w.finishedAt) - Date.parse(w.startedAt)) / 1000)} />
-        <Stat icon="weight" label="Volume" value={`${formatWeight(summary.volume)} kg`} />
-        <Stat icon="sets" label="Sets" value={String(summary.sets)} />
+        <Stat icon="clock" label={t('stat.duration')} value={formatDuration((Date.parse(w.finishedAt) - Date.parse(w.startedAt)) / 1000)} />
+        <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
+        <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
       </div>
       {w.rating && (
         <div className="flex flex-wrap items-center gap-2 px-1">
           <span className="flex items-center gap-2 rounded-full bg-neutral-800 px-3 py-1.5 text-sm font-medium">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: RATING_COLOR[w.rating] }} />
-            {RATING_NAMES[w.rating]}
+            {t(`rating.${w.rating}`)}
           </span>
           {w.feelings.map((f) => (
             <span key={f} className="rounded-full bg-neutral-800 px-3 py-1.5 text-sm text-neutral-300">
-              {FEELING_NAMES[f]}
+              {t(`feeling.${f}`)}
             </span>
           ))}
         </div>
@@ -68,7 +68,7 @@ export function WorkoutDetailScreen() {
               <ExerciseThumb image={we.image} muscleGroup={we.muscleGroup} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-green-500">{we.name}</span>
-                {we.grip && <span className="text-sm text-neutral-400">{GRIP_NAMES[we.grip]} grip</span>}
+                {we.grip && <span className="text-sm text-neutral-400">{t('grip.named', { grip: t(`grip.${we.grip}`) })}</span>}
               </span>
               <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
             </Link>
@@ -82,7 +82,7 @@ export function WorkoutDetailScreen() {
                   <span className={`w-5 text-center font-bold ${SET_TYPE_COLOR[s.setType]}`}>{labels[i]}</span>
                   <span className="tabular-nums">{formatSet(s, !!we.isCardio)}</span>
                   {prs[i] && (
-                    <span className="ml-auto rounded bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-neutral-950">PR</span>
+                    <span className="ml-auto rounded bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-neutral-950">{t('pr.badge')}</span>
                   )}
                 </li>
               ))}
@@ -94,18 +94,18 @@ export function WorkoutDetailScreen() {
       <div className="grid grid-cols-2 gap-2">
         <Link to={`/history/${w.id}/edit`} className={btn.secondary}>
           <Icon name="edit" className="h-5 w-5" />
-          Edit
+          {t('common.edit')}
         </Link>
         <button
           className={btn.danger}
           onClick={async () => {
-            if (!confirm('Delete this workout? This cannot be undone.')) return;
+            if (!confirm(t('workout.deleteConfirm'))) return;
             await deleteWorkout(w.id);
             navigate('/history', { replace: true });
           }}
         >
           <Icon name="delete" className="h-5 w-5" />
-          Delete
+          {t('common.delete')}
         </button>
       </div>
     </div>

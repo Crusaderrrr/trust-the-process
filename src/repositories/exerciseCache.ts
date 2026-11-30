@@ -1,5 +1,6 @@
 import { api, ApiError } from '../api/client';
 import type { Equipment, Exercise, Grip, MuscleGroup } from '../domain/exercises';
+import { t } from '../i18n';
 
 // Offline support for the exercise library: the last list the server sent is kept in localStorage,
 // and exercises created without a connection wait in a queue until the server is reachable again.
@@ -99,7 +100,7 @@ export const pendingExercises = (): Exercise[] =>
 export function queueExercise(body: NewExercise): number {
   const queue = pending();
   const tempId = Math.min(0, ...queue.map((p) => p.tempId)) - 1;
-  if (!write(PENDING_KEY, [...queue, { tempId, body }])) throw new Error('Not enough storage to save the exercise offline.');
+  if (!write(PENDING_KEY, [...queue, { tempId, body }])) throw new Error(t('exercise.noStorage'));
   return tempId;
 }
 

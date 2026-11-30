@@ -6,13 +6,13 @@ import { prCountByWorkout } from '../../domain/progress';
 import { formatWeight } from '../../domain/sets';
 import { formatDuration } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
-import { GRIP_NAMES } from '../../repositories/exercises';
 import { sessionsByExercise } from '../../repositories/progress';
 import { listHistory } from '../../repositories/workouts';
 import TonnageChart from './TonnageChart';
+import { dateLocale, t, tn } from '../../i18n';
 
 export const formatDate = (date: string) =>
-  parseLocalDate(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  parseLocalDate(date).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function HistoryScreen() {
   const data = useDbQuery(async () => {
@@ -22,11 +22,11 @@ export default function HistoryScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="History" subtitle={data ? `${data.items.length} workouts` : undefined} />
+      <PageHeader title={t('tab.history')} subtitle={data ? tn(data.items.length, 'history.workouts') : undefined} />
       {data?.items.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-16 text-center text-neutral-500">
           <Icon name="history" className="h-12 w-12 text-neutral-700" />
-          No workouts yet. Finished workouts show up here.
+          {t('history.empty')}
         </div>
       )}
       {data && data.items.length > 0 && <TonnageChart workouts={data.items} />}
@@ -45,12 +45,12 @@ export default function HistoryScreen() {
               </span>
               <span className="flex items-center gap-1.5">
                 <Icon name="weight" className="h-4 w-4 text-neutral-500" />
-                {formatWeight(w.volume)} kg
+                {t('unit.kgValue', { v: formatWeight(w.volume) })}
               </span>
               {prs > 0 && (
                 <span className="flex items-center gap-1.5 text-amber-400">
                   <Icon name="trophy" className="h-4 w-4" />
-                  {prs} PR{prs > 1 ? 's' : ''}
+                  {tn(prs, 'history.prs')}
                 </span>
               )}
             </div>
@@ -58,10 +58,10 @@ export default function HistoryScreen() {
               {w.exercises.slice(0, 5).map((e, i) => (
                 <li key={i} className="truncate">
                   <span className="font-medium text-neutral-200">{e.sets} ×</span> {e.name}
-                  {e.grip && <span className="text-neutral-500"> · {GRIP_NAMES[e.grip]}</span>}
+                  {e.grip && <span className="text-neutral-500"> · {t(`grip.${e.grip}`)}</span>}
                 </li>
               ))}
-              {w.exercises.length > 5 && <li>+{w.exercises.length - 5} more</li>}
+              {w.exercises.length > 5 && <li>{t('history.more', { n: w.exercises.length - 5 })}</li>}
             </ul>
           </Link>
         );

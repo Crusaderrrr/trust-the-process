@@ -10,11 +10,7 @@ import { logPastWorkout } from '../../repositories/workouts';
 import { formatDate } from '../history/HistoryScreen';
 import YearView from './YearView';
 import { useDays, type DayInfo } from './useDays';
-
-export const STATUS_NAME: Record<DayStatus, string> = {
-  done: 'Done',
-  rest: 'No workout',
-};
+import { dateLocale, t } from '../../i18n';
 
 /** Tick for a done day; a dot for days with nothing. */
 function StatusMark({ status }: { status: DayStatus }) {
@@ -44,7 +40,7 @@ export default function CalendarScreen() {
   const last = toLocalDate(new Date(month.y, month.m + 1, 0));
   const days = useDays(first, last);
   const byDate = new Map(days?.map((d) => [d.date, d]));
-  const t = today();
+  const day = today();
 
   const shift = (n: number) =>
     view === 'year'
@@ -66,12 +62,12 @@ export default function CalendarScreen() {
         touchX.current = null;
       }}
     >
-      <PageHeader title="Calendar" />
+      <PageHeader title={t('tab.calendar')} />
 
       <div className="flex gap-2">
         {(['month', 'year'] as const).map((v) => (
-          <button key={v} className={`${btn.chip(view === v)} flex-1 capitalize`} onClick={() => setView(v)}>
-            {v}
+          <button key={v} className={`${btn.chip(view === v)} flex-1`} onClick={() => setView(v)}>
+            {t(`calendar.${v}`)}
           </button>
         ))}
       </div>
@@ -79,11 +75,11 @@ export default function CalendarScreen() {
       {view === 'year' && (
         <>
           <div className="flex items-center justify-between">
-            <button className={btn.icon} onClick={() => shift(-1)} aria-label="Previous year">
+            <button className={btn.icon} onClick={() => shift(-1)} aria-label={t('calendar.prevYear')}>
               <Icon name="back" />
             </button>
             <span className="font-semibold">{month.y}</span>
-            <button className={btn.icon} onClick={() => shift(1)} aria-label="Next year">
+            <button className={btn.icon} onClick={() => shift(1)} aria-label={t('calendar.nextYear')}>
               <Icon name="chevronRight" />
             </button>
           </div>
@@ -101,21 +97,21 @@ export default function CalendarScreen() {
         <>
           <section className={`${card} p-3`}>
             <div className="mb-3 flex items-center justify-between">
-              <button className={btn.icon} onClick={() => shift(-1)} aria-label="Previous month">
+              <button className={btn.icon} onClick={() => shift(-1)} aria-label={t('calendar.prevMonth')}>
                 <Icon name="back" />
               </button>
               <span className="font-semibold">
-                {new Date(month.y, month.m).toLocaleDateString('en-GB', {
+                {new Date(month.y, month.m).toLocaleDateString(dateLocale(), {
                   month: 'long',
                   year: 'numeric',
                 })}
               </span>
-              <button className={btn.icon} onClick={() => shift(1)} aria-label="Next month">
+              <button className={btn.icon} onClick={() => shift(1)} aria-label={t('calendar.nextMonth')}>
                 <Icon name="chevronRight" />
               </button>
             </div>
             <div className="grid grid-cols-7 gap-1.5 text-center">
-              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+              {t('calendar.weekdays').split(' ').map((d, i) => (
                 <span key={i} className="pb-1 text-[11px] font-semibold text-neutral-500">
                   {d}
                 </span>
@@ -127,7 +123,7 @@ export default function CalendarScreen() {
                     key={date}
                     className={`relative aspect-square rounded-xl text-sm font-medium ${
                       d ? (d.status === 'done' ? 'ui-day-done' : 'ui-day-idle') : ''
-                    } ${date === t ? 'font-bold outline-2 outline-offset-1 outline-white' : ''}`}
+                    } ${date === day ? 'font-bold outline-2 outline-offset-1 outline-white' : ''}`}
                     // One logged workout: open it directly. Several: the sheet lets you pick.
                     onClick={() =>
                       d?.workouts.length === 1 ? navigate(`/history/${d.workouts[0]!.id}`) : setOpen(date)
@@ -154,10 +150,10 @@ export default function CalendarScreen() {
           </section>
 
           <section className="flex flex-col gap-2">
-            <SectionTitle>This month</SectionTitle>
+            <SectionTitle>{t('calendar.thisMonth')}</SectionTitle>
             <div className={`${card} p-4 text-center`}>
               <div className="text-2xl font-bold text-green-500">{done}</div>
-              <div className="text-xs text-neutral-400">Done</div>
+              <div className="text-xs text-neutral-400">{t('status.done')}</div>
             </div>
           </section>
         </>
@@ -170,7 +166,7 @@ export default function CalendarScreen() {
 
 export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }) {
   const navigate = useNavigate();
-  const t = today();
+  const now = today();
 
   const logPast = async () => {
     const id = await logPastWorkout(day.date);
@@ -182,7 +178,7 @@ export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }
       <div className="flex flex-col gap-2 pb-2">
         <p className="flex items-center gap-2 text-neutral-400">
           <StatusMark status={day.status} />
-          {STATUS_NAME[day.status]}
+          {t(`status.${day.status}`)}
         </p>
         {day.workouts.map((w) => (
           <div key={w.id} className="flex flex-col gap-1.5">
@@ -202,16 +198,16 @@ export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }
             )}
           </div>
         ))}
-        {day.date < t && (
+        {day.date < now && (
           <button className={`${btn.secondary} justify-start`} onClick={logPast}>
             <Icon name="add" className="h-5 w-5 text-green-500" />
-            Log a workout for this day
+            {t('calendar.logPast')}
           </button>
         )}
-        {day.date === t && (
+        {day.date === now && (
           <Link to="/" className={`${btn.secondary} justify-start`}>
             <Icon name="play" className="h-5 w-5 text-green-500" />
-            Go to Today to start a workout
+            {t('calendar.goToday')}
           </Link>
         )}
       </div>

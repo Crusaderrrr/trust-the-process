@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { getActiveWorkout, getWorkout } from '../../repositories/workouts';
 import WorkoutEditor from './WorkoutEditor';
+import { t } from '../../i18n';
 
 export default function ActiveWorkoutScreen() {
   const workout = useDbQuery(async () => {
@@ -14,9 +15,9 @@ export default function ActiveWorkoutScreen() {
   if (workout === null) {
     return (
       <div className="flex flex-col items-center gap-4 py-20 text-neutral-400">
-        No workout in progress.
+        {t('workout.none')}
         <Link to="/" className="text-green-500">
-          Go to Today
+          {t('workout.goToday')}
         </Link>
       </div>
     );

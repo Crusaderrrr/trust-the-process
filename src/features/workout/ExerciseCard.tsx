@@ -5,14 +5,13 @@ import GripIcon from '../../components/GripIcon';
 import Icon, { type IconName } from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { btn, card } from '../../components/ui';
-import { completeValues, SET_TYPE_NAMES, SET_TYPES, setLabels, type SetType } from '../../domain/sets';
+import { completeValues, SET_TYPES, setLabels, type SetType } from '../../domain/sets';
 import { setRecordFlags } from '../../domain/progress';
 import { formatRest, REST_OPTIONS } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { sessionsByExercise } from '../../repositories/progress';
 import {
   getDefaultRest,
-  GRIP_NAMES,
   GRIPS,
   resetRestSeconds,
   setRestSeconds,
@@ -31,8 +30,14 @@ import {
 } from '../../repositories/workouts';
 import { requestNotificationPermission } from './notify';
 import SetRow, { CARDIO_GRID, SET_GRID, SET_TYPE_COLOR } from './SetRow';
+import { t } from '../../i18n';
 
-const SET_TYPE_LETTER: Record<SetType, string> = { normal: '1', warmup: 'W', drop: 'D', failure: 'F' };
+const SET_TYPE_LETTER: Record<SetType, string> = {
+  normal: '1',
+  warmup: t('setLetter.warmup'),
+  drop: t('setLetter.drop'),
+  failure: t('setLetter.failure'),
+};
 
 export default function ExerciseCard({
   we,
@@ -85,14 +90,14 @@ export default function ExerciseCard({
           <button
             className={btn.icon}
             onClick={() => setSheet(sheet === 'menu' ? null : 'menu')}
-            aria-label="Exercise menu"
+            aria-label={t('card.menu')}
             aria-expanded={sheet === 'menu'}
           >
             <Icon name="more" />
           </button>
           {/* Always mounted so it can animate out; invisible and untouchable while closed. */}
           {sheet === 'menu' && (
-            <button className="fixed inset-0 z-10 cursor-default" onClick={close} aria-label="Close menu" />
+            <button className="fixed inset-0 z-10 cursor-default" onClick={close} aria-label={t('card.closeMenu')} />
           )}
           <div
             className={`absolute right-0 top-full z-20 mt-1 w-52 origin-top-right overflow-hidden rounded-xl bg-neutral-800 py-1 shadow-xl ring-1 ring-neutral-700 transition duration-150 ${
@@ -104,7 +109,7 @@ export default function ExerciseCard({
               onClick={() => (close(), onReplace())}
             >
               <Icon name="swap" className="h-5 w-5 text-neutral-400" />
-              Replace exercise
+              {t('picker.replace')}
             </button>
             <button
               className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-red-400 active:bg-neutral-700"
@@ -114,7 +119,7 @@ export default function ExerciseCard({
               }}
             >
               <Icon name="delete" className="h-5 w-5" />
-              Remove exercise
+              {t('card.remove')}
             </button>
           </div>
         </div>
@@ -124,7 +129,7 @@ export default function ExerciseCard({
       <input
         className="mt-2 w-full rounded-lg bg-transparent px-1 py-1 text-sm text-neutral-300 outline-none placeholder:text-neutral-600 focus:bg-neutral-800"
         defaultValue={we.note ?? ''}
-        placeholder="Add a note…"
+        placeholder={t('card.note')}
         maxLength={120}
         enterKeyHint="done"
         onChange={(e) => void setExerciseNote(workoutId, we.id, e.target.value)}
@@ -135,12 +140,12 @@ export default function ExerciseCard({
           {we.grip && (
             <div className="relative">
               <Pill icon="grip" onClick={() => setSheet(sheet === 'grip' ? null : 'grip')}>
-                {GRIP_NAMES[we.grip]} grip
+                {t('grip.named', { grip: t(`grip.${we.grip}`) })}
               </Pill>
               {sheet === 'grip' && (
                 <>
                   {/* Invisible full-screen layer: a tap anywhere else closes the dropdown. */}
-                  <button className="fixed inset-0 z-10 cursor-default" onClick={close} aria-label="Close grip list" />
+                  <button className="fixed inset-0 z-10 cursor-default" onClick={close} aria-label={t('card.closeGrips')} />
                   <div className="absolute left-0 top-full z-20 mt-1 min-w-48 overflow-hidden rounded-xl bg-neutral-800 py-1 shadow-xl ring-1 ring-neutral-700">
                     {/* a workout cached before 0.8.0 has no `grips`; offer every grip until it is reloaded */}
                     {(we.grips ?? GRIPS).map((g) => (
@@ -153,7 +158,7 @@ export default function ExerciseCard({
                         }}
                       >
                         <GripIcon grip={g} />
-                        <span className="flex-1">{GRIP_NAMES[g]}</span>
+                        <span className="flex-1">{t(`grip.${g}`)}</span>
                         {g === we.grip && <Icon name="check" className="h-5 w-5" />}
                       </button>
                     ))}
@@ -164,25 +169,25 @@ export default function ExerciseCard({
           )}
           {withRest && (
             <Pill icon="timer" onClick={() => setSheet('rest')}>
-              Rest {formatRest(we.restSeconds)}
+              {t('card.rest', { rest: formatRest(we.restSeconds) })}
             </Pill>
           )}
         </div>
       )}
 
       <div className={`${we.isCardio ? CARDIO_GRID : SET_GRID} mt-3 text-center text-[11px] font-semibold tracking-wide text-neutral-500`}>
-        <span>SET</span>
+        <span>{t('col.set')}</span>
         {we.isCardio ? (
           <>
-            <span>TIME</span>
-            <span>KM/H</span>
-            <span>INCLINE</span>
+            <span>{t('col.time')}</span>
+            <span>{t('col.kmh')}</span>
+            <span>{t('col.incline')}</span>
           </>
         ) : (
           <>
-            <span>PREVIOUS</span>
-            <span>KG</span>
-            <span>REPS</span>
+            <span>{t('col.previous')}</span>
+            <span>{t('col.kg')}</span>
+            <span>{t('col.reps')}</span>
           </>
         )}
         <span className="flex justify-center">
@@ -205,24 +210,24 @@ export default function ExerciseCard({
       ))}
       <button className={`${btn.secondary} mt-2 w-full py-2.5`} onClick={() => addSet(workoutId, we.id)}>
         <Icon name="add" className="h-5 w-5" />
-        Add set
+        {t('card.addSet')}
       </button>
 
       {typeFor && (
-        <Sheet title="Set type" onClose={() => setTypeFor(null)}>
+        <Sheet title={t('card.setType')} onClose={() => setTypeFor(null)}>
           <div className="flex flex-col gap-2 pb-2">
-            {SET_TYPES.map((t) => (
+            {SET_TYPES.map((type) => (
               <button
-                key={t}
+                key={type}
                 // ring-inset: an outer ring gets clipped by the sheet's scroll container
-                className={`${btn.secondary} justify-start ${t === typeFor.setType ? 'ring-2 ring-green-500 ring-inset' : ''}`}
+                className={`${btn.secondary} justify-start ${type === typeFor.setType ? 'ring-2 ring-green-500 ring-inset' : ''}`}
                 onClick={() => {
-                  void setSetType(workoutId, typeFor.id, t);
+                  void setSetType(workoutId, typeFor.id, type);
                   setTypeFor(null);
                 }}
               >
-                <span className={`w-5 text-center font-bold ${SET_TYPE_COLOR[t]}`}>{SET_TYPE_LETTER[t]}</span>
-                {SET_TYPE_NAMES[t]}
+                <span className={`w-5 text-center font-bold ${SET_TYPE_COLOR[type]}`}>{SET_TYPE_LETTER[type]}</span>
+                {t(`setType.${type}`)}
               </button>
             ))}
             <button
@@ -233,7 +238,7 @@ export default function ExerciseCard({
               }}
             >
               <Icon name="delete" className="h-5 w-5" />
-              Delete set
+              {t('card.deleteSet')}
             </button>
           </div>
         </Sheet>
@@ -266,7 +271,7 @@ function RestSheet({ we, onClose }: { we: WorkoutExercise; onClose: () => void }
     onClose();
   };
   return (
-    <Sheet title={`Rest timer · ${we.name}`} onClose={onClose}>
+    <Sheet title={t('card.restTitle', { name: we.name })} onClose={onClose}>
       <div className="flex flex-col gap-3 pb-2">
         <button
           className={`${btn.secondary} justify-between ${!we.restCustom ? 'ring-2 ring-green-500 ring-inset' : ''}`}
@@ -275,7 +280,10 @@ function RestSheet({ we, onClose }: { we: WorkoutExercise; onClose: () => void }
             onClose();
           }}
         >
-          <span>Use default{defaultRest !== undefined && ` (${formatRest(defaultRest)})`}</span>
+          <span>
+            {t('card.useDefault')}
+            {defaultRest !== undefined && ` (${formatRest(defaultRest)})`}
+          </span>
           {!we.restCustom && <Icon name="check" className="h-5 w-5 text-green-500" />}
         </button>
         <div className="grid grid-cols-3 gap-2">

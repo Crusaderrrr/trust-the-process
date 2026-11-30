@@ -11,6 +11,7 @@ import {
   type SetValues,
 } from '../../domain/sets';
 import { AUTO_REPS, AUTO_WEIGHT, deleteSet, updateSetValue, type WorkoutSet } from '../../repositories/workouts';
+import { t } from '../../i18n';
 
 const NONE: SetValues = { weightKg: null, reps: null };
 
@@ -70,7 +71,7 @@ export default function SetRow({
         <button
           className="absolute inset-y-1 right-0 flex w-20 items-center justify-center rounded-xl bg-red-600"
           onClick={() => deleteSet(workoutId, set.id)}
-          aria-label="Delete set"
+          aria-label={t('card.deleteSet')}
         >
           <Icon name="delete" />
         </button>
@@ -91,7 +92,7 @@ export default function SetRow({
       >
         {pr && (
           <span className="pointer-events-none absolute left-0 top-0 z-10 rounded-br-lg rounded-tl-xl bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-neutral-950">
-            PR
+            {t('pr.badge')}
           </span>
         )}
         <button className={`h-10 rounded-xl bg-neutral-800 font-bold ${SET_TYPE_COLOR[set.setType]}`} onClick={onLabel}>
@@ -152,7 +153,7 @@ export default function SetRow({
             setTicked(!done);
             onToggle();
           }}
-          aria-label={done ? 'Mark not done' : 'Mark done'}
+          aria-label={done ? t('set.markNotDone') : t('set.markDone')}
         >
           <Icon name="check" className={`h-6 w-6 ${done && ticked ? 'pop' : ''}`} />
         </button>

@@ -11,9 +11,7 @@ import { useDbQuery } from '../../hooks/useDbQuery';
 import { getCatalogEntry } from '../../repositories/catalog';
 import {
   getExercise,
-  GRIP_NAMES,
   GRIPS,
-  label,
   linkExercise,
   listExercises,
   removeExercise,
@@ -28,15 +26,17 @@ import { photoToDataUrl } from '../exercises/photo';
 import { formatDate } from '../history/HistoryScreen';
 import { SET_TYPE_COLOR } from '../workout/SetRow';
 import ExerciseAbout, { ExercisePoses } from './ExerciseAbout';
+import { dateLocale, t } from '../../i18n';
 
 const METRICS = {
-  topWeight: 'Top weight',
-  e1rm: 'Est. 1RM',
-  volume: 'Volume',
+  topWeight: t('progress.topWeight'),
+  e1rm: t('progress.e1rm'),
+  volume: t('stat.volume'),
 } as const;
 type Metric = keyof typeof METRICS;
+const kg = (v: number) => t('unit.kgValue', { v: formatWeight(v) });
 
-const shortDate = (d: string) => parseLocalDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const shortDate = (d: string) => parseLocalDate(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
 
 // Keyed by id so a related exercise starts with fresh tabs and filters.
 export default function ExerciseProgressScreen() {
@@ -90,14 +90,14 @@ function Exercise({ id }: { id: number }) {
     try {
       await linkExercise(id, target);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Could not link the exercise.');
+      alert(e instanceof Error ? e.message : t('progress.linkFailed'));
     }
   };
 
   const remove = async () => {
     const msg = exercise.isCustom
-      ? 'Remove this exercise? (It is archived instead if it has history.)'
-      : 'Archive this exercise? It will be hidden from lists; history stays.';
+      ? t('progress.removeConfirm')
+      : t('progress.archiveConfirm');
     if (!confirm(msg)) return;
     await removeExercise(id);
     navigate('/exercises', { replace: true });
@@ -119,14 +119,14 @@ function Exercise({ id }: { id: number }) {
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl leading-tight font-bold tracking-tight">{exercise.name}</h1>
           <p className="text-sm text-neutral-400">
-            {label(exercise.muscleGroup)} · {label(exercise.equipment)}
-            {exercise.archived ? ' · Archived' : ''}
+            {t(`muscle.${exercise.muscleGroup}`)} · {t(`equipment.${exercise.equipment}`)}
+            {exercise.archived ? ` · ${t('exercise.archived')}` : ''}
           </p>
         </div>
         <button
           className={`${btn.icon} ${exercise.favorite ? 'text-amber-400' : 'text-neutral-500'}`}
           onClick={() => setFavorite(id, !exercise.favorite)}
-          aria-label={exercise.favorite ? 'Remove from favourites' : 'Add to favourites'}
+          aria-label={exercise.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
         >
           <Icon name={exercise.favorite ? 'star' : 'starOutline'} className="h-6 w-6" />
         </button>
@@ -134,9 +134,9 @@ function Exercise({ id }: { id: number }) {
 
       {catalogId && (
         <div className="grid grid-cols-2 gap-2" role="tablist">
-          {(['about', 'progress'] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={t === tab} className={btn.chip(t === tab)} onClick={() => setTab(t)}>
-              {label(t)}
+          {(['about', 'progress'] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={v === tab} className={btn.chip(v === tab)} onClick={() => setTab(v)}>
+              {t(`progress.tab.${v}`)}
             </button>
           ))}
         </div>
@@ -146,18 +146,18 @@ function Exercise({ id }: { id: number }) {
         entry ? (
           <ExerciseAbout entry={entry} />
         ) : (
-          entry === null && <p className="py-8 text-center text-sm text-neutral-500">No details available (are you offline?)</p>
+          entry === null && <p className="py-8 text-center text-sm text-neutral-500">{t('progress.noDetails')}</p>
         )
       ) : (
         <>
       {usedGrips.length > 0 && (
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
           <button className={btn.chip(grip === 'all')} onClick={() => setGrip('all')}>
-            All grips
+            {t('progress.allGrips')}
           </button>
           {usedGrips.map((g) => (
             <button key={g} className={btn.chip(grip === g)} onClick={() => setGrip(g)}>
-              {GRIP_NAMES[g]}
+              {t(`grip.${g}`)}
             </button>
           ))}
         </div>
@@ -167,9 +167,9 @@ function Exercise({ id }: { id: number }) {
       {!exercise.isCardio && (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <PrCard title="Heaviest" value={pr.topWeight && `${formatWeight(pr.topWeight.value)} kg`} date={pr.topWeight?.date} />
-            <PrCard title="Best e1RM" value={pr.e1rm && `${formatWeight(Math.round(pr.e1rm.value * 10) / 10)} kg`} date={pr.e1rm?.date} />
-            <PrCard title="Best volume" value={pr.volume && `${formatWeight(pr.volume.value)} kg`} date={pr.volume?.date} />
+            <PrCard title={t('progress.heaviest')} value={pr.topWeight && kg(pr.topWeight.value)} date={pr.topWeight?.date} />
+            <PrCard title={t('progress.bestE1rm')} value={pr.e1rm && kg(Math.round(pr.e1rm.value * 10) / 10)} date={pr.e1rm?.date} />
+            <PrCard title={t('progress.bestVolume')} value={pr.volume && kg(pr.volume.value)} date={pr.volume?.date} />
           </div>
 
           <section className={`${card} flex flex-col gap-3 p-3`}>
@@ -187,7 +187,7 @@ function Exercise({ id }: { id: number }) {
             {shown.length === 0 ? (
               <div className="flex h-44 flex-col items-center justify-center gap-2 text-sm text-neutral-500">
                 <Icon name="trending" className="h-8 w-8 text-neutral-700" />
-                No sessions in this range yet
+                {t('progress.empty')}
               </div>
             ) : (
               <Chart data={shown} metric={metric} />
@@ -195,7 +195,7 @@ function Exercise({ id }: { id: number }) {
             <div className="flex justify-center gap-2">
               {(Object.keys(RANGES) as Range[]).map((r) => (
                 <button key={r} className={btn.chip(r === range)} onClick={() => setRange(r)}>
-                  {r}
+                  {t(`range.${r}`)}
                 </button>
               ))}
             </div>
@@ -205,7 +205,7 @@ function Exercise({ id }: { id: number }) {
 
       {sessions.length > 0 && (
         <section className="flex flex-col gap-2">
-          <SectionTitle>Sessions</SectionTitle>
+          <SectionTitle>{t('progress.sessions')}</SectionTitle>
           {[...sessions].reverse().map((s) => {
             const labels = setLabels(s.sets.map((x) => x.setType));
             return (
@@ -219,7 +219,7 @@ function Exercise({ id }: { id: number }) {
                   {s.grip && (
                     <span className="flex items-center gap-1 rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
                       <Icon name="grip" className="h-3.5 w-3.5" />
-                      {GRIP_NAMES[s.grip]}
+                      {t(`grip.${s.grip}`)}
                     </span>
                   )}
                 </div>
@@ -238,10 +238,10 @@ function Exercise({ id }: { id: number }) {
       )}
 
       <section className="flex flex-col gap-2">
-        <SectionTitle>Exercise settings</SectionTitle>
+        <SectionTitle>{t('progress.settings')}</SectionTitle>
         <div className={`${card} divide-y divide-white/[0.06] overflow-hidden`}>
           <label className="block cursor-pointer">
-            <Row icon="camera" iconBg="bg-sky-600 text-white" title={exercise.image ? 'Change photo' : 'Add photo'} chevron />
+            <Row icon="camera" iconBg="bg-sky-600 text-white" title={exercise.image ? t('exercise.changePhoto') : t('exercise.addPhoto')} chevron />
             <input
               type="file"
               accept="image/*"
@@ -254,18 +254,18 @@ function Exercise({ id }: { id: number }) {
             />
           </label>
           {exercise.image && (
-            <Row icon="image" iconBg="ui-row-muted" title="Remove photo" onClick={() => setExerciseImage(id, null)} />
+            <Row icon="image" iconBg="ui-row-muted" title={t('exercise.removePhoto')} onClick={() => setExerciseImage(id, null)} />
           )}
           {!!exercise.isCustom && !catalogId && id > 0 && (
-            <Row icon="swap" iconBg="ui-row-accent" title="Link to library exercise" onClick={() => setLinking(true)} chevron />
+            <Row icon="swap" iconBg="ui-row-accent" title={t('progress.link')} onClick={() => setLinking(true)} chevron />
           )}
           {exercise.archived ? (
-            <Row icon="unarchive" iconBg="ui-row-accent" title="Unarchive exercise" onClick={() => unarchiveExercise(id)} />
+            <Row icon="unarchive" iconBg="ui-row-accent" title={t('progress.unarchive')} onClick={() => unarchiveExercise(id)} />
           ) : (
             <Row
               icon={exercise.isCustom ? 'delete' : 'archive'}
               iconBg="bg-red-600 text-white"
-              title={exercise.isCustom ? 'Remove exercise' : 'Archive exercise'}
+              title={exercise.isCustom ? t('progress.remove') : t('progress.archive')}
               onClick={remove}
             />
           )}
@@ -274,7 +274,7 @@ function Exercise({ id }: { id: number }) {
         </>
       )}
       {linking && (
-        <ExercisePicker single libraryOnly title="Link to library exercise" onDone={([other]) => void link(other!)} onClose={() => setLinking(false)} />
+        <ExercisePicker single libraryOnly title={t('progress.link')} onDone={([other]) => void link(other!)} onClose={() => setLinking(false)} />
       )}
     </div>
   );
@@ -309,7 +309,7 @@ function Chart({ data, metric }: { data: SessionStats[]; metric: Metric }) {
         <Tooltip
           contentStyle={{ background: '#151c19', border: '1px solid #2a342e', borderRadius: 12 }}
           labelFormatter={(d) => shortDate(String(d))}
-          formatter={(v) => [`${formatWeight(Math.round(Number(v) * 10) / 10)} kg`, METRICS[metric]]}
+          formatter={(v) => [kg(Math.round(Number(v) * 10) / 10), METRICS[metric]]}
         />
         <Area
           type="monotone"

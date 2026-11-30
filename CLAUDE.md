@@ -50,7 +50,7 @@ Test account `dev` on the running app (production DB, not admin): log in there t
 - `HashRouter`. Writes must be JSON (CSRF guard); CSP is strict.
 
 ## Style
-- UI language: English. Mobile-first, dark mode default, Tailwind. kg only.
+- UI language: English + Russian. All UI text goes through `t()` / `tn()` (`src/i18n`); every key in both `en.ts` and `ru.ts`. Mobile-first, dark mode default, Tailwind. kg only.
 - Functional components + hooks. Feature folders under `src/features/`.
 - Prefer clarity over cleverness; explain non-obvious decisions in a short comment.
 

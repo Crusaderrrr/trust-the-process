@@ -1,4 +1,5 @@
 import { api } from '../../api/client';
+import { lang, t } from '../../i18n';
 
 // iOS only shows Notification-API banners for home-screen PWAs via the service worker's
 // showNotification (the plain `new Notification()` constructor isn't supported there), and
@@ -26,7 +27,7 @@ async function syncPush() {
       sub = null;
     }
     sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromBase64Url(publicKey) });
-    await api('POST', '/push/subscribe', sub.toJSON());
+    await api('POST', '/push/subscribe', { ...sub.toJSON(), lang }); // the server sends the push in this language
     synced = true;
   } catch (e) {
     console.error('push subscription failed', e);
@@ -53,8 +54,8 @@ export async function notifyTimesUp() {
   if (!('serviceWorker' in navigator)) return;
   const reg = await navigator.serviceWorker.ready;
   if (await reg.pushManager?.getSubscription()) return;
-  await reg.showNotification("Time's up!", {
-    body: 'Rest is over — back to it.',
+  await reg.showNotification(t('push.title'), {
+    body: t('push.body'),
     icon: '/icon-192.png',
     tag: 'ttp-rest-timer',
   });

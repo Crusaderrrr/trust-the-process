@@ -2,11 +2,8 @@ import { api, ApiError, isNetworkError } from '../api/client';
 import { notifyChange } from '../api/events';
 import {
   EQUIPMENT,
-  GRIP_NAMES,
-  GRIP_SET_NAMES,
   GRIP_SETS,
   GRIPS,
-  label,
   MUSCLE_GROUPS,
   type Equipment,
   type Exercise,
@@ -26,9 +23,10 @@ import {
   queueExercise,
 } from './exerciseCache';
 import { dropCleanDocs, patchOpenDocs, syncExercises } from './workoutStore';
+import { t } from '../i18n';
 
 // The exercise types and constants live in domain/; re-exported so screens import from one place.
-export { EQUIPMENT, GRIP_NAMES, GRIP_SET_NAMES, GRIP_SETS, GRIPS, label, MUSCLE_GROUPS };
+export { EQUIPMENT, GRIP_SETS, GRIPS, MUSCLE_GROUPS };
 export type { Equipment, Exercise, Grip, GripSet, MuscleGroup };
 
 /** Library from the server, kept on the device; offline it comes from that copy plus exercises waiting to upload. */
@@ -84,7 +82,7 @@ export async function createExercise(e: {
   grips: Grip[] | null;
 }): Promise<number> {
   const body = { ...e, name: e.name.trim() };
-  if (!body.name) throw new Error('Enter a name.');
+  if (!body.name) throw new Error(t('exercise.enterName'));
   try {
     const created = await api<Exercise>('POST', '/exercises', body);
     cacheUpdate(created);
@@ -93,7 +91,7 @@ export async function createExercise(e: {
     if (!isNetworkError(err)) throw err;
     const taken = [...cachedList(false), ...cachedList(true), ...pendingExercises()];
     if (taken.some((x) => x.name.toLowerCase() === body.name.toLowerCase())) {
-      throw new Error(`"${body.name}" already exists (it may be archived).`, { cause: err });
+      throw new Error(t('error.duplicate'), { cause: err });
     }
     const id = queueExercise(body);
     notifyChange();

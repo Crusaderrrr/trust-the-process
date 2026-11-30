@@ -24,6 +24,7 @@ import ExerciseCard from './ExerciseCard';
 import FinishSheet, { resolvableSets } from './FinishSheet';
 import ReorderSheet from './ReorderSheet';
 import RestBar from './RestBar';
+import { t } from '../../i18n';
 
 /**
  * The logging screen. `active`: live workout with timer, rest timer and Finish.
@@ -37,7 +38,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   const [reordering, setReordering] = useState(false);
 
   const run = mode === 'active' ? getRun(workout.id) : null;
-  const template = TEMPLATES.find((t) => t.id === run?.templateId);
+  const template = TEMPLATES.find((tpl) => tpl.id === run?.templateId);
   const layout = template && run ? layoutSlots(template, run.fills, workout.exercises) : null;
 
   // Colours change only in Settings: not worth a request per edit.
@@ -48,7 +49,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
 
   const finish = () => {
     if (summary.sets === 0 && resolvableSets(workout).length === 0) {
-      if (confirm('No sets are done yet. Discard this workout?')) discard();
+      if (confirm(t('editor.noSetsDiscard'))) discard();
       return;
     }
     setFinishing(true);
@@ -62,7 +63,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   // Edit mode: drop incomplete sets; an edit that leaves nothing behind offers deletion.
   const done = async () => {
     if (summary.sets === 0) {
-      if (confirm('No completed sets. Delete this workout?')) {
+      if (confirm(t('editor.noSetsDelete'))) {
         await deleteWorkout(workout.id);
         navigate('/history', { replace: true });
       }
@@ -79,7 +80,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
       <header className="shrink-0 border-b border-white/[0.06] bg-neutral-950 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-3">
         <div className="flex items-center justify-between gap-2">
           {mode === 'active' ? (
-            <button className={btn.icon} onClick={() => navigate('/')} aria-label="Minimize">
+            <button className={btn.icon} onClick={() => navigate('/')} aria-label={t('editor.minimize')}>
               <Icon name="chevronDown" className="h-6 w-6" />
             </button>
           ) : (
@@ -89,20 +90,20 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
             {workout.templateId && (
               <span className="h-3 w-3 rounded-full" style={{ background: templateColor(workout.templateId, colors) }} />
             )}
-            {mode === 'active' ? 'Log Workout' : 'Edit Workout'}
+            {mode === 'active' ? t('editor.log') : t('editor.edit')}
           </h1>
           <button
             className="inline-flex items-center gap-1.5 rounded-full bg-green-500 px-4 py-2 font-semibold text-neutral-950 active:bg-green-600"
             onClick={mode === 'active' ? finish : done}
           >
             <Icon name={mode === 'active' ? 'finish' : 'check'} className="h-5 w-5" />
-            {mode === 'active' ? 'Finish' : 'Done'}
+            {mode === 'active' ? t('editor.finish') : t('editor.done')}
           </button>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           {mode === 'active' ? <LiveDuration startedAt={workout.startedAt} /> : <span />}
-          <Stat icon="weight" label="Volume" value={`${formatWeight(summary.volume)} kg`} />
-          <Stat icon="sets" label="Sets" value={String(summary.sets)} />
+          <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
+          <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
         </div>
         <SyncBadge className="mt-2" />
       </header>
@@ -148,31 +149,31 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
         {workout.exercises.length === 0 && !layout && (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-neutral-500">
             <Icon name="dumbbell" className="h-12 w-12 text-neutral-700" />
-            Add your first exercise to get started.
+            {t('editor.empty')}
           </div>
         )}
 
         <button className={btn.primary} onClick={() => setPicker({})}>
           <Icon name="add" />
-          Add exercise
+          {t('editor.addExercise')}
         </button>
         {workout.exercises.length > 1 && (
           <button className={btn.secondary} onClick={() => setReordering(true)}>
             <Icon name="swap" className="h-5 w-5" />
-            Reorder exercises
+            {t('editor.reorder')}
           </button>
         )}
         <button
           className={btn.danger}
           onClick={() => {
-            if (confirm(mode === 'active' ? 'Discard this workout?' : 'Delete this workout?')) {
+            if (confirm(mode === 'active' ? t('editor.discardConfirm') : t('editor.deleteConfirm'))) {
               if (mode === 'active') void discard();
               else void deleteWorkout(workout.id).then(() => navigate('/history', { replace: true }));
             }
           }}
         >
           <Icon name="delete" className="h-5 w-5" />
-          {mode === 'active' ? 'Discard workout' : 'Delete workout'}
+          {mode === 'active' ? t('editor.discard') : t('editor.delete')}
         </button>
       </div>
 
@@ -211,7 +212,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
 
 function LiveDuration({ startedAt }: { startedAt: string }) {
   const now = useNow();
-  return <Stat icon="clock" label="Duration" value={formatClock((now - Date.parse(startedAt)) / 1000)} />;
+  return <Stat icon="clock" label={t('stat.duration')} value={formatClock((now - Date.parse(startedAt)) / 1000)} />;
 }
 
 const timeOf = (iso: string) => {
@@ -244,12 +245,12 @@ function EditFields({ workout }: { workout: WorkoutDetail }) {
       <input
         className={input}
         defaultValue={workout.title}
-        placeholder="Title"
+        placeholder={t('workout.title')}
         onChange={(e) => e.target.value.trim() && updateWorkout(workout.id, { title: e.target.value.trim() })}
       />
       <div className="grid grid-cols-[1.5fr_1fr_0.8fr] gap-2">
         <label className={fieldLabel}>
-          Date
+          {t('editor.date')}
           <input
             type="date"
             className={`${input} ${fieldInput}`}
@@ -258,7 +259,7 @@ function EditFields({ workout }: { workout: WorkoutDetail }) {
           />
         </label>
         <label className={fieldLabel}>
-          Start
+          {t('editor.start')}
           <input
             type="time"
             className={`${input} ${fieldInput}`}
@@ -267,7 +268,7 @@ function EditFields({ workout }: { workout: WorkoutDetail }) {
           />
         </label>
         <label className={fieldLabel}>
-          Minutes
+          {t('editor.minutes')}
           <input
             className={`${input} ${fieldInput}`}
             inputMode="numeric"
@@ -288,7 +289,7 @@ function EditFields({ workout }: { workout: WorkoutDetail }) {
         className={input}
         rows={2}
         defaultValue={workout.notes ?? ''}
-        placeholder="Notes"
+        placeholder={t('workout.notes')}
         onChange={(e) => updateWorkout(workout.id, { notes: e.target.value })}
       />
     </section>

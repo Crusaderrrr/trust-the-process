@@ -50,6 +50,14 @@ describe('rest-timer push', () => {
     expect(JSON.parse(sent[0]!.payload)).toMatchObject({ title: "Time's up!" });
   });
 
+  it("sends the push in the device's language", async () => {
+    await sql`UPDATE push_subscription SET lang = 'ru'`;
+    const id = await workout(inMs(20));
+    push.schedule(id, inMs(20));
+    await wait(120);
+    expect(JSON.parse(sent[0]!.payload)).toMatchObject({ title: 'Время вышло!' });
+  });
+
   it('rescheduling replaces the earlier push; null cancels it', async () => {
     const id = await workout(inMs(60));
     push.schedule(id, inMs(60));

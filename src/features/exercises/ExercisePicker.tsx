@@ -5,6 +5,7 @@ import { btn } from '../../components/ui';
 import type { MuscleGroup } from '../../domain/exercises';
 import ExerciseList from './ExerciseList';
 import NewExerciseSheet from './NewExerciseSheet';
+import { t, tn } from '../../i18n';
 
 /** Multi-select picker (or single-select when replacing an exercise). */
 export default function ExercisePicker({
@@ -33,11 +34,11 @@ export default function ExercisePicker({
   };
 
   return (
-    <Sheet title={title ?? (single ? 'Replace exercise' : 'Add exercises')} onClose={onClose} full>
+    <Sheet title={title ?? (single ? t('picker.replace') : t('picker.add'))} onClose={onClose} full>
       {!libraryOnly && (
         <button className="mb-3 inline-flex items-center gap-1 self-start text-sm font-medium text-green-500" onClick={() => setCreating(true)}>
           <Icon name="add" className="h-5 w-5" />
-          New exercise
+          {t('exercise.new')}
         </button>
       )}
       <ExerciseList only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
@@ -45,7 +46,7 @@ export default function ExercisePicker({
         <div className="sticky bottom-0 pt-3 backdrop-blur-xl">
           <button className={`${btn.primary} w-full`} disabled={!selected.length} onClick={() => onDone(selected)}>
             <Icon name="add" />
-            Add {selected.length || ''} exercise{selected.length === 1 ? '' : 's'}
+            {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
           </button>
         </div>
       )}

@@ -1,5 +1,6 @@
 import { btn } from './ui';
-import { RATING_COLOR, RATING_NAMES, RATINGS, type Rating } from '../domain/checkIn';
+import { RATING_COLOR, RATINGS, type Rating } from '../domain/checkIn';
+import { t } from '../i18n';
 
 /** Good / Okay / Bad; tapping the chosen one again clears it (the rating is optional). */
 export default function RatingPicker({ value, onChange }: { value: Rating | null; onChange: (r: Rating | null) => void }) {
@@ -16,7 +17,7 @@ export default function RatingPicker({ value, onChange }: { value: Rating | null
             className="h-2.5 w-2.5 rounded-full"
             style={{ background: r === value ? '#0a0a0a' : RATING_COLOR[r] }}
           />
-          {RATING_NAMES[r]}
+          {t(`rating.${r}`)}
         </button>
       ))}
     </div>

@@ -428,6 +428,13 @@ describe('push subscriptions', () => {
     expect(rows).toHaveLength(1);
   });
 
+  it("remembers the device's language for the push text", async () => {
+    const endpoint = 'https://web.push.apple.com/a2';
+    expect((await call('POST', '/api/push/subscribe', ann, { endpoint, keys, lang: 'ru' })).status).toBe(200);
+    expect((await sql`SELECT lang FROM push_subscription WHERE endpoint = ${endpoint}`)[0]).toEqual({ lang: 'ru' });
+    expect((await call('POST', '/api/push/subscribe', ann, { endpoint, keys, lang: 'xx' })).status).toBe(400);
+  });
+
   it('refuses endpoints that are not browser push services (the server would call them)', async () => {
     for (const endpoint of ['http://169.254.169.254/latest', 'https://example.com/x', 'https://web.push.apple.com.evil.example/x']) {
       expect((await call('POST', '/api/push/subscribe', ann, { endpoint, keys })).status).toBe(400);

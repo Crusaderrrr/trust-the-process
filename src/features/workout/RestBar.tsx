@@ -4,6 +4,7 @@ import { formatClock } from '../../domain/workout';
 import { useNow } from '../../hooks/useDbQuery';
 import { updateWorkout } from '../../repositories/workouts';
 import { notifyTimesUp } from './notify';
+import { t } from '../../i18n';
 
 /**
  * Countdown derived from the persisted rest_ends_at, so it survives reloads. The "time's up"
@@ -43,7 +44,7 @@ export default function RestBar({ workoutId, endsAt }: { workoutId: string; ends
           onClick={() => updateWorkout(workoutId, { restEndsAt: null })}
         >
           <Icon name="skip" className="h-5 w-5" />
-          Skip
+          {t('rest.skip')}
         </button>
       </div>
     </div>

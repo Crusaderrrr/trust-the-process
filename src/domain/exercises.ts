@@ -21,25 +21,12 @@ export const GRIP_SETS = {
 } as const;
 export type GripSet = keyof typeof GRIP_SETS;
 export type Grip = (typeof GRIP_SETS)[GripSet][number];
-export const GRIP_SET_NAMES: Record<GripSet, string> = { back: 'Back', triceps: 'Triceps' };
 /** Every grip, for filters over history (each set's grips are distinct). */
 export const GRIPS: Grip[] = Object.values(GRIP_SETS).flat();
 /** Grip used when an exercise has none logged yet; `grips` must not be empty. */
 export const defaultGrip = (grips: readonly Grip[]): Grip =>
   (['normal', 'rope'] as const).find((g) => grips.includes(g)) ?? grips[0]!;
-export const GRIP_NAMES: Record<Grip, string> = {
-  wide: 'Wide',
-  normal: 'Normal',
-  narrow: 'Narrow',
-  parallel_wide: 'Parallel wide',
-  parallel_normal: 'Parallel normal',
-  rope: 'Rope',
-  v_bar: 'V-bar',
-  straight_bar: 'Straight bar',
-  single_hand: 'Single hand',
-};
-
-export const label = (s: string) => (s === 'full_body' ? 'Full body' : s[0]!.toUpperCase() + s.slice(1));
+// Display names: i18n keys `muscle.<group>`, `equipment.<id>`, `grip.<grip>`, `gripSet.<set>`.
 
 export type Exercise = {
   id: number;

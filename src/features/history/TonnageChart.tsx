@@ -20,9 +20,10 @@ import {
   getTemplateColors,
   setTemplateColor,
 } from "../../repositories/templates";
+import { dateLocale, t } from "../../i18n";
 
 const shortDate = (d: string) =>
-  parseLocalDate(d).toLocaleDateString("en-GB", {
+  parseLocalDate(d).toLocaleDateString(dateLocale(), {
     day: "numeric",
     month: "short",
   });
@@ -73,7 +74,7 @@ export default function TonnageChart({
     active?.view === view
       ? data.find((d) => d.date === active.date)
       : undefined;
-  const pointTemplate = TEMPLATES.find((t) => t.id === point?.templateId);
+  const pointTemplate = TEMPLATES.find((tpl) => tpl.id === point?.templateId);
   const chartRef = useRef<HTMLDivElement>(null);
 
   /** The bar under a pointer: the plot area (the grid) is split into one equal band per bar. */
@@ -92,19 +93,19 @@ export default function TonnageChart({
   return (
     <section className={`${card} flex flex-col gap-3 p-3`}>
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Total tonnage</h2>
+        <h2 className="font-semibold">{t('chart.title')}</h2>
         <div className="flex gap-1">
           <button
             className={btn.chip(by === "week")}
             onClick={() => setBy("week")}
           >
-            Week
+            {t('chart.week')}
           </button>
           <button
             className={btn.chip(by === "workout")}
             onClick={() => setBy("workout")}
           >
-            Workout
+            {t('chart.workout')}
           </button>
         </div>
       </div>
@@ -114,19 +115,19 @@ export default function TonnageChart({
             className={btn.chip(templateId === null)}
             onClick={() => setTemplateId(null)}
           >
-            All
+            {t('chart.all')}
           </button>
-          {TEMPLATES.map((t) => (
+          {TEMPLATES.map((tpl) => (
             <button
-              key={t.id}
-              className={`${btn.chip(templateId === t.id)} inline-flex items-center gap-1.5`}
-              onClick={() => setTemplateId(templateId === t.id ? null : t.id)}
+              key={tpl.id}
+              className={`${btn.chip(templateId === tpl.id)} inline-flex items-center gap-1.5`}
+              onClick={() => setTemplateId(templateId === tpl.id ? null : tpl.id)}
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: templateColor(t.id, picked) }}
+                style={{ background: templateColor(tpl.id, picked) }}
               />
-              {t.name}
+              {tpl.name}
             </button>
           ))}
         </div>
@@ -134,12 +135,12 @@ export default function TonnageChart({
       <Collapse open={!!selected}>
         {/* Reads templateId, not `selected`, so the row keeps its content while it fades out. */}
         <div className="flex items-center gap-2 py-1 text-xs text-neutral-400">
-          Colour
+          {t('chart.colour')}
           {templateId &&
             PALETTE.map((c) => (
               <button
                 key={c}
-                aria-label={`Use colour ${c}`}
+                aria-label={t('chart.useColour', { c })}
                 className={`h-6 w-6 rounded-full ${templateColor(templateId, picked) === c ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
                 style={{ background: c }}
                 onClick={() => setTemplateColor(templateId, c)}
@@ -150,7 +151,7 @@ export default function TonnageChart({
       <div className="relative">
         {data.length === 0 ? (
           <div className="flex h-44 items-center justify-center text-sm text-neutral-500">
-            No workouts in this range
+            {t('chart.empty')}
           </div>
         ) : (
           // pan-y: a horizontal drag scrubs across the bars, a vertical one still scrolls the page.
@@ -199,7 +200,7 @@ export default function TonnageChart({
           <button
             className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 rounded-xl bg-neutral-900/90 px-4 py-2 shadow-lg ring-1 ring-neutral-700"
             onClick={() => setActive(null)}
-            aria-label="Clear selection"
+            aria-label={t('chart.clear')}
           >
             <span className="flex items-center gap-1.5 text-xs text-neutral-400">
               {pointTemplate && (
@@ -217,7 +218,7 @@ export default function TonnageChart({
               <span className="text-2xl font-semibold tabular-nums">
                 {formatWeight(point.volume)}
               </span>{" "}
-              <span className="text-sm text-neutral-400">kg</span>
+              <span className="text-sm text-neutral-400">{t('unit.kg')}</span>
             </span>
           </button>
         )}
@@ -235,7 +236,7 @@ export default function TonnageChart({
               >
                 <span className="min-w-0 truncate">{w.title}</span>
                 <span className="flex shrink-0 items-center gap-1 text-green-500">
-                  Open
+                  {t('common.open')}
                   <Icon name="chevronRight" className="h-5 w-5" />
                 </span>
               </Link>
@@ -249,7 +250,7 @@ export default function TonnageChart({
             className={btn.chip(r === range)}
             onClick={() => setRange(r)}
           >
-            {r}
+            {t(`range.${r}`)}
           </button>
         ))}
       </div>

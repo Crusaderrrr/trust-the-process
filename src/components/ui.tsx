@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import Icon, { type IconName } from './Icon';
+import { t } from '../i18n';
 
 // Shared shapes only. Colours, shadows and press effects come from the active theme (src/themes).
 
@@ -31,7 +32,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function BackButton({ label = 'Back' }: { label?: string }) {
+export function BackButton({ label = t('common.back') }: { label?: string }) {
   const navigate = useNavigate();
   return (
     <button className="-ml-1.5 inline-flex items-center self-start text-green-500" onClick={() => navigate(-1)}>

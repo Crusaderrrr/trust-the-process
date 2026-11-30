@@ -240,3 +240,10 @@ Live URL: https://crusaderrrr.github.io/
 - [ ] "New version available · Update" banner instead of silent background updates (check on the phone)
 - [x] Exercises tab keeps the chosen muscle group; glass theme: black background, unfilled controls, solid green
 - [x] Grips are chosen only when creating an exercise (any mix); pop-up sheets follow the theme
+
+## 0.9.0 — Russian translation
+- [x] Settings → Language (English / Русский), per device; first visit follows the browser language. Switching reloads the app
+- [x] All UI text via `t()` / `tn()` (`src/i18n`, plural forms, dates in the chosen locale); `i18n.test.ts` checks both dictionaries match
+- [x] Server error codes shown in the UI language; rest-timer push in the device's language (migration 014)
+- [x] Not translated (stored data): exercise names, RepDB descriptions / instructions / tips, workout titles already saved
+- [ ] Check it in the browser and on the iPhone; 014 must run on the deployed DB. Catalog equipment ids missing from the dictionaries show in English

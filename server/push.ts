@@ -6,10 +6,17 @@ import type { Sql } from './db.js';
 
 type Vapid = { publicKey: string; privateKey: string };
 type Target = { endpoint: string; p256dh: string; auth: string };
+type Subscription = Target & { lang: string };
 /** Delivers one payload; a rejection with statusCode 404/410 means the subscription is gone. */
 export type Send = (to: Target, payload: string, vapid: Vapid) => Promise<unknown>;
 
-const PAYLOAD = JSON.stringify({ title: "Time's up!", body: 'Rest is over — back to it.' });
+// Same texts as the app's `push.title` / `push.body` (src/i18n), in each UI language.
+const PAYLOADS = {
+  en: JSON.stringify({ title: "Time's up!", body: 'Rest is over — back to it.' }),
+  ru: JSON.stringify({ title: 'Время вышло!', body: 'Отдых окончен — за дело.' }),
+};
+export const PUSH_LANGS = ['en', 'ru'] as const;
+type PushLang = (typeof PUSH_LANGS)[number];
 /** A notification that arrives late is worse than none (phone was off); the push service drops it after this. */
 const TTL_SECONDS = 120;
 /** setTimeout holds a timer per active rest; nothing legitimate is scheduled further out than this. */
@@ -67,13 +74,13 @@ export function createPush(sql: Sql, send: Send = sendWebPush) {
       const [w] = await sql<{ user_id: string }[]>`
         SELECT user_id FROM workout WHERE id = ${workoutId} AND finished_at IS NULL AND rest_ends_at IS NOT NULL`;
       if (!w) return;
-      const targets = await sql<Target[]>`
-        SELECT endpoint, p256dh, auth FROM push_subscription WHERE user_id = ${w.user_id}`;
+      const targets = await sql<Subscription[]>`
+        SELECT endpoint, p256dh, auth, lang FROM push_subscription WHERE user_id = ${w.user_id}`;
       const k = await keys();
       await Promise.all(
         targets.map(async (t) => {
           try {
-            await send(t, PAYLOAD, k);
+            await send(t, PAYLOADS[t.lang as PushLang] ?? PAYLOADS.en, k);
           } catch (e) {
             const status = (e as { statusCode?: number }).statusCode;
             if (status === 404 || status === 410) await sql`DELETE FROM push_subscription WHERE endpoint = ${t.endpoint}`;

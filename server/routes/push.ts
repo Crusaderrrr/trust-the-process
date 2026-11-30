@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import type { Sql } from '../db.js';
-import { isPushEndpoint, type Push } from '../push.js';
+import { isPushEndpoint, PUSH_LANGS, type Push } from '../push.js';
 import { parseBody, privateRouter, userId } from './util.js';
 
 const subscribeBody = z.object({
   endpoint: z.string().max(2048).refine(isPushEndpoint, 'Not a browser push service.'),
   keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
+  lang: z.enum(PUSH_LANGS).default('en'),
 });
 
 /** Push subscriptions of this device, and the public key it needs to subscribe. */
@@ -19,9 +20,10 @@ export function pushRoutes(sql: Sql, push: Push) {
     const { data, error } = await parseBody(c, subscribeBody);
     if (error) return error;
     await sql`
-      INSERT INTO push_subscription (endpoint, user_id, p256dh, auth)
-      VALUES (${data.endpoint}, ${userId(c)}, ${data.keys.p256dh}, ${data.keys.auth})
-      ON CONFLICT (endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`;
+      INSERT INTO push_subscription (endpoint, user_id, p256dh, auth, lang)
+      VALUES (${data.endpoint}, ${userId(c)}, ${data.keys.p256dh}, ${data.keys.auth}, ${data.lang})
+      ON CONFLICT (endpoint) DO UPDATE
+        SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang`;
     return c.json({ ok: true });
   });
 

@@ -16,6 +16,7 @@ import ExercisesScreen from './features/exercises/ExercisesScreen';
 import ExerciseProgressScreen from './features/progress/ExerciseProgressScreen';
 import SettingsScreen from './features/settings/SettingsScreen';
 import ActiveWorkoutScreen from './features/workout/ActiveWorkoutScreen';
+import { t } from './i18n';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -66,7 +67,7 @@ function ActiveWorkoutBar() {
       <Icon name="dumbbell" className="h-5 w-5" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{active.title}</span>
-        <span className="text-xs font-medium opacity-75">Workout in progress</span>
+        <span className="text-xs font-medium opacity-75">{t('workout.inProgress')}</span>
       </span>
       <span className="font-semibold tabular-nums">{formatClock((now - Date.parse(active.startedAt)) / 1000)}</span>
       <Icon name="chevronRight" className="h-5 w-5" />

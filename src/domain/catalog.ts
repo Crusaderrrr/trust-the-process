@@ -1,4 +1,5 @@
 import type { MuscleGroup } from './exercises';
+import { tMaybe } from '../i18n';
 
 /** A catalog entry as the API sends it (server/catalog.ts). */
 export type CatalogEntry = {
@@ -17,40 +18,40 @@ export type CatalogEntry = {
 export const catalogImage = (name: string) => `/api/catalog/images/${name}`;
 const file = (id: string) => `${id.replaceAll('_', '-')}.webp`;
 
-// id → [short name, anatomical name]
-const MUSCLES: Record<string, [string, string]> = {
-  abductors: ['Abductors', 'Hip Abductors'],
-  adductors: ['Adductors', 'Hip Adductors'],
-  anterior_deltoid: ['Front Delts', 'Anterior Deltoid'],
-  biceps_brachii: ['Biceps', 'Biceps Brachii'],
-  brachialis: ['Brachialis', 'Brachialis'],
-  brachioradialis: ['Brachioradialis', 'Brachioradialis'],
-  erector_spinae: ['Lower Back', 'Erector Spinae'],
-  forearm_extensors: ['Forearm Extensors', 'Wrist Extensor Muscles'],
-  forearm_flexors: ['Forearm Flexors', 'Wrist Flexor Muscles'],
-  forearms: ['Forearms', 'Forearm Muscles'],
-  gastrocnemius: ['Calves', 'Gastrocnemius'],
-  gluteus_maximus: ['Glutes', 'Gluteus Maximus'],
-  gluteus_medius: ['Glute Medius', 'Gluteus Medius'],
-  hamstrings: ['Hamstrings', 'Hamstring Muscles'],
-  hip_flexors: ['Hip Flexors', 'Hip Flexor Muscles'],
-  infraspinatus_teres_minor: ['Infraspinatus & Teres Minor', 'Infraspinatus and Teres Minor'],
-  lateral_deltoid: ['Side Delts', 'Lateral Deltoid'],
-  latissimus_dorsi: ['Lats', 'Latissimus Dorsi'],
-  obliques: ['Obliques', 'Oblique Abdominals'],
-  pectoralis_major: ['Chest', 'Pectoralis Major'],
-  posterior_deltoid: ['Rear Delts', 'Posterior Deltoid'],
-  quadratus_lumborum: ['Quadratus Lumborum', 'Quadratus Lumborum'],
-  quadriceps: ['Quads', 'Quadriceps Femoris'],
-  rectus_abdominis: ['Abs', 'Rectus Abdominis'],
-  rhomboids: ['Rhomboids', 'Rhomboid Muscles'],
-  serratus_anterior: ['Serratus', 'Serratus Anterior'],
-  soleus: ['Soleus', 'Soleus'],
-  supraspinatus: ['Supraspinatus', 'Supraspinatus'],
-  tibialis_anterior: ['Shins', 'Tibialis Anterior'],
-  transverse_abdominis: ['Deep Core', 'Transversus Abdominis'],
-  trapezius: ['Traps', 'Trapezius'],
-  triceps_brachii: ['Triceps', 'Triceps Brachii'],
+// id → anatomical name; the short name is i18n `catalogMuscle.<id>`.
+const MUSCLES: Record<string, string> = {
+  abductors: 'Hip Abductors',
+  adductors: 'Hip Adductors',
+  anterior_deltoid: 'Anterior Deltoid',
+  biceps_brachii: 'Biceps Brachii',
+  brachialis: 'Brachialis',
+  brachioradialis: 'Brachioradialis',
+  erector_spinae: 'Erector Spinae',
+  forearm_extensors: 'Wrist Extensor Muscles',
+  forearm_flexors: 'Wrist Flexor Muscles',
+  forearms: 'Forearm Muscles',
+  gastrocnemius: 'Gastrocnemius',
+  gluteus_maximus: 'Gluteus Maximus',
+  gluteus_medius: 'Gluteus Medius',
+  hamstrings: 'Hamstring Muscles',
+  hip_flexors: 'Hip Flexor Muscles',
+  infraspinatus_teres_minor: 'Infraspinatus and Teres Minor',
+  lateral_deltoid: 'Lateral Deltoid',
+  latissimus_dorsi: 'Latissimus Dorsi',
+  obliques: 'Oblique Abdominals',
+  pectoralis_major: 'Pectoralis Major',
+  posterior_deltoid: 'Posterior Deltoid',
+  quadratus_lumborum: 'Quadratus Lumborum',
+  quadriceps: 'Quadriceps Femoris',
+  rectus_abdominis: 'Rectus Abdominis',
+  rhomboids: 'Rhomboid Muscles',
+  serratus_anterior: 'Serratus Anterior',
+  soleus: 'Soleus',
+  supraspinatus: 'Supraspinatus',
+  tibialis_anterior: 'Tibialis Anterior',
+  transverse_abdominis: 'Transversus Abdominis',
+  trapezius: 'Trapezius',
+  triceps_brachii: 'Triceps Brachii',
 };
 /** Muscles the dataset names but has no picture for. */
 const NO_MUSCLE_IMAGE = new Set(['forearms', 'quadratus_lumborum', 'supraspinatus']);
@@ -58,26 +59,13 @@ const NO_MUSCLE_IMAGE = new Set(['forearms', 'quadratus_lumborum', 'supraspinatu
 const titleCase = (id: string) => id.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 export function muscleInfo(id: string): { name: string; latin: string; image: string | null } {
-  const [name, latin] = MUSCLES[id] ?? [titleCase(id), ''];
-  return { name, latin, image: NO_MUSCLE_IMAGE.has(id) || !MUSCLES[id] ? null : catalogImage(`muscle-${file(id)}`) };
+  const name = tMaybe(`catalogMuscle.${id}`) ?? titleCase(id);
+  return { name, latin: MUSCLES[id] ?? '', image: NO_MUSCLE_IMAGE.has(id) || !MUSCLES[id] ? null : catalogImage(`muscle-${file(id)}`) };
 }
 
-// Only the names that aren't just the id in title case.
-const EQUIPMENT_NAMES: Record<string, string> = {
-  assisted_pullup_machine: 'Assisted Pull-Up Machine',
-  bosu_ball: 'Balance Dome',
-  cable: 'Cable Machine',
-  ez_bar: 'EZ Curl Bar',
-  hack_squat: 'Hack Squat Machine',
-  plate_loaded_dip_machine: 'Plate-Loaded Dip Machine',
-  plate_loaded_lateral_raise_machine: 'Plate-Loaded Lateral Raise Machine',
-  plates: 'Weight Plate',
-  pull_up_bar: 'Pull-Up Bar',
-  rings: 'Gymnastic Rings',
-};
-
+// Names are i18n `catalogEquip.<id>`; an id the dictionaries don't know shows in English title case.
 export const equipmentInfo = (id: string) => ({
-  name: EQUIPMENT_NAMES[id] ?? titleCase(id),
+  name: tMaybe(`catalogEquip.${id}`) ?? titleCase(id),
   image: catalogImage(`equipment-${file(id)}`),
 });
 

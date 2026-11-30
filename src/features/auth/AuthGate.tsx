@@ -5,6 +5,7 @@ import { btn, input } from '../../components/ui';
 import { clearQueryCache } from '../../hooks/useDbQuery';
 import { forgetExercises } from '../../repositories/exerciseCache';
 import { forgetLastSets } from '../../repositories/lastSets';
+import { t } from '../../i18n';
 
 const LAST_USER_KEY = 'ttp.lastUser';
 
@@ -94,6 +95,8 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    // Same rule as the server's, checked here so the message is in the UI language.
+    if (mode === 'signup' && !/^[A-Za-z0-9_.-]{3,32}$/.test(username.trim())) return setError(t('auth.usernameRules'));
     setBusy(true);
     setError('');
     try {
@@ -101,7 +104,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
         mode === 'login' ? await authApi.login(username, password) : await authApi.signup(username, password, invite),
       );
     } catch (err) {
-      setError(isNetworkError(err) ? "Can't reach the server. Check your connection." : (err as Error).message);
+      setError(isNetworkError(err) ? t('auth.offline') : (err as Error).message);
       setBusy(false);
     }
   };
@@ -113,13 +116,13 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
         <header className="text-center">
           <img src="/icon-192.png" alt="" className="mx-auto mb-4 h-20 w-20 rounded-2xl" />
           <h1 className="text-[28px] leading-tight font-bold tracking-tight">Trust The Process</h1>
-          <p className="mt-1 text-neutral-400">{signup ? 'Create your account' : 'Log in to continue'}</p>
+          <p className="mt-1 text-neutral-400">{signup ? t('auth.createAccount') : t('auth.loginToContinue')}</p>
         </header>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
           <input
             className={input}
-            placeholder="Username"
+            placeholder={t('auth.username')}
             autoComplete="username"
             autoCapitalize="none"
             autoCorrect="off"
@@ -131,17 +134,18 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
           <input
             className={input}
             type="password"
-            placeholder={signup ? 'Password (10+ characters)' : 'Password'}
+            placeholder={signup ? t('auth.newPassword') : t('auth.password')}
             autoComplete={signup ? 'new-password' : 'current-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={signup ? 10 : undefined}
+            maxLength={128}
           />
           {signup && (
             <input
               className={input}
-              placeholder="Invite code"
+              placeholder={t('auth.inviteCode')}
               autoComplete="off"
               autoCapitalize="characters"
               autoCorrect="off"
@@ -157,7 +161,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
             </p>
           )}
           <button className={btn.primary} disabled={busy}>
-            {signup ? 'Sign up' : 'Log in'}
+            {signup ? t('auth.signup') : t('auth.login')}
           </button>
         </form>
 
@@ -169,7 +173,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
             setError('');
           }}
         >
-          {signup ? 'Already have an account? Log in' : 'Have an invite code? Sign up'}
+          {signup ? t('auth.toLogin') : t('auth.toSignup')}
         </button>
       </div>
     </div>
