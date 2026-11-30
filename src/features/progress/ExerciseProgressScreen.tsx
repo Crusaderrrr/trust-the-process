@@ -27,6 +27,7 @@ import { formatDate } from '../history/HistoryScreen';
 import { SET_TYPE_COLOR } from '../workout/SetRow';
 import ExerciseAbout, { ExercisePoses } from './ExerciseAbout';
 import { dateLocale, t } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 const METRICS = {
   topWeight: t('progress.topWeight'),
@@ -111,13 +112,13 @@ function Exercise({ id }: { id: number }) {
       ) : (
         !catalogId &&
         exercise.image && (
-          <img src={exercise.image} alt={exercise.name} className="aspect-[3/2] w-full rounded-2xl bg-white object-cover" />
+          <img src={exercise.image} alt={exerciseName(exercise.name)} className="aspect-[3/2] w-full rounded-2xl bg-white object-cover" />
         )
       )}
       <div className="flex items-center gap-3">
         <MuscleIcon group={exercise.muscleGroup} size={52} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl leading-tight font-bold tracking-tight">{exercise.name}</h1>
+          <h1 className="text-2xl leading-tight font-bold tracking-tight">{exerciseName(exercise.name)}</h1>
           <p className="text-sm text-neutral-400">
             {t(`muscle.${exercise.muscleGroup}`)} · {t(`equipment.${exercise.equipment}`)}
             {exercise.archived ? ` · ${t('exercise.archived')}` : ''}

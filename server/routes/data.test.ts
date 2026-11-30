@@ -487,6 +487,15 @@ describe('catalog', () => {
     expect((await app.request('/api/catalog/images/pec-deck-start.webp')).status).toBe(401);
   });
 
+  it('serves translated names and texts, English where there is no translation', async () => {
+    await sql`INSERT INTO catalog_translation (catalog_id, lang, source_hash, data)
+              VALUES ('pec-deck', 'ru', 'h', ${sql.json({ name: 'Бабочка', description: 'О нём.' })})`;
+    expect((await call('GET', '/api/catalog/names?lang=ru', ann)).json).toEqual({ 'Pec Deck': 'Бабочка' });
+    expect((await call('GET', '/api/catalog/pec-deck?lang=ru', ann)).json).toMatchObject({ description: 'О нём.' });
+    expect((await call('GET', '/api/catalog/pec-deck', ann)).json).toMatchObject({ description: 'About it.' });
+    expect((await call('GET', '/api/catalog/machine-chest-fly?lang=ru', ann)).json).toMatchObject({ name: 'Machine Chest Fly' });
+  });
+
   it('links an own exercise and removes the unused library copy', async () => {
     const duplicate = await copy('pec-deck');
     const mine = await custom('My pec thing');

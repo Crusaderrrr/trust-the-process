@@ -2,6 +2,7 @@
 import { formatInvite, newInviteCode } from './auth.js';
 import { importCatalog } from './catalog.js';
 import { connect, migrate } from './db.js';
+import { deepl, translateCatalog } from './translate.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error('DATABASE_URL is required');
@@ -23,8 +24,15 @@ try {
   } else if (command === 'import-repdb' && arg) {
     const done = await importCatalog(sql, arg);
     console.log(`imported ${done.exercises} exercises and ${done.images} images; libraries synced`);
+  } else if (command === 'translate-repdb') {
+    const key = process.env.DEEPL_API_KEY;
+    if (!key) throw new Error('DEEPL_API_KEY is required (a DeepL API Free key)');
+    const done = await translateCatalog(sql, deepl(key), 'ru', (i, n) => {
+      if (i % 25 === 0 || i === n) console.log(`${i}/${n}`);
+    });
+    console.log(`translated ${done} exercises`);
   } else {
-    console.error('usage: cli.js invite [count] | users | import-repdb <dataset folder>');
+    console.error('usage: cli.js invite [count] | users | import-repdb <dataset folder> | translate-repdb');
     process.exitCode = 1;
   }
 } finally {

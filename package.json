@@ -1,7 +1,7 @@
 {
   "name": "ttp",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "dev:server": "tsx watch --env-file-if-exists=.env.local server/index.ts",
     "db:dev": "docker compose -f compose.dev.yml up -d --wait",
     "import:repdb": "tsx --env-file-if-exists=.env.local server/cli.ts import-repdb",
+    "translate:repdb": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local server/cli.ts translate-repdb",
     "seed:dev": "tsx --env-file=.env server/dev-seed.ts"
   },
   "dependencies": {

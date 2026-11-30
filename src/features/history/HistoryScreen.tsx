@@ -10,6 +10,7 @@ import { sessionsByExercise } from '../../repositories/progress';
 import { listHistory } from '../../repositories/workouts';
 import TonnageChart from './TonnageChart';
 import { dateLocale, t, tn } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 export const formatDate = (date: string) =>
   parseLocalDate(date).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -57,7 +58,7 @@ export default function HistoryScreen() {
             <ul className="flex flex-col gap-1 border-t border-white/[0.06] pt-3 text-sm text-neutral-400">
               {w.exercises.slice(0, 5).map((e, i) => (
                 <li key={i} className="truncate">
-                  <span className="font-medium text-neutral-200">{e.sets} ×</span> {e.name}
+                  <span className="font-medium text-neutral-200">{e.sets} ×</span> {exerciseName(e.name)}
                   {e.grip && <span className="text-neutral-500"> · {t(`grip.${e.grip}`)}</span>}
                 </li>
               ))}

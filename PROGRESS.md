@@ -247,3 +247,8 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Server error codes shown in the UI language; rest-timer push in the device's language (migration 014)
 - [x] Not translated (stored data): exercise names, RepDB descriptions / instructions / tips, workout titles already saved
 - [ ] Check it in the browser and on the iPhone; 014 must run on the deployed DB. Catalog equipment ids missing from the dictionaries show in English
+
+## 0.10.0 — Russian exercise names and descriptions
+- [x] `cli.js translate-repdb` translates the library with DeepL API Free into `catalog_translation` (migration 015); resumable, never in git
+- [x] Russian names shown in lists, workouts, history and calendar (search matches both); About tab shows Russian description, steps and tips. Stored names stay English
+- [ ] Owner: put `DEEPL_API_KEY` in the server's `.env`, deploy, run `docker compose exec app node dist-server/cli.js translate-repdb`, check the wording

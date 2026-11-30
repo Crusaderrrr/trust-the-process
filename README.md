@@ -22,3 +22,12 @@ exercises to every account):
   `docker compose exec app node dist-server/cli.js import-repdb /tmp/repdb`
 
 Without the import the app works, with no exercise pictures or instructions.
+
+## Russian library texts
+Exercise names, descriptions, instructions and tips are translated once with a [DeepL API Free](https://www.deepl.com/pro-api)
+key (500,000 characters a month; the library is about 490,000). Add `DEEPL_API_KEY=...` to the server's `.env`, redeploy,
+then, after `import-repdb`:
+
+    docker compose exec app node dist-server/cli.js translate-repdb
+
+It is safe to run again: only new or changed entries are sent.

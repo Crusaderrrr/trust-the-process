@@ -1,6 +1,7 @@
 import type { CatalogData } from '../catalog.js';
 import type { Sql } from '../db.js';
 import { SKIPPED_CATALOG_IDS } from '../seed.js';
+import type { CatalogText } from '../translate.js';
 import { privateRouter } from './util.js';
 
 const RELATED = 8;
@@ -15,6 +16,15 @@ export function catalogRoutes(sql: Sql) {
       'Content-Type': 'image/webp',
       'Cache-Control': 'private, max-age=31536000, immutable',
     });
+  });
+
+  // English name → translated name, for showing library exercises. Before '/:id', which would match it.
+  app.get('/names', async (c) => {
+    const rows = await sql<{ name: string; translated: string }[]>`
+      SELECT c.data->>'name' AS name, t.data->>'name' AS translated
+      FROM catalog_translation t JOIN catalog_exercise c ON c.id = t.catalog_id
+      WHERE t.lang = ${c.req.query('lang') ?? ''}`;
+    return c.json(Object.fromEntries(rows.map((r) => [r.name, r.translated])));
   });
 
   app.get('/:id{[a-z0-9-]+}', async (c) => {
@@ -32,7 +42,9 @@ export function catalogRoutes(sql: Sql) {
                 AND data->>'equipment' IS NOT DISTINCT FROM ${equipment}`
       }
       ORDER BY id LIMIT ${RELATED}`;
-    return c.json({ ...entry.data, related: related.map((r) => r.id) });
+    const [translation] = await sql<{ data: CatalogText }[]>`
+      SELECT data FROM catalog_translation WHERE catalog_id = ${id} AND lang = ${c.req.query('lang') ?? ''}`;
+    return c.json({ ...entry.data, ...translation?.data, related: related.map((r) => r.id) });
   });
 
   return app;

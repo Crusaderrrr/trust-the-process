@@ -3,6 +3,7 @@ import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { reorderExercises, type WorkoutExercise } from '../../repositories/workouts';
 import { t } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 const ROW = 56; // px, fixed so the pointer position maps straight to a list index
 
@@ -59,10 +60,10 @@ export default function ReorderSheet({
               }`}
               style={{ top: 0, height: ROW - 8, transform: `translateY(${dragging ? drag.y : i * ROW}px)` }}
             >
-              <span className="min-w-0 flex-1 truncate font-medium">{we.name}</span>
+              <span className="min-w-0 flex-1 truncate font-medium">{exerciseName(we.name)}</span>
               <button
                 className="flex h-10 w-10 touch-none items-center justify-center text-neutral-400"
-                aria-label={t('editor.drag', { name: we.name })}
+                aria-label={t('editor.drag', { name: exerciseName(we.name) })}
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
                   grab.current = e.clientY - list.current!.getBoundingClientRect().top - i * ROW;

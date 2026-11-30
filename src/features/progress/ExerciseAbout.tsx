@@ -6,6 +6,7 @@ import { catalogImage, equipmentInfo, muscleInfo, type CatalogEntry } from '../.
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { listExercises } from '../../repositories/exercises';
 import { t } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 /** Start / peak pictures; entries with a single pose show just that one. */
 export function ExercisePoses({ entry }: { entry: CatalogEntry }) {
@@ -106,7 +107,7 @@ export default function ExerciseAbout({ entry }: { entry: CatalogEntry }) {
               <li key={e.id}>
                 <button className="flex w-full items-center gap-3 px-3 py-2 text-left" onClick={() => navigate(`/exercises/${e.id}`)}>
                   <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={40} />
-                  <span className="min-w-0 flex-1 truncate font-medium">{e.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{exerciseName(e.name)}</span>
                   <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
                 </button>
               </li>

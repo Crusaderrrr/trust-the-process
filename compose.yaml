@@ -22,6 +22,8 @@ services:
       db: { condition: service_healthy }
     environment:
       DATABASE_URL: postgres://ttp:${POSTGRES_PASSWORD}@db:5432/ttp
+      # Only for `cli.js translate-repdb`; may stay empty.
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
     # Loopback only: Docker-published ports bypass ufw. Tailscale Funnel proxies to this.
     ports: ["127.0.0.1:3000:3000"]
     healthcheck:

@@ -13,6 +13,7 @@ import { SET_TYPE_COLOR } from '../workout/SetRow';
 import WorkoutEditor from '../workout/WorkoutEditor';
 import { formatDate } from './HistoryScreen';
 import { t } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 function useWorkoutParam() {
   const id = useParams().id ?? '';
@@ -67,7 +68,7 @@ export function WorkoutDetailScreen() {
             <Link to={`/exercises/${we.exerciseId}`} className="flex items-center gap-3">
               <ExerciseThumb image={we.image} muscleGroup={we.muscleGroup} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-green-500">{we.name}</span>
+                <span className="block truncate font-semibold text-green-500">{exerciseName(we.name)}</span>
                 {we.grip && <span className="text-sm text-neutral-400">{t('grip.named', { grip: t(`grip.${we.grip}`) })}</span>}
               </span>
               <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />

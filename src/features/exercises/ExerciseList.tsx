@@ -12,6 +12,7 @@ import {
   type MuscleGroup,
 } from "../../repositories/exercises";
 import { t } from "../../i18n";
+import { exerciseName } from "../../repositories/exerciseNames";
 
 // The Exercises tab's chosen group, kept while an exercise is open (until the app is reloaded).
 let rememberedMuscle: MuscleGroup | null = null;
@@ -66,8 +67,10 @@ export default function ExerciseList({
     (e) =>
       (!libraryOnly || (!e.isCustom && !!e.catalogId)) &&
       (!muscle || e.muscleGroup === muscle) &&
-      (!q || e.name.toLowerCase().includes(q)),
+      (!q || e.name.toLowerCase().includes(q) || exerciseName(e.name).toLowerCase().includes(q)),
   );
+  // The server sorts by the stored (English) name.
+  shown.sort((a, b) => exerciseName(a.name).localeCompare(exerciseName(b.name)));
   const favorites = shown.filter((e) => e.favorite);
 
   const row = (e: Exercise) => (
@@ -78,7 +81,7 @@ export default function ExerciseList({
       >
         <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={48} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{e.name}</span>
+          <span className="block truncate font-medium">{exerciseName(e.name)}</span>
           <span className="text-sm text-neutral-400">
             {t(`muscle.${e.muscleGroup}`)} · {t(`equipment.${e.equipment}`)}
             {e.isCustom ? ` · ${t('exercise.custom')}` : ""}

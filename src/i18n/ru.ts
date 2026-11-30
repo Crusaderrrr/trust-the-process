@@ -381,7 +381,7 @@ export const ru: Record<string, string> = {
   'settings.data': 'Данные',
   'settings.about': 'О приложении',
   'settings.version': 'Версия',
-  'settings.repdb': 'Данные упражнений: RepDB (repdb.co)',
+  'settings.repdb': 'Exercise data by RepDB (repdb.co)', // the licence asks for this exact wording
   'settings.icons': 'Иконки: Material Symbols',
   'data.importing': 'Импорт… {done}/{total}',
   'data.imported_one': 'Импортирована {n} тренировка.',

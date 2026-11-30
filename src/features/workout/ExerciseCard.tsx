@@ -31,6 +31,7 @@ import {
 import { requestNotificationPermission } from './notify';
 import SetRow, { CARDIO_GRID, SET_GRID, SET_TYPE_COLOR } from './SetRow';
 import { t } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 const SET_TYPE_LETTER: Record<SetType, string> = {
   normal: '1',
@@ -84,7 +85,7 @@ export default function ExerciseCard({
       <div className="flex items-center gap-3">
         <ExerciseThumb image={we.image} muscleGroup={we.muscleGroup} size={48} />
         <Link to={`/exercises/${we.exerciseId}`} className="min-w-0 flex-1 truncate text-[17px] font-semibold text-green-500">
-          {we.name}
+          {exerciseName(we.name)}
         </Link>
         <div className="relative">
           <button
@@ -271,7 +272,7 @@ function RestSheet({ we, onClose }: { we: WorkoutExercise; onClose: () => void }
     onClose();
   };
   return (
-    <Sheet title={t('card.restTitle', { name: we.name })} onClose={onClose}>
+    <Sheet title={t('card.restTitle', { name: exerciseName(we.name) })} onClose={onClose}>
       <div className="flex flex-col gap-3 pb-2">
         <button
           className={`${btn.secondary} justify-between ${!we.restCustom ? 'ring-2 ring-green-500 ring-inset' : ''}`}

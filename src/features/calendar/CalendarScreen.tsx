@@ -11,6 +11,7 @@ import { formatDate } from '../history/HistoryScreen';
 import YearView from './YearView';
 import { useDays, type DayInfo } from './useDays';
 import { dateLocale, t } from '../../i18n';
+import { exerciseName } from '../../repositories/exerciseNames';
 
 /** Tick for a done day; a dot for days with nothing. */
 function StatusMark({ status }: { status: DayStatus }) {
@@ -191,7 +192,7 @@ export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }
               <ul className="flex flex-col gap-1 px-1 text-sm text-neutral-400">
                 {w.notes.map((n, i) => (
                   <li key={i}>
-                    <span className="font-medium text-neutral-200">{n.name}:</span> {n.note}
+                    <span className="font-medium text-neutral-200">{exerciseName(n.name)}:</span> {n.note}
                   </li>
                 ))}
               </ul>

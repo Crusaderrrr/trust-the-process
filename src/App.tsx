@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import Icon from './components/Icon';
 import TabBar from './components/TabBar';
@@ -17,12 +17,16 @@ import ExerciseProgressScreen from './features/progress/ExerciseProgressScreen';
 import SettingsScreen from './features/settings/SettingsScreen';
 import ActiveWorkoutScreen from './features/workout/ActiveWorkoutScreen';
 import { t } from './i18n';
+import { loadExerciseNames } from './repositories/exerciseNames';
 
 export default function App() {
   const { pathname } = useLocation();
   // The logging screens are full-screen, like Hevy.
   const fullScreen = pathname === '/workout' || pathname.endsWith('/edit');
   useEffect(() => void refreshLastSets(), []); // keep the offline "Previous" copy fresh
+  // Translated exercise names: shown from the device copy, re-rendered once the server's arrive.
+  const [, setNamesLoaded] = useState(false);
+  useEffect(() => void loadExerciseNames().then(setNamesLoaded), []);
 
   return (
     <div className={`flex h-full flex-col ${fullScreen ? '' : 'pt-[env(safe-area-inset-top)]'}`}>
