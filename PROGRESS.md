@@ -252,3 +252,9 @@ Live URL: https://crusaderrrr.github.io/
 - [x] `cli.js translate-repdb` translates the library with DeepL API Free into `catalog_translation` (migration 015); resumable, never in git
 - [x] Russian names shown in lists, workouts, history and calendar (search matches both); About tab shows Russian description, steps and tips. Stored names stay English
 - [ ] Owner: put `DEEPL_API_KEY` in the server's `.env`, deploy, run `docker compose exec app node dist-server/cli.js translate-repdb`, check the wording
+
+## 0.11.0 — Profile tab
+- [x] Navbar has four tabs; Exercises and Settings moved into Profile, behind a Profile | Exercises | Settings switch
+- [x] Profile shows the username, workout count, total volume and time, first workout date
+- [x] Russian start button says just "Начать" (English unchanged)
+- [ ] Check in the browser and on the phone

@@ -12,9 +12,8 @@ import TodayScreen from './features/today/TodayScreen';
 import HistoryScreen from './features/history/HistoryScreen';
 import { EditWorkoutScreen, WorkoutDetailScreen } from './features/history/WorkoutDetailScreen';
 import CalendarScreen from './features/calendar/CalendarScreen';
-import ExercisesScreen from './features/exercises/ExercisesScreen';
+import ProfileScreen from './features/profile/ProfileScreen';
 import ExerciseProgressScreen from './features/progress/ExerciseProgressScreen';
-import SettingsScreen from './features/settings/SettingsScreen';
 import ActiveWorkoutScreen from './features/workout/ActiveWorkoutScreen';
 import { t } from './i18n';
 import { loadExerciseNames } from './repositories/exerciseNames';
@@ -39,9 +38,10 @@ export default function App() {
           <Route path="/history/:id" element={<WorkoutDetailScreen />} />
           <Route path="/history/:id/edit" element={<EditWorkoutScreen />} />
           <Route path="/calendar" element={<CalendarScreen />} />
-          <Route path="/exercises" element={<ExercisesScreen />} />
+          <Route path="/profile" element={<ProfileScreen />} />
+          <Route path="/exercises" element={<ProfileScreen />} />
           <Route path="/exercises/:id" element={<ExerciseProgressScreen />} />
-          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/settings" element={<ProfileScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -14,6 +14,9 @@ export const ru: Record<string, string> = {
   'tab.calendar': 'Календарь',
   'tab.exercises': 'Упражнения',
   'tab.settings': 'Настройки',
+  'tab.profile': 'Профиль',
+  'profile.workouts': 'Тренировки',
+  'profile.since': 'Первая тренировка: {date}',
   'stat.duration': 'Длительность',
   'stat.exercises': 'Упражнения',
   'stat.prs': 'Рекорды',
@@ -209,7 +212,7 @@ export const ru: Record<string, string> = {
   // Today
   'today.motto': 'Доверься процессу.',
   'today.continue': 'Продолжить тренировку',
-  'today.start': 'Начать тренировку',
+  'today.start': 'Начать',
   'today.fromTemplate': 'По шаблону',
   'today.thisWeek': 'Эта неделя',
   'today.done': 'Сделано: {n}',
