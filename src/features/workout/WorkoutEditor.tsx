@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import CheckIn from '../../components/CheckIn';
+import { prepareSlideAway } from '../../components/slideAway';
 import Icon from '../../components/Icon';
 import SyncBadge from '../../components/SyncBadge';
 import { btn, card, input, Stat } from '../../components/ui';
@@ -36,6 +37,13 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   const [picker, setPicker] = useState<{ replace?: string; slot?: TemplateSlot } | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [reordering, setReordering] = useState(false);
+  const screen = useRef<HTMLDivElement>(null);
+
+  const minimize = () => {
+    const slideDown = prepareSlideAway(screen.current!);
+    navigate('/');
+    slideDown();
+  };
 
   const run = mode === 'active' ? getRun(workout.id) : null;
   const template = TEMPLATES.find((tpl) => tpl.id === run?.templateId);
@@ -76,11 +84,11 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   return (
     // Header outside the scrolling body so it always stays on top (more reliable than
     // position: sticky in iOS standalone mode).
-    <div className="flex h-full flex-col">
+    <div ref={screen} className={`flex h-full flex-col bg-neutral-950 ${mode === 'active' ? 'sheet-up' : ''}`}>
       <header className="shrink-0 border-b border-white/[0.06] bg-neutral-950 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-3">
         <div className="flex items-center justify-between gap-2">
           {mode === 'active' ? (
-            <button className={btn.icon} onClick={() => navigate('/')} aria-label={t('editor.minimize')}>
+            <button className={btn.icon} onClick={minimize} aria-label={t('editor.minimize')}>
               <Icon name="chevronDown" className="h-6 w-6" />
             </button>
           ) : (

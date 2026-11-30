@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
 import { t } from '../i18n';
+import { prepareSlideAway } from './slideAway';
 
 /** Bottom sheet over a dimmed backdrop; tap outside to close. */
 export default function Sheet({
@@ -15,10 +16,21 @@ export default function Sheet({
   children: ReactNode;
   full?: boolean;
 }) {
+  // Slides out however it is closed (button, backdrop, or the parent dropping it).
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = root.current!;
+    return () => {
+      const play = prepareSlideAway(el, { backdrop: true });
+      // StrictMode runs this cleanup without removing the element
+      queueMicrotask(() => el.isConnected || play());
+    };
+  }, []);
+
   // Portal to <body>: inside a scroll container iOS confines z-index to that container, so
   // the tab bar (a sibling of the scroll area) would paint over the sheet.
   return createPortal(
-    <div className="fade-in fixed inset-0 z-40 flex flex-col justify-end bg-black/70 backdrop-blur-[2px]" onClick={onClose}>
+    <div ref={root} className="fade-in fixed inset-0 z-40 flex flex-col justify-end bg-black/70 backdrop-blur-[2px]" onClick={onClose}>
       <div
         className={`ui-sheet sheet-up flex flex-col rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))] ${
           full ? 'h-[92%]' : 'max-h-[85%]'
