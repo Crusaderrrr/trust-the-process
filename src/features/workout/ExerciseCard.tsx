@@ -101,19 +101,19 @@ export default function ExerciseCard({
             <button className="fixed inset-0 z-10 cursor-default" onClick={close} aria-label={t('card.closeMenu')} />
           )}
           <div
-            className={`absolute right-0 top-full z-20 mt-1 w-52 origin-top-right overflow-hidden rounded-xl bg-neutral-800 py-1 shadow-xl ring-1 ring-neutral-700 transition duration-150 ${
+            className={`absolute right-0 top-full z-20 mt-1 w-52 origin-top-right overflow-hidden rounded-xl ui-sheet py-1 transition duration-150 ${
               sheet === 'menu' ? 'scale-100 opacity-100' : 'pointer-events-none scale-90 opacity-0'
             }`}
           >
             <button
-              className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-neutral-100 active:bg-neutral-700"
+              className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-neutral-100 active:bg-white/5"
               onClick={() => (close(), onReplace())}
             >
               <Icon name="swap" className="h-5 w-5 text-neutral-400" />
               {t('picker.replace')}
             </button>
             <button
-              className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-red-400 active:bg-neutral-700"
+              className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-red-400 active:bg-white/5"
               onClick={() => {
                 close();
                 void removeWorkoutExercise(workoutId, we.id);
@@ -147,12 +147,12 @@ export default function ExerciseCard({
                 <>
                   {/* Invisible full-screen layer: a tap anywhere else closes the dropdown. */}
                   <button className="fixed inset-0 z-10 cursor-default" onClick={close} aria-label={t('card.closeGrips')} />
-                  <div className="absolute left-0 top-full z-20 mt-1 min-w-48 overflow-hidden rounded-xl bg-neutral-800 py-1 shadow-xl ring-1 ring-neutral-700">
+                  <div className="absolute left-0 top-full z-20 mt-1 min-w-48 ui-sheet overflow-hidden rounded-xl py-1">
                     {/* a workout cached before 0.8.0 has no `grips`; offer every grip until it is reloaded */}
                     {(we.grips ?? GRIPS).map((g) => (
                       <button
                         key={g}
-                        className={`flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-neutral-700 ${g === we.grip ? 'text-green-500' : 'text-neutral-100'}`}
+                        className={`flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-white/5 ${g === we.grip ? 'text-green-500' : 'text-neutral-100'}`}
                         onClick={() => {
                           void setGrip(workoutId, we.id, g);
                           close();
@@ -254,7 +254,7 @@ export default function ExerciseCard({
 function Pill({ icon, onClick, children }: { icon: IconName; onClick: () => void; children: ReactNode }) {
   return (
     <button
-      className="inline-flex items-center gap-1.5 rounded-full bg-neutral-800 px-3 py-1 text-sm text-neutral-200 active:bg-neutral-700"
+      className="inline-flex items-center gap-1.5 ui-chip rounded-full px-3 py-1 text-sm"
       onClick={onClick}
     >
       <Icon name={icon} className="h-4 w-4 text-green-500" />

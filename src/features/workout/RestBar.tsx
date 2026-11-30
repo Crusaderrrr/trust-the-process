@@ -28,19 +28,19 @@ export default function RestBar({ workoutId, endsAt }: { workoutId: string; ends
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="flex items-center gap-2 rounded-2xl bg-neutral-800/95 p-2 shadow-2xl shadow-black/60 ring-1 ring-white/[0.08] backdrop-blur">
-        <button className="h-11 rounded-xl bg-neutral-700/70 px-3 text-sm font-semibold" onClick={() => shift(-15)}>
+      <div className="flex items-center gap-2 ui-tabbar rounded-2xl p-2">
+        <button className="ui-chip h-11 rounded-xl px-3 text-sm font-semibold" onClick={() => shift(-15)}>
           −15
         </button>
         <div className="flex flex-1 items-center justify-center gap-2">
           <Icon name="timer" className="h-6 w-6 text-green-500" />
           <span className="text-2xl font-bold tabular-nums">{formatClock(Math.ceil(remaining))}</span>
         </div>
-        <button className="h-11 rounded-xl bg-neutral-700/70 px-3 text-sm font-semibold" onClick={() => shift(15)}>
+        <button className="ui-chip h-11 rounded-xl px-3 text-sm font-semibold" onClick={() => shift(15)}>
           +15
         </button>
         <button
-          className="inline-flex h-11 items-center gap-1 rounded-xl bg-green-500 px-3 font-semibold text-neutral-950"
+          className="inline-flex h-11 items-center gap-1 rounded-xl ui-chip-on px-3"
           onClick={() => updateWorkout(workoutId, { restEndsAt: null })}
         >
           <Icon name="skip" className="h-5 w-5" />

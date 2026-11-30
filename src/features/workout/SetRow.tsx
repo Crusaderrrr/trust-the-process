@@ -21,7 +21,7 @@ export const SET_GRID = 'grid grid-cols-[2.5rem_1fr_4.5rem_4rem_2.75rem] items-c
 export const CARDIO_GRID = 'grid grid-cols-[2.5rem_1fr_1fr_1fr_2.75rem] items-center gap-2';
 
 const field =
-  'h-10 w-full rounded-xl bg-neutral-800 text-center font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-neutral-600 focus:ring-2 focus:ring-green-500';
+  'ui-input h-10 w-full rounded-xl text-center font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-neutral-600 focus:ring-2 focus:ring-green-500';
 
 export const SET_TYPE_COLOR: Record<SetType, string> = {
   normal: 'text-neutral-100',
@@ -78,7 +78,7 @@ export default function SetRow({
       )}
       <div
         className={`${cardio ? CARDIO_GRID : SET_GRID} relative my-1 rounded-xl p-0.5 transition-[transform,background-color] ${
-          done ? (pr ? 'bg-yellow-500/20' : 'bg-green-950') : 'bg-neutral-900'
+          done ? (pr ? 'bg-yellow-500/20' : 'bg-green-950') : ''
         } ${shaking ? 'shake' : ''}`}
         style={{ transform: `translateX(${offset}px)` }}
         onTouchStart={(e) => (touchX.current = e.touches[0]!.clientX)}
@@ -95,7 +95,7 @@ export default function SetRow({
             {t('pr.badge')}
           </span>
         )}
-        <button className={`h-10 rounded-xl bg-neutral-800 font-bold ${SET_TYPE_COLOR[set.setType]}`} onClick={onLabel}>
+        <button className={`ui-input h-10 rounded-xl font-bold ${SET_TYPE_COLOR[set.setType]}`} onClick={onLabel}>
           {label}
         </button>
         {cardio ? (
@@ -147,7 +147,7 @@ export default function SetRow({
         )}
         <button
           className={`flex h-10 items-center justify-center rounded-xl transition ${
-            done ? 'bg-green-500 text-neutral-950' : 'bg-neutral-800 text-neutral-500'
+            done ? 'ui-mark-done' : 'ui-mark-idle'
           }`}
           onClick={() => {
             setTicked(!done);
