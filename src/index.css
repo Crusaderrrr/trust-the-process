@@ -151,6 +151,7 @@ body {
     filter: blur(6px);
   }
 }
+.rise-wait > * { opacity: 0; }
 .rise-in > * {
   animation: rise-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }

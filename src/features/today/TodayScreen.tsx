@@ -31,10 +31,6 @@ const HERO = { '--lg-control-size': '56px', '--lg-control-font': '17px', fontWei
 let entered = false;
 
 export default function TodayScreen() {
-  const [rise] = useState(() => !entered);
-  useEffect(() => {
-    entered = true;
-  }, []);
   const navigate = useNavigate();
   const day = today();
   const weekStart = addDays(day, 1 - isoWeekday(day));
@@ -49,6 +45,19 @@ export default function TodayScreen() {
   const [picking, setPicking] = useState(false);
   const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors' });
 
+  // Rise in only once the data is here: started at mount, the cards animated while the cold app was
+  // still busy (the frames were dropped, so they just appeared) and the late "Last workout" card was
+  // the only one seen rising. Held hidden until then; the timer is the fallback if a query fails.
+  const [rise] = useState(() => !entered);
+  const loaded = days !== undefined && active !== undefined && last !== undefined;
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    entered = true;
+    const timer = setTimeout(() => setTimedOut(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  const entrance = !rise ? '' : loaded || timedOut ? 'rise-in' : 'rise-wait';
+
   const start = async (template?: Template) => {
     const id = await startWorkout(template);
     if (template) startRun(id, template.id);
@@ -56,7 +65,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <div className={`flex flex-col gap-5 ${rise ? 'rise-in' : ''}`}>
+    <div className={`flex flex-col gap-5 ${entrance}`}>
       <PageHeader
         title={t('tab.today')}
         subtitle={headerDate(day)}
