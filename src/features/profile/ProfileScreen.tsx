@@ -23,10 +23,18 @@ export default function ProfileScreen() {
   // Settings opens at once, so a copy of the gear stays behind to turn and fade.
   const spinGear = (e: MouseEvent<HTMLElement>) => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const { top, left } = e.currentTarget.getBoundingClientRect();
-    const ghost = e.currentTarget.cloneNode(true) as HTMLElement;
+    // Glisse's press spring moves the button (inline `scale` / `translate` toward the finger): measure
+    // it at rest, and leave the spring off the copy, or the copy turns off to one side.
+    const button = e.currentTarget;
+    const { scale, translate } = button.style;
+    Object.assign(button.style, { scale: '', translate: '' });
+    const { top, left } = button.getBoundingClientRect();
+    Object.assign(button.style, { scale, translate });
+    const ghost = button.cloneNode(true) as HTMLElement;
     ghost.inert = true;
-    Object.assign(ghost.style, { position: 'fixed', top: `${top}px`, left: `${left}px`, margin: '0', pointerEvents: 'none' });
+    Object.assign(ghost.style, {
+      position: 'fixed', top: `${top}px`, left: `${left}px`, margin: '0', pointerEvents: 'none', scale: '', translate: '',
+    });
     document.body.append(ghost);
     const turn = ghost.animate({ transform: 'rotate(180deg)', opacity: 0 }, { duration: 300, easing: 'ease-in', fill: 'forwards' });
     void turn.finished.finally(() => ghost.remove());
