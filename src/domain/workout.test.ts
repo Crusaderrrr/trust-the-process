@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { defaultTitle, finishedAtFor, formatClock, formatDuration, formatRest, summarize } from './workout';
+import {
+  defaultTitle,
+  finishedAtFor,
+  formatClock,
+  formatDuration,
+  formatLimit,
+  formatRest,
+  isSuspiciouslyShort,
+  longWorkoutMarks,
+  manualTimes,
+  summarize,
+} from './workout';
 
 describe('workout', () => {
   it('names workouts by time of day', () => {
@@ -51,5 +62,55 @@ describe('finishedAtFor', () => {
     const now = start + 5 * 60_000;
     const unfinished = { isCardio: 1, sets: [{ completed: 0, reps: 1800 }] };
     expect(finishedAtFor({ startedAt, exercises: [bench, unfinished] }, now)).toBe(new Date(now).toISOString());
+  });
+});
+
+describe('long and short workouts', () => {
+  const startedAt = '2026-10-30T10:00:00.000Z';
+  const start = Date.parse(startedAt);
+  const h = 3600 * 1000;
+
+  it('counts how many times over the expected maximum a workout has run', () => {
+    expect(longWorkoutMarks(startedAt, start, 240)).toBe(0);
+    expect(longWorkoutMarks(startedAt, start + 4 * h - 1, 240)).toBe(0);
+    expect(longWorkoutMarks(startedAt, start + 4 * h, 240)).toBe(1);
+    expect(longWorkoutMarks(startedAt, start + 9 * h, 240)).toBe(2);
+    expect(longWorkoutMarks(startedAt, start + 2 * h, 90)).toBe(1);
+    expect(longWorkoutMarks(startedAt, start - h, 240)).toBe(0);
+  });
+
+  it('labels the limits', () => {
+    expect(formatLimit(240)).toBe('4h');
+    expect(formatLimit(90)).toBe('1h 30m');
+    expect(formatLimit(45)).toBe('45m');
+  });
+
+  it('flags only short workouts with sets done', () => {
+    expect(isSuspiciouslyShort(4 * 60, 1)).toBe(true);
+    expect(isSuspiciouslyShort(4 * 60, 0)).toBe(false);
+    expect(isSuspiciouslyShort(5 * 60, 3)).toBe(false);
+  });
+});
+
+describe('manualTimes', () => {
+  const now = new Date(2026, 9, 30, 18, 0).getTime();
+
+  it('builds local start and end', () => {
+    const r = manualTimes('2026-10-30', '16:15', '75', now);
+    expect(r).toEqual({
+      date: '2026-10-30',
+      startedAt: new Date(2026, 9, 30, 16, 15).toISOString(),
+      finishedAt: new Date(2026, 9, 30, 17, 30).toISOString(),
+    });
+  });
+
+  it('rejects bad input and end times in the future', () => {
+    expect(manualTimes('2026-10-30', '16:15', '0', now)).toBe('invalid');
+    expect(manualTimes('2026-10-30', '16:15', '1.5', now)).toBe('invalid');
+    expect(manualTimes('2026-10-30', '16:15', '', now)).toBe('invalid');
+    expect(manualTimes('', '16:15', '30', now)).toBe('invalid');
+    expect(manualTimes('2026-10-30', '', '30', now)).toBe('invalid');
+    expect(manualTimes('2026-10-30', '17:45', '30', now)).toBe('future');
+    expect(manualTimes('2026-10-30', '17:30', '30', now)).not.toBe('future');
   });
 });

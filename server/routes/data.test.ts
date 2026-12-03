@@ -164,8 +164,16 @@ describe('exercise library', () => {
     expect((await call('GET', `/api/exercises/${await exerciseId(ann, 'Shrug')}`, ann)).json.restSeconds).toBe(90);
     expect((await call('GET', `/api/exercises/${await exerciseId(ann, 'Treadmill')}`, ann)).json.restSeconds).toBe(0);
     expect((await call('PATCH', `/api/exercises/${id}`, ann, { restSeconds: null })).json.restSeconds).toBe(90);
-    expect((await call('GET', '/api/settings', ann)).json).toEqual({ defaultRestSeconds: 90 });
-    expect((await call('GET', '/api/settings', bob)).json).toEqual({ defaultRestSeconds: 120 });
+    expect((await call('GET', '/api/settings', ann)).json).toEqual({ defaultRestSeconds: 90, maxWorkoutMinutes: 240 });
+    expect((await call('GET', '/api/settings', bob)).json).toEqual({ defaultRestSeconds: 120, maxWorkoutMinutes: 240 });
+  });
+
+  it('keeps the expected maximum workout length per account', async () => {
+    expect((await call('PUT', '/api/settings/max-workout', ann, { minutes: 150 })).status).toBe(200);
+    expect((await call('GET', '/api/settings', ann)).json.maxWorkoutMinutes).toBe(150);
+    expect((await call('GET', '/api/settings', bob)).json.maxWorkoutMinutes).toBe(240);
+    expect((await call('PUT', '/api/settings/max-workout', ann, { minutes: 5 })).status).toBe(400);
+    expect((await call('PUT', '/api/settings/max-workout', ann, { minutes: 90.5 })).status).toBe(400);
   });
 
   it('rejects bad input', async () => {

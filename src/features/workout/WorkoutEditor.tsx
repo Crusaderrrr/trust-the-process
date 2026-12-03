@@ -25,6 +25,7 @@ import { fillSlot, getRun } from '../../repositories/templateRun';
 import ExercisePicker from '../exercises/ExercisePicker';
 import ExerciseCard from './ExerciseCard';
 import FinishSheet, { resolvableSets } from './FinishSheet';
+import LongWorkoutSheet from './LongWorkoutSheet';
 import ReorderSheet from './ReorderSheet';
 import RestBar from './RestBar';
 import { t } from '../../i18n';
@@ -37,7 +38,8 @@ import { t } from '../../i18n';
 export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetail; mode: 'active' | 'edit' }) {
   const navigate = useNavigate();
   const [picker, setPicker] = useState<{ replace?: string; slot?: TemplateSlot } | null>(null);
-  const [finishing, setFinishing] = useState(false);
+  // 'duration': the finish flow opens on fixing the start and length (from the 4-hour question).
+  const [finishing, setFinishing] = useState<'finish' | 'duration' | null>(null);
   const [reordering, setReordering] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
 
@@ -62,7 +64,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
       void confirmAsync(t('editor.noSetsDiscard')).then((ok) => void (ok && discard()));
       return;
     }
-    setFinishing(true);
+    setFinishing('finish');
   };
 
   const discard = async () => {
@@ -206,10 +208,21 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
 
       {reordering && <ReorderSheet workoutId={workout.id} exercises={workout.exercises} onClose={() => setReordering(false)} />}
 
+      {mode === 'active' && (
+        <LongWorkoutSheet
+          workoutId={workout.id}
+          startedAt={workout.startedAt}
+          hidden={finishing !== null || picker !== null || reordering}
+          onFinish={finish}
+          onChangeDuration={() => setFinishing('duration')}
+        />
+      )}
+
       {finishing && (
         <FinishSheet
           workout={workout}
-          onClose={() => setFinishing(false)}
+          start={finishing === 'duration' ? 'duration' : undefined}
+          onClose={() => setFinishing(null)}
           onFinished={() => navigate(`/history/${workout.id}`, { replace: true })}
         />
       )}

@@ -6,9 +6,10 @@ import { useSidePage } from '../../components/useSidePage';
 import Sheet from '../../components/Sheet';
 import { BackButton, Chip, GlassCard, PageHeader, Row, SectionTitle, Segmented } from '../../components/ui';
 import { today } from '../../domain/dates';
-import { formatRest, REST_OPTIONS } from '../../domain/workout';
+import { formatLimit, formatRest, MAX_WORKOUT_OPTIONS, REST_OPTIONS } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { getDefaultRest, setDefaultRest } from '../../repositories/exercises';
+import { cachedMaxWorkout, getMaxWorkout, setMaxWorkout } from '../../repositories/longWorkout';
 import { exportData, importFile } from '../../repositories/dataTransfer';
 import { applyBgMotion, applyTheme, getBgMotion, getTheme, THEMES } from '../../themes';
 import { useAuth } from '../auth/AuthGate';
@@ -21,6 +22,8 @@ export default function SettingsScreen() {
   const [bgMotion, setBgMotion] = useState(getBgMotion);
   const defaultRest = useDbQuery(getDefaultRest, []);
   const [restSheet, setRestSheet] = useState(false);
+  const maxWorkout = useDbQuery(getMaxWorkout, [], { key: 'max-workout', initial: cachedMaxWorkout });
+  const [maxSheet, setMaxSheet] = useState(false);
   const { user, logout } = useAuth();
   const [inviteSheet, setInviteSheet] = useState(false);
   const [importMsg, setImportMsg] = useState('');
@@ -101,7 +104,7 @@ export default function SettingsScreen() {
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.workout')}</SectionTitle>
         <GlassCard>
-          <div className="overflow-hidden">
+          <div className="divide-y divide-white/[0.06] overflow-hidden">
             <Row
               icon="timer"
               iconBg="ui-row-accent"
@@ -110,10 +113,18 @@ export default function SettingsScreen() {
               onClick={() => setRestSheet(true)}
               chevron
             />
+            <Row
+              icon="clock"
+              iconBg="ui-row-accent"
+              title={t('settings.maxWorkout')}
+              detail={maxWorkout === undefined ? '' : formatLimit(maxWorkout)}
+              onClick={() => setMaxSheet(true)}
+              chevron
+            />
           </div>
         </GlassCard>
         <p className="px-1 text-xs text-neutral-500">
-          {t('settings.defaultRestHint')}
+          {t('settings.defaultRestHint')} {t('settings.maxWorkoutHint')}
         </p>
       </section>
 
@@ -215,6 +226,26 @@ export default function SettingsScreen() {
       </section>
 
       {inviteSheet && <InviteSheet onClose={() => setInviteSheet(false)} />}
+
+      {maxSheet && (
+        <Sheet title={t('settings.maxWorkout')} onClose={() => setMaxSheet(false)}>
+          <div className="grid grid-cols-4 gap-2 pb-2">
+            {MAX_WORKOUT_OPTIONS.map((m) => (
+              <Chip
+                key={m}
+                on={m === maxWorkout}
+                size="lg"
+                onClick={async () => {
+                  await setMaxWorkout(m);
+                  setMaxSheet(false);
+                }}
+              >
+                {formatLimit(m)}
+              </Chip>
+            ))}
+          </div>
+        </Sheet>
+      )}
 
       {restSheet && (
         <Sheet title={t('settings.defaultRest')} onClose={() => setRestSheet(false)}>

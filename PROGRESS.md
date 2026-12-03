@@ -12,6 +12,7 @@ Live URL: https://crusaderrrr.github.io/
 - 2026-10-22 — Build all phases continuously; owner tests on iPhone and sends corrections.
 - 2026-12-03 — Controls move to Glisse (liquid glass, 0.13.0): tab bar, buttons, chips/segmented controls, sheets, menus, confirm dialogs, search/text inputs, floating bars. Glisse's look replaces `.ui-btn-*` / `.ui-chip*` / `.ui-sheet` / `.ui-tabbar` in both themes. Awaiting owner review on device.
 - 2026-12-03 — One theme (0.14.0): the Glass look in the Carbon / Moss Shade / Acid Lime palette with a drifting aqua glow is now `original`; the pre-redesign look is gone. Later themes change only the accent and glow colours. Settings → Appearance turns the glow's drift off.
+- 2026-12-03 — Workout duration checks (0.15.0): a live workout past the expected maximum (Settings → Workout → Max workout length, 4 h by default, stored per account with a device copy for offline) asks (on opening it, and again at 2×, 3×…) whether to finish, change the duration or keep going; "keep going" is remembered on the device. Finishing a workout under 5 min that has a set done asks to finish as is or change the duration. Changing the duration sets date, start and minutes (no end in the future) and continues to the save sheet. Also: iOS 26 home-screen app sized with `100lvh` and a layout-contained body, against the WebKit bug that left a bare band under the tab bar. Awaiting owner review on device.
 
 ## Phase 0 — Skeleton + persistence gate ✅ 📱
 - [x] Repo, Pages via GitHub Actions, Vite/React/TS/Tailwind, HashRouter, tab bar
