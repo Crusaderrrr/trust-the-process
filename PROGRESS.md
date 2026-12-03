@@ -11,6 +11,7 @@ Live URL: https://crusaderrrr.github.io/
 - 2026-10-22 — Hosted as user site `Crusaderrrr.github.io` → base `/`.
 - 2026-10-22 — Build all phases continuously; owner tests on iPhone and sends corrections.
 - 2026-12-03 — Controls move to Glisse (liquid glass, 0.13.0): tab bar, buttons, chips/segmented controls, sheets, menus, confirm dialogs, search/text inputs, floating bars. Glisse's look replaces `.ui-btn-*` / `.ui-chip*` / `.ui-sheet` / `.ui-tabbar` in both themes. Awaiting owner review on device.
+- 2026-12-03 — One theme (0.14.0): the Glass look in the Carbon / Moss Shade / Acid Lime palette with a drifting aqua glow is now `original`; the pre-redesign look is gone. Later themes change only the accent and glow colours. Settings → Appearance turns the glow's drift off.
 
 ## Phase 0 — Skeleton + persistence gate ✅ 📱
 - [x] Repo, Pages via GitHub Actions, Vite/React/TS/Tailwind, HashRouter, tab bar

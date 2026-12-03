@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import './themes/original.css';
-@import './themes/glass.css';
 
 /* Palette: Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime accent (#c8ff4d), Aqua Glow
    (#2de2c4) for light behind the glass (themes). Remapping the stock scales keeps

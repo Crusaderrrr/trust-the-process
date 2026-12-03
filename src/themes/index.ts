@@ -4,7 +4,6 @@
  * The choice is per device (localStorage).
  */
 export const THEMES = [
-  { id: 'glass', name: 'Glass' },
   { id: 'original', name: 'Original' },
 ] as const;
 
@@ -25,6 +24,27 @@ export function applyTheme(id: ThemeId) {
   document.documentElement.dataset.theme = id;
   try {
     localStorage.setItem(KEY, id);
+  } catch {
+    // still applied for this visit
+  }
+}
+
+const BG_KEY = 'bgMotion';
+
+/** Whether the background glow drifts (per device; on unless turned off in Settings). */
+export function getBgMotion(): boolean {
+  try {
+    return localStorage.getItem(BG_KEY) !== 'off';
+  } catch {
+    return true; // storage blocked
+  }
+}
+
+/** `data-bg-still` on <html> stops the drift (theme CSS). */
+export function applyBgMotion(on: boolean) {
+  document.documentElement.toggleAttribute('data-bg-still', !on);
+  try {
+    localStorage.setItem(BG_KEY, on ? 'on' : 'off');
   } catch {
     // still applied for this visit
   }

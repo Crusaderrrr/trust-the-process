@@ -5,10 +5,11 @@ import App from './App';
 import AuthGate from './features/auth/AuthGate';
 import './index.css';
 import './keyboardInset';
-import { applyTheme, getTheme } from './themes';
+import { applyBgMotion, applyTheme, getBgMotion, getTheme } from './themes';
 import { lang } from './i18n';
 
 applyTheme(getTheme()); // before the first render, so nothing flashes unstyled
+applyBgMotion(getBgMotion());
 document.documentElement.lang = lang;
 
 createRoot(document.getElementById('root')!).render(

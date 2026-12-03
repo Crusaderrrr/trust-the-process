@@ -1,24 +1,80 @@
-/* The look before the glass redesign. Every theme styles the same `.ui-*` classes (themes.test.ts). */
+/* Original: Carbon base, moss glass, Acid Lime accent, aqua glow; green radial and pressed-in unfilled
+   controls. The only theme for now: later ones change the accent and glow colours. */
+
+/* The two recurring looks, defined once. */
+@utility glass-green {
+  @apply bg-radial from-green-400 from-20% to-[#9fe02e] shadow-[4px_4px_8px_rgba(0,0,0,0.45)] ring-1 ring-green-700/60 ring-inset;
+}
+@utility glass-dark {
+  @apply ring-1 ring-white/10 ring-inset shadow-[inset_4px_4px_8px_rgba(0,0,0,0.6),inset_-2px_-2px_4px_rgba(255,255,255,0.12)];
+}
+
 @layer components {
   [data-theme='original'] {
+    /* Light behind the glass: an aqua glow from the top, a softer aqua-to-lime band across the middle,
+       a faint lime one low on the left. Two fixed layers behind the content (the body never scrolls)
+       circle slowly in opposite directions. Moved by transform only, so it never repaints. Each layer
+       overhangs the screen by 10% a side (inset: -10%), so the positions below are in its own box. */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: -10%;
+      z-index: -1;
+      pointer-events: none;
+      animation: glow-orbit 30s ease-in-out infinite;
+    }
+    body::before {
+      background-image:
+        radial-gradient(ellipse 92% 37% at 50% 2%, rgb(45 226 196 / 0.2), transparent 70%),
+        radial-gradient(ellipse 67% 33% at 8% 92%, rgb(200 255 77 / 0.06), transparent 70%);
+    }
+    body::after {
+      background-image:
+        radial-gradient(ellipse 58% 25% at 71% 50%, rgb(45 226 196 / 0.12), transparent 70%),
+        radial-gradient(ellipse 58% 25% at 29% 57%, rgb(200 255 77 / 0.08), transparent 70%);
+      animation-direction: reverse;
+    }
     /* surfaces */
-    .ui-input { @apply bg-neutral-800/80 ring-1 ring-white/[0.04]; }
+    .ui-input { @apply glass-dark; }
 
-    /* buttons */
-
-    /* Today: start-workout block */
-    .ui-hero { @apply bg-linear-to-br from-[#16382c] to-[#11221c]; }
+    /* Today: start-workout block (a plain card in this theme) */
+    .ui-hero {}
 
     /* status circles, calendar days, settings row icons */
-    .ui-mark-done { @apply bg-green-500 text-neutral-950; }
-    .ui-mark-idle { @apply bg-neutral-800/50 text-neutral-400; }
-    .ui-day-done { @apply bg-green-500/10 ring-1 ring-inset ring-green-500/30; }
-    .ui-day-idle { @apply bg-neutral-800/50 text-neutral-400; }
-    .ui-day-tick { @apply bg-green-500 text-neutral-950; }
-    .ui-mood {}
-    .ui-row-accent { @apply bg-green-600 text-white; }
-    .ui-row-muted { @apply bg-neutral-600 text-white; }
+    .ui-mark-done { @apply glass-green text-neutral-950; }
+    .ui-mark-idle { @apply glass-dark text-neutral-400; }
+    .ui-day-done { @apply glass-green text-neutral-950; }
+    .ui-day-idle { @apply glass-dark text-neutral-400; }
+    /* The whole day cell is green, so its tick needs no circle. */
+    .ui-day-tick {}
+    .ui-mood { @apply shadow-[2px_2px_3px_rgba(0,0,0,0.6)]; }
+    .ui-row-accent { @apply glass-green text-neutral-950; }
+    .ui-row-muted { @apply glass-dark text-neutral-400; }
 
-    /* navigation */
+    /* navigation: blurred base, so content scrolling underneath can't hide the labels */
   }
+}
+
+/* One lap of a 4% circle (ease-in-out per quarter rounds the corners). */
+@keyframes glow-orbit {
+  0%, 100% { transform: translate(4%, 0); }
+  25% { transform: translate(0, 4%); }
+  50% { transform: translate(-4%, 0); }
+  75% { transform: translate(0, -4%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none; }
+}
+/* Settings → Background animation off. */
+[data-bg-still] body::before,
+[data-bg-still] body::after { animation: none; }
+
+/* Outside the layer: Glisse's own button shadow is unlayered CSS and would win. The main call to action
+   glows in its own lime below, Glisse's rim shadows kept. */
+[data-theme='original'] .ui-glow.lg-button.lg-glass[data-rim] {
+  box-shadow:
+    inset 0 4px 10px var(--lg-field-inner),
+    0 0 0 0.5px var(--lg-field-outline),
+    0 10px 28px -8px color-mix(in srgb, var(--color-green-400) 55%, transparent);
 }

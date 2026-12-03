@@ -58,10 +58,19 @@ export default function TodayScreen() {
   }, []);
   const entrance = !rise ? '' : loaded || timedOut ? 'rise-in' : 'rise-wait';
 
+  // Creating the workout refetches `active` at once, which swapped Start for Continue in view just
+  // before the workout opened. Keep Start until this screen goes; Continue shows on the next visit.
+  const [starting, setStarting] = useState(false);
   const start = async (template?: Template) => {
-    const id = await startWorkout(template);
-    if (template) startRun(id, template.id);
-    navigate('/workout');
+    setStarting(true);
+    try {
+      const id = await startWorkout(template);
+      if (template) startRun(id, template.id);
+      navigate('/workout');
+    } catch (e) {
+      setStarting(false);
+      throw e;
+    }
   };
 
   return (
@@ -88,13 +97,13 @@ export default function TodayScreen() {
               </div>
             </div>
           )}
-          {active === undefined ? null : active ? (
-            <LinkButton to="/workout" variant="filled" style={HERO} icon={<Icon name="play" className="h-6 w-6" />}>
+          {active === undefined ? null : active && !starting ? (
+            <LinkButton to="/workout" variant="filled" className="ui-glow" style={HERO} icon={<Icon name="play" className="h-6 w-6" />}>
               {t('today.continue')}
             </LinkButton>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="filled" style={HERO} icon={<Icon name="play" className="h-6 w-6" />} onClick={() => start()}>
+              <Button variant="filled" className="ui-glow" style={HERO} icon={<Icon name="play" className="h-6 w-6" />} onClick={() => start()}>
                 {t('today.start')}
               </Button>
               <Button style={HERO} onClick={() => setPicking(true)}>

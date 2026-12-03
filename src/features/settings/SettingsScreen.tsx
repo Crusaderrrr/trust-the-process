@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button } from 'glisse';
+import { Button, Switch } from 'glisse';
 import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import { useSidePage } from '../../components/useSidePage';
@@ -10,7 +10,7 @@ import { formatRest, REST_OPTIONS } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { getDefaultRest, setDefaultRest } from '../../repositories/exercises';
 import { exportData, importFile } from '../../repositories/dataTransfer';
-import { applyTheme, getTheme, THEMES } from '../../themes';
+import { applyBgMotion, applyTheme, getBgMotion, getTheme, THEMES } from '../../themes';
 import { useAuth } from '../auth/AuthGate';
 import InviteSheet from './InviteSheet';
 import { dateLocale, lang, LANGUAGES, setLang, t, tn, type Lang } from '../../i18n';
@@ -18,6 +18,7 @@ import { dateLocale, lang, LANGUAGES, setLang, t, tn, type Lang } from '../../i1
 export default function SettingsScreen() {
   const [message, setMessage] = useState('');
   const [theme, setTheme] = useState(getTheme);
+  const [bgMotion, setBgMotion] = useState(getBgMotion);
   const defaultRest = useDbQuery(getDefaultRest, []);
   const [restSheet, setRestSheet] = useState(false);
   const { user, logout } = useAuth();
@@ -116,6 +117,8 @@ export default function SettingsScreen() {
         </p>
       </section>
 
+      {/* Hidden while there's one theme; it comes back with the second. */}
+      {THEMES.length > 1 && (
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.theme')}</SectionTitle>
         <Segmented
@@ -129,6 +132,25 @@ export default function SettingsScreen() {
             setTheme(th.id);
           }}
         />
+      </section>
+      )}
+
+      <section className="flex flex-col gap-2">
+        <SectionTitle>{t('settings.appearance')}</SectionTitle>
+        <GlassCard>
+          <div className="overflow-hidden">
+            <Row icon="image" iconBg="ui-row-accent" title={t('settings.bgMotion')}>
+              <Switch
+                checked={bgMotion}
+                aria-label={t('settings.bgMotion')}
+                onCheckedChange={(on) => {
+                  applyBgMotion(on);
+                  setBgMotion(on);
+                }}
+              />
+            </Row>
+          </div>
+        </GlassCard>
       </section>
 
       <section className="flex flex-col gap-2">

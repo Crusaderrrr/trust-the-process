@@ -56,6 +56,7 @@ Test account `dev` on the running app (production DB, not admin): log in there t
 
 ## Themes
 - Look lives in `src/themes/<id>.css`, never in components: they use `.ui-*` classes (shapes and layout
-  stay as Tailwind utilities). `glass` is the default, `original` the pre-redesign look.
-- "Glassy style" means: give the component the matching `.ui-*` class, styled as in `themes/glass.css`.
+  stay as Tailwind utilities). One theme for now, `original` (Carbon / Moss Shade / Acid Lime, aqua glow);
+  later themes change only the accent and glow colours. Settings → Theme shows once there are two.
+- "Glassy style" means: give the component the matching `.ui-*` class, styled as in `themes/original.css`.
 - A new `.ui-*` class goes into every theme file (`themes.test.ts` checks). New theme: see `themes/index.ts`.
