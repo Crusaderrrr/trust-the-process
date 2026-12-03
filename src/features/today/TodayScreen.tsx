@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Button } from 'glisse';
 import { Link, useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
@@ -27,7 +27,14 @@ const headerDate = (date: string) => {
 // The main call to action is a taller Glisse button than the 40px `lg`.
 const HERO = { '--lg-control-size': '56px', '--lg-control-font': '17px', fontWeight: 700 } as CSSProperties;
 
+// The entrance animation plays once per app launch, not on every return to the tab.
+let entered = false;
+
 export default function TodayScreen() {
+  const [rise] = useState(() => !entered);
+  useEffect(() => {
+    entered = true;
+  }, []);
   const navigate = useNavigate();
   const day = today();
   const weekStart = addDays(day, 1 - isoWeekday(day));
@@ -49,7 +56,7 @@ export default function TodayScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`flex flex-col gap-5 ${rise ? 'rise-in' : ''}`}>
       <PageHeader
         title={t('tab.today')}
         subtitle={headerDate(day)}
