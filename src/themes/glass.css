@@ -2,7 +2,7 @@
 
 /* The two recurring looks, defined once. */
 @utility glass-green {
-  @apply bg-radial from-green-400 from-20% to-[#8bd83c] shadow-[4px_4px_8px_rgba(0,0,0,0.45)] ring-1 ring-green-700/60 ring-inset;
+  @apply bg-radial from-green-400 from-20% to-[#9fe02e] shadow-[4px_4px_8px_rgba(0,0,0,0.45)] ring-1 ring-green-700/60 ring-inset;
 }
 @utility glass-dark {
   @apply ring-1 ring-white/10 ring-inset shadow-[inset_4px_4px_8px_rgba(0,0,0,0.6),inset_-2px_-2px_4px_rgba(255,255,255,0.12)];
@@ -10,8 +10,13 @@
 
 @layer components {
   [data-theme='glass'] {
-    /* True black app background (page, workout header, tab bar tint). */
-    --color-neutral-950: #000;
+    /* Light behind the glass: an aqua glow from the top, a faint lime one low on the left. The body
+       never scrolls, so they stay put while content moves over them. */
+    body {
+      background-image:
+        radial-gradient(ellipse 110% 45% at 50% -8%, rgb(45 226 196 / 0.2), transparent 70%),
+        radial-gradient(ellipse 80% 40% at 0% 100%, rgb(200 255 77 / 0.06), transparent 70%);
+    }
     /* surfaces */
     .ui-input { @apply glass-dark; }
 

@@ -2,7 +2,8 @@
 @import './themes/original.css';
 @import './themes/glass.css';
 
-/* Redesign palette: calm green-tinted dark base, warm lime accent. Remapping the stock scales keeps
+/* Palette: Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime accent (#c8ff4d), Aqua Glow
+   (#2de2c4) for light behind the glass (themes). Remapping the stock scales keeps
    every existing `neutral-*` / `green-*` class on-palette without touching each component. */
 @theme {
   --color-neutral-50: #f7f9f5;
@@ -12,16 +13,17 @@
   --color-neutral-400: #9ba69e;
   --color-neutral-500: #74807a;
   --color-neutral-600: #46524b;
-  --color-neutral-700: #2a342e;
-  --color-neutral-800: #202924;
-  --color-neutral-900: #151c19;
-  --color-neutral-950: #0b100f;
-  --color-green-300: #d6f79a;
-  --color-green-400: #c7f36b;
-  --color-green-500: #b6ed5d;
-  --color-green-600: #9fd94a;
-  --color-green-700: #5d853c;
-  --color-green-950: #213329;
+  --color-neutral-700: #2a3530;
+  --color-neutral-800: #1c2420;
+  --color-neutral-900: #121713;
+  --color-neutral-950: #0a0c0a;
+  --color-green-300: #dbff8c;
+  --color-green-400: #c8ff4d;
+  --color-green-500: #bdf53f;
+  --color-green-600: #a6dd2c;
+  --color-green-700: #5c8a1a;
+  --color-green-950: #1e2a12;
+  --color-aqua-400: #2de2c4;
 }
 
 /* The document never scrolls: on iOS the root scroller rubber-bands the whole UI (tab bar
@@ -43,10 +45,12 @@ body {
 body[data-theme='dark'] {
   --lg-fill: var(--color-green-400);
   /* Every plain glass control (buttons, inputs, segmented tracks, the tab bar) has the navbar's
-     darker tint; Glisse's default is rgb(110 110 110 / 0.35). */
-  --lg-field-glass: rgb(50 50 50 / 0.45);
+     darker, moss-tinted glass; Glisse's default is rgb(110 110 110 / 0.35). */
+  --lg-field-glass: rgb(36 46 41 / 0.5);
+  /* Cards: Moss Shade (#1c2420) glass; Glisse's default is a neutral rgb(40 40 40 / 0.62). */
+  --lg-glass: rgb(28 36 32 / 0.62);
   /* Selected segment: the same dark glass as the navbar (its label goes green below). */
-  --lg-segment-thumb: rgb(50 50 50 / 0.45);
+  --lg-segment-thumb: rgb(36 46 41 / 0.5);
 }
 /* Glisse colours every segment label alike; only the selected one is green, as in the navbar. */
 body .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {

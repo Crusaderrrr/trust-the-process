@@ -163,16 +163,16 @@ export default function TonnageChart({
                   data={data}
                   margin={{ top: 8, right: 8, bottom: 0, left: -10 }}
                 >
-                  <CartesianGrid stroke="#2a342e" vertical={false} />
+                  <CartesianGrid stroke="#2a3530" vertical={false} />
                   <XAxis
                     dataKey="date"
                     tickFormatter={by === "week" ? weekRange : shortDate}
                     tick={{ fill: "#74807a", fontSize: 11 }}
-                    stroke="#2a342e"
+                    stroke="#2a3530"
                   />
                   <YAxis
                     tick={{ fill: "#74807a", fontSize: 11 }}
-                    stroke="#2a342e"
+                    stroke="#2a3530"
                   />
                   <Bar dataKey="volume" radius={[4, 4, 0, 0]}>
                     {data.map((d) => (
