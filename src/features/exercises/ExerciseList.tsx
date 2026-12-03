@@ -179,7 +179,8 @@ export default function ExerciseList({
       )}
       {flat ? (
         // In a sheet only the exercises scroll, under the search and chips; clipped to the cards' corners.
-        <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 rounded-3xl">{lists}</div>
+        // shrink-0: the cards clip (overflow-hidden), so in this flex column they'd squash to nothing.
+        <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 rounded-3xl *:shrink-0">{lists}</div>
       ) : (
         lists
       )}
