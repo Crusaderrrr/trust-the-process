@@ -117,7 +117,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
       </header>
 
       <div
-        className={`scroll-area flex min-h-0 flex-1 flex-col gap-3 px-4 pt-4 ${
+        className={`scroll-area flex min-h-0 flex-1 flex-col gap-3 px-4 pt-4 *:shrink-0 ${
           workout.restEndsAt && mode === 'active' ? 'pb-28' : 'pb-[max(1.5rem,env(safe-area-inset-bottom))]'
         }`}
       >
