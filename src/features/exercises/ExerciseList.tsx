@@ -85,13 +85,24 @@ export default function ExerciseList({
   shown.sort((a, b) => exerciseName(a.name).localeCompare(exerciseName(b.name)));
   const favorites = shown.filter((e) => e.favorite);
 
-  const row = (e: Exercise) => (
-    <li key={e.id} className="flex items-center gap-1 pr-2">
+  const row = (e: Exercise) => {
+    const picked = selected?.has(e.id);
+    return (
+    <li key={e.id} className={`flex items-center gap-1 pr-2 ${picked ? "bg-green-500/15" : ""}`}>
       <button
         className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left"
+        aria-pressed={selected ? picked : undefined}
         onClick={() => onPick(e)}
       >
-        <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={48} />
+        {/* Picked: a tick badge on the picture's top-right corner, as on iOS photo pickers. */}
+        <span className="relative shrink-0">
+          <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={48} />
+          {picked && (
+            <span className="pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-neutral-950">
+              <Icon name="check" className="h-3 w-3" />
+            </span>
+          )}
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{exerciseName(e.name)}</span>
           <span className="text-sm text-neutral-400">
@@ -99,14 +110,9 @@ export default function ExerciseList({
             {e.isCustom ? ` · ${t('exercise.custom')}` : ""}
           </span>
         </span>
-        {selected?.has(e.id) && (
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-500 text-neutral-950">
-            <Icon name="check" className="h-5 w-5" />
-          </span>
-        )}
       </button>
       <button
-        className={`p-2 ${e.favorite ? "text-amber-400" : "text-neutral-600"}`}
+        className={`p-2 ${e.favorite ? "text-amber-400" : picked ? "text-neutral-400" : "text-neutral-600"}`}
         onClick={() => {
           setPopped(e.id);
           void setFavorite(e.id, !e.favorite);
@@ -122,7 +128,8 @@ export default function ExerciseList({
         <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
       )}
     </li>
-  );
+    );
+  };
 
   const lists = (
     <>
@@ -184,5 +191,6 @@ const FIRST_ROWS = 20;
 
 function FlatCard({ children }: { children: ReactNode }) {
   // pure grey: the neutral-* scale is remapped to green-tinted greys (index.css)
-  return <div className="rounded-3xl bg-[rgb(44_44_44/0.85)]">{children}</div>;
+  // clipped, so a highlighted (picked) first or last row keeps the rounded corners
+  return <div className="overflow-hidden rounded-3xl bg-[rgb(44_44_44/0.85)]">{children}</div>;
 }
