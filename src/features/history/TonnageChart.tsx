@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { SegmentedControl } from "glisse";
 import {
   Bar,
@@ -63,7 +63,11 @@ export default function TonnageChart({
   const [templateId, setTemplateId] = useState<string | null>(null);
   const picked = useDbQuery(getTemplateColors, [], { key: "template-colors" });
   const selected = by === "workout" ? templateId : null;
-  const data = tonnage(workouts, by, rangeStart(range, today()), selected);
+  // Recharts restarts the bars' grow-in whenever `data` is a new array, from wherever they are and
+  // slow again, which reads as a stall mid-way. The screen re-renders right then (the device copy,
+  // then the server's list, then template colours), so keep one array while the bars are the same.
+  const bars = JSON.stringify(tonnage(workouts, by, rangeStart(range, today()), selected));
+  const data = useMemo(() => JSON.parse(bars) as ReturnType<typeof tonnage>, [bars]);
   // The bar under the finger (tap or drag). Tied to the current view so a stale date can't reappear
   // after switching Week/Workout, the range or the template.
   const view = `${by}|${range}|${selected}`;
