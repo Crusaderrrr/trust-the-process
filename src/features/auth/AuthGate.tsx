@@ -84,6 +84,9 @@ function inviteFromHash(): string | null {
   return route === '/signup' ? (new URLSearchParams(query).get('invite') ?? '') : null;
 }
 
+// glisse caps an Input at 360px; here the fields fill the form, as wide as the button.
+const fullWidth = { maxWidth: 'none' };
+
 function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
   const [linkInvite] = useState(inviteFromHash);
   const [mode, setMode] = useState<'login' | 'signup'>(linkInvite === null ? 'login' : 'signup');
@@ -122,6 +125,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
         <form onSubmit={submit} className="flex flex-col gap-3">
           <Input
             size="lg"
+            style={fullWidth}
             placeholder={t('auth.username')}
             autoComplete="username"
             autoCapitalize="none"
@@ -133,6 +137,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
           />
           <Input
             size="lg"
+            style={fullWidth}
             type="password"
             placeholder={signup ? t('auth.newPassword') : t('auth.password')}
             autoComplete={signup ? 'new-password' : 'current-password'}
@@ -145,6 +150,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
           {signup && (
             <Input
               size="lg"
+              style={fullWidth}
               placeholder={t('auth.inviteCode')}
               autoComplete="off"
               autoCapitalize="characters"

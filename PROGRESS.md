@@ -285,3 +285,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.15.6 — New logo
 - [x] New TTP logo (lime on carbon) for the favicon and all app icons; `ttp-logo.png` is the new source
 - [ ] Check the tab icon and the home-screen icon (re-add to the home screen to refresh it)
+
+## 0.15.7 — Login fields as wide as the button
+- [x] Login / sign-up inputs fill the form (glisse capped them at 360px, so they sat left of centre, narrower than the button)
+- [ ] Check in the browser
