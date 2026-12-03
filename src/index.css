@@ -52,6 +52,19 @@ body[data-theme='dark'] {
 body .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {
   color: var(--color-green-400);
 }
+/* A slightly bigger navbar than Glisse's (72 × 52px tabs, 26px icons, 10px labels). 4 × 80px still
+   fits a 360px-wide phone. */
+body .lg-tab-bar[data-icons] {
+  --lg-tab-width: 80px;
+  --lg-tab-height: 58px;
+}
+body .lg-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy) {
+  font-size: 11px;
+}
+body .lg-tab-bar .lg-tab-icon > svg {
+  width: 28px;
+  height: 28px;
+}
 /* White reads poorly on the lime fill. */
 body .lg-button[data-variant='filled'] {
   color: #0a0a0a;
