@@ -186,12 +186,16 @@ type RowProps = {
 const ExerciseRow = memo(
   function ExerciseRow({ e, name, picked, popped, chevron, onPick, onFavorite }: RowProps) {
     return (
-      // The picked tint fades in while the press highlight fades out: swapped outright, the row
-      // flashed bare for the frame or two between the finger lifting and the pick rendering.
-      <li className={`flex items-center gap-1 pr-2 transition-colors duration-200 ${picked ? "bg-green-500/15" : ""}`}>
-        {/* Highlighted the moment a finger lands (active:duration-0), faded on release. */}
+      // One colour for the whole line: it lights the moment a finger lands on the exercise (not
+      // the star), then fades out on release, or into the picked tint. On a single element, so the
+      // press and the pick are one smooth change, never a bare frame between two layers.
+      <li
+        className={`flex items-center gap-1 pr-2 transition-colors duration-300 ease-out has-[>button:first-child:active]:bg-white/[0.08] has-[>button:first-child:active]:duration-0 ${
+          picked ? "bg-green-500/15" : ""
+        }`}
+      >
         <button
-          className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left transition-colors duration-200 active:bg-white/[0.06] active:duration-0"
+          className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left"
           aria-pressed={picked}
           onClick={() => onPick(e)}
         >
