@@ -6,6 +6,7 @@ import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import MuscleIcon from '../../components/MuscleIcon';
 import { BackButton, Chip, GlassCard, Row, SectionTitle, Segmented } from '../../components/ui';
+import { useEntrance } from '../../components/useEntrance';
 import { parseLocalDate, today } from '../../domain/dates';
 import { personalRecords, RANGES, rangeStart, sessionStats, type Range, type SessionStats } from '../../domain/progress';
 import { formatSet, formatWeight, setLabels } from '../../domain/sets';
@@ -67,6 +68,9 @@ function Exercise({ id }: { id: number }) {
     { key: 'catalog-entry', refetch: false },
   );
   const loaded = !!data;
+  // Mounted hidden, shown once the exercise and (for a library one) its catalog entry are here.
+  const body = useRef<HTMLDivElement>(null);
+  const entrance = useEntrance(!!data && (!data.exercise?.catalogId || entry !== undefined), body);
   // Braces matter: newer browsers return a Promise here, which React would call as a cleanup.
   useEffect(() => {
     top.current?.scrollIntoView();
@@ -109,6 +113,8 @@ function Exercise({ id }: { id: number }) {
   return (
     <div ref={top} className="flex flex-col gap-4">
       <BackButton />
+      {/* Back stays put; everything under it is the entrance (useEntrance). */}
+      <div ref={body} className={`flex flex-col gap-4 ${entrance}`}>
       {about && entry ? (
         <ExercisePoses entry={entry} />
       ) : (
@@ -277,6 +283,7 @@ function Exercise({ id }: { id: number }) {
       </section>
         </>
       )}
+      </div>
       {linking && (
         <ExercisePicker single libraryOnly title={t('progress.link')} onDone={([other]) => void link(other!)} onClose={() => setLinking(false)} />
       )}
