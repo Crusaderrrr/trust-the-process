@@ -34,6 +34,9 @@ export default function App() {
     <div className={`flex h-full flex-col ${fullScreen ? '' : 'pt-[env(safe-area-inset-top)]'}`}>
       {/* Logging screens manage their own scrolling (fixed header + scrolling body). */}
       <main className={fullScreen ? 'min-h-0 flex-1' : 'scroll-area min-h-0 flex-1 overflow-x-hidden px-4 pt-3 pb-36'}>
+        {/* Keyed by route so each screen fades in: Glisse fits a card's glass (rim, refraction) a
+            moment after it mounts, and the fade covers that instead of showing the glass settle. */}
+        <div key={pathname} className={fullScreen ? 'contents' : 'screen-in'}>
         <Routes>
           <Route path="/" element={<TodayScreen />} />
           <Route path="/workout" element={<ActiveWorkoutScreen />} />
@@ -47,6 +50,7 @@ export default function App() {
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </div>
       </main>
       {!fullScreen && (
         // Floats over the content (which has room to scroll past it); only the bars take touches.
