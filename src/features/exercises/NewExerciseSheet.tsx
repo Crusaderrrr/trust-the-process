@@ -3,7 +3,8 @@ import ExerciseThumb from '../../components/ExerciseThumb';
 import GripIcon from '../../components/GripIcon';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
-import { btn, input, SectionTitle } from '../../components/ui';
+import { Button, Input, SegmentedControl } from 'glisse';
+import { Chip, SectionTitle } from '../../components/ui';
 import {
   createExercise,
   EQUIPMENT,
@@ -71,15 +72,15 @@ export default function NewExerciseSheet({
               }}
             />
           </label>
-          <input className={input} placeholder={t('exercise.name')} value={name} onChange={(e) => setName(e.target.value)} />
+          <Input size="lg" placeholder={t('exercise.name')} value={name} onValueChange={setName} />
         </div>
         <div className="flex flex-col gap-2">
           <SectionTitle>{t('exercise.muscleGroup')}</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {MUSCLE_GROUPS.map((m) => (
-              <button key={m} className={btn.chip(m === muscleGroup)} onClick={() => setMuscleGroup(m)}>
+              <Chip key={m} on={m === muscleGroup} onClick={() => setMuscleGroup(m)}>
                 {t(`muscle.${m}`)}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
@@ -87,38 +88,37 @@ export default function NewExerciseSheet({
           <SectionTitle>{t('exercise.equipment')}</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {EQUIPMENT.map((m) => (
-              <button key={m} className={btn.chip(m === equipment)} onClick={() => setEquipment(m)}>
+              <Chip key={m} on={m === equipment} onClick={() => setEquipment(m)}>
                 {t(`equipment.${m}`)}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
         {muscleGroup !== 'cardio' && (
           <div className="flex flex-col gap-2">
             <SectionTitle>{t('exercise.grips')}</SectionTitle>
-            <div className="flex gap-2">
-              {[false, true].map((on) => (
-                <button key={String(on)} className={btn.chip(on === gripsOn)} onClick={() => setGripsOn(on)}>
-                  {on ? t('common.on') : t('common.off')}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              items={[
+                { value: 'off', label: t('common.off') },
+                { value: 'on', label: t('common.on') },
+              ]}
+              value={gripsOn ? 'on' : 'off'}
+              onValueChange={(v) => setGripsOn(v === 'on')}
+            />
             {gripsOn &&
               (Object.keys(GRIP_SETS) as GripSet[]).map((set) => (
                 <div key={set} className="flex flex-col gap-1.5">
                   <h3 className="px-1 text-sm text-neutral-400">{t(`gripSet.${set}`)}</h3>
                   <div className="flex flex-wrap gap-2">
                     {GRIP_SETS[set].map((g) => (
-                      <button
+                      <Chip
                         key={g}
-                        // on the green (chosen) chip the green hand dots would vanish
-                        className={`${btn.chip(grips.includes(g))} inline-flex items-center gap-1.5 ${grips.includes(g) ? '[--grip-hand:currentColor]' : ''}`}
-                        aria-pressed={grips.includes(g)}
+                        on={grips.includes(g)}
+                        icon={<GripIcon grip={g} className="h-5 w-5" />}
                         onClick={() => toggleGrip(g)}
                       >
-                        <GripIcon grip={g} className="h-5 w-5" />
                         {t(`grip.${g}`)}
-                      </button>
+                      </Chip>
                     ))}
                   </div>
                 </div>
@@ -126,10 +126,9 @@ export default function NewExerciseSheet({
           </div>
         )}
         {error && <p className="text-sm text-red-400">{error}</p>}
-        <button className={btn.primary} disabled={!name.trim() || (withGrips && !grips.length)} onClick={save}>
-          <Icon name="save" />
+        <Button size="lg" variant="filled" disabled={!name.trim() || (withGrips && !grips.length)} icon={<Icon name="save" />} onClick={save}>
           {t('common.save')}
-        </button>
+        </Button>
       </div>
     </Sheet>
   );

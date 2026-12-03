@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import Icon from './components/Icon';
 import TabBar from './components/TabBar';
+import { ConfirmHost, confirmAsync } from './components/confirm';
 import { formatClock } from './domain/workout';
 import { useDbQuery, useNow } from './hooks/useDbQuery';
 import SyncBadge from './components/SyncBadge';
@@ -56,6 +57,7 @@ export default function App() {
           <TabBar />
         </div>
       )}
+      <ConfirmHost />
     </div>
   );
 }
@@ -78,7 +80,7 @@ function ActiveWorkoutBar() {
       </Link>
       <button
         className="mx-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl active:bg-black/15"
-        onClick={() => confirm(t('editor.discardConfirm')) && void deleteWorkout(active.id)}
+        onClick={() => void confirmAsync(t('editor.discardConfirm')).then((ok) => void (ok && deleteWorkout(active.id)))}
         aria-label={t('editor.discard')}
       >
         <Icon name="delete" className="h-5 w-5" />

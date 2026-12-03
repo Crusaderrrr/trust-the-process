@@ -2,6 +2,8 @@
 export const ru: Record<string, string> = {
   // Shared
   'common.back': 'Назад',
+  'common.cancel': 'Отмена',
+  'common.ok': 'ОК',
   'common.close': 'Закрыть',
   'common.delete': 'Удалить',
   'common.edit': 'Изменить',

@@ -38,6 +38,29 @@ body {
   overscroll-behavior: none;
 }
 
+/* Glisse: the app is dark-only (index.html sets data-theme="dark" on body), accented with the
+   app's green. Beats Glisse's own `[data-theme='dark']` on specificity. */
+body[data-theme='dark'] {
+  --lg-fill: var(--color-green-400);
+  /* Every plain glass control (buttons, inputs, segmented tracks, the tab bar) has the navbar's
+     darker tint; Glisse's default is rgb(110 110 110 / 0.35). */
+  --lg-field-glass: rgb(50 50 50 / 0.45);
+  /* Selected segment: the same dark glass as the navbar (its label goes green below). */
+  --lg-segment-thumb: rgb(50 50 50 / 0.45);
+}
+/* Glisse colours every segment label alike; only the selected one is green, as in the navbar. */
+body .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {
+  color: var(--color-green-400);
+}
+/* White reads poorly on the lime fill. */
+body .lg-button[data-variant='filled'] {
+  color: #0a0a0a;
+}
+/* A deeper red than Glisse's bright #ff4245 for delete / discard buttons. */
+body .lg-button[data-destructive]:not([data-tint]) {
+  --lg-tint: #b3261e;
+}
+
 body {
   position: fixed;
   inset: 0;

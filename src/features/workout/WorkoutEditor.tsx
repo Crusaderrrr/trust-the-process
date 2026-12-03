@@ -2,9 +2,11 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import CheckIn from '../../components/CheckIn';
 import { prepareSlideAway } from '../../components/slideAway';
+import { Button, Input } from 'glisse';
+import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import SyncBadge from '../../components/SyncBadge';
-import { btn, card, input, Stat } from '../../components/ui';
+import { GlassCard, input, Stat } from '../../components/ui';
 import { parseLocalDate, toLocalDate } from '../../domain/dates';
 import { formatWeight } from '../../domain/sets';
 import { layoutSlots, templateColor, TEMPLATES, type TemplateSlot } from '../../domain/templates';
@@ -57,7 +59,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
 
   const finish = () => {
     if (summary.sets === 0 && resolvableSets(workout).length === 0) {
-      if (confirm(t('editor.noSetsDiscard'))) discard();
+      void confirmAsync(t('editor.noSetsDiscard')).then((ok) => void (ok && discard()));
       return;
     }
     setFinishing(true);
@@ -71,7 +73,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   // Edit mode: drop incomplete sets; an edit that leaves nothing behind offers deletion.
   const done = async () => {
     if (summary.sets === 0) {
-      if (confirm(t('editor.noSetsDelete'))) {
+      if (await confirmAsync(t('editor.noSetsDelete'))) {
         await deleteWorkout(workout.id);
         navigate('/history', { replace: true });
       }
@@ -88,9 +90,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
       <header className="shrink-0 border-b border-white/[0.06] bg-neutral-950 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-3">
         <div className="flex items-center justify-between gap-2">
           {mode === 'active' ? (
-            <button className={btn.icon} onClick={minimize} aria-label={t('editor.minimize')}>
-              <Icon name="chevronDown" className="h-6 w-6" />
-            </button>
+            <Button icon={<Icon name="chevronDown" className="h-6 w-6" />} onClick={minimize} aria-label={t('editor.minimize')} />
           ) : (
             <span className="w-10" />
           )}
@@ -100,13 +100,13 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
             )}
             {mode === 'active' ? t('editor.log') : t('editor.edit')}
           </h1>
-          <button
-            className="inline-flex items-center gap-1.5 rounded-full bg-green-500 px-4 py-2 font-semibold text-neutral-950 active:bg-green-600"
+          <Button
+            variant="filled"
+            icon={<Icon name={mode === 'active' ? 'finish' : 'check'} className="h-5 w-5" />}
             onClick={mode === 'active' ? finish : done}
           >
-            <Icon name={mode === 'active' ? 'finish' : 'check'} className="h-5 w-5" />
             {mode === 'active' ? t('editor.finish') : t('editor.done')}
-          </button>
+          </Button>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           {mode === 'active' ? <LiveDuration startedAt={workout.startedAt} /> : <span />}
@@ -161,28 +161,27 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
           </div>
         )}
 
-        <button className={btn.primary} onClick={() => setPicker({})}>
-          <Icon name="add" />
+        <Button size="lg" variant="filled" icon={<Icon name="add" />} onClick={() => setPicker({})}>
           {t('editor.addExercise')}
-        </button>
+        </Button>
         {workout.exercises.length > 1 && (
-          <button className={btn.secondary} onClick={() => setReordering(true)}>
-            <Icon name="swap" className="h-5 w-5" />
+          <Button size="lg" icon={<Icon name="swap" className="h-5 w-5" />} onClick={() => setReordering(true)}>
             {t('editor.reorder')}
-          </button>
+          </Button>
         )}
-        <button
-          className={btn.danger}
-          onClick={() => {
-            if (confirm(mode === 'active' ? t('editor.discardConfirm') : t('editor.deleteConfirm'))) {
+        <Button
+          size="lg"
+          destructive
+          icon={<Icon name="delete" className="h-5 w-5" />}
+          onClick={async () => {
+            if (await confirmAsync(mode === 'active' ? t('editor.discardConfirm') : t('editor.deleteConfirm'))) {
               if (mode === 'active') void discard();
               else void deleteWorkout(workout.id).then(() => navigate('/history', { replace: true }));
             }
           }}
         >
-          <Icon name="delete" className="h-5 w-5" />
           {mode === 'active' ? t('editor.discard') : t('editor.delete')}
-        </button>
+        </Button>
       </div>
 
       {mode === 'active' && workout.restEndsAt && <RestBar workoutId={workout.id} endsAt={workout.restEndsAt} />}
@@ -230,7 +229,6 @@ const timeOf = (iso: string) => {
 
 // Native date/time inputs size and align differently per browser: force one height, left text, no shrink.
 const fieldLabel = 'flex min-w-0 flex-col gap-1 text-xs text-neutral-400';
-const fieldInput = 'h-12 min-w-0 appearance-none px-2 text-left';
 
 /** Title, date, start time, duration and notes of a finished workout. */
 function EditFields({ workout }: { workout: WorkoutDetail }) {
@@ -249,57 +247,59 @@ function EditFields({ workout }: { workout: WorkoutDetail }) {
   };
 
   return (
-    <section className={`${card} flex flex-col gap-3 p-3`}>
-      <input
-        className={input}
-        defaultValue={workout.title}
-        placeholder={t('workout.title')}
-        onChange={(e) => e.target.value.trim() && updateWorkout(workout.id, { title: e.target.value.trim() })}
-      />
-      <div className="grid grid-cols-[1.5fr_1fr_0.8fr] gap-2">
-        <label className={fieldLabel}>
-          {t('editor.date')}
-          <input
-            type="date"
-            className={`${input} ${fieldInput}`}
-            value={workout.date}
-            onChange={(e) => e.target.value && setStart(e.target.value, timeOf(workout.startedAt))}
-          />
-        </label>
-        <label className={fieldLabel}>
-          {t('editor.start')}
-          <input
-            type="time"
-            className={`${input} ${fieldInput}`}
-            value={timeOf(workout.startedAt)}
-            onChange={(e) => e.target.value && setStart(workout.date, e.target.value)}
-          />
-        </label>
-        <label className={fieldLabel}>
-          {t('editor.minutes')}
-          <input
-            className={`${input} ${fieldInput}`}
-            inputMode="numeric"
-            defaultValue={durationMin}
-            onChange={(e) => {
-              const m = Number(e.target.value);
-              if (Number.isInteger(m) && m > 0) setStart(workout.date, timeOf(workout.startedAt), m);
-            }}
-          />
-        </label>
-      </div>
-      <CheckIn
-        rating={workout.rating}
-        feelings={workout.feelings}
-        onChange={(v) => void updateWorkout(workout.id, v)}
-      />
-      <textarea
-        className={input}
-        rows={2}
-        defaultValue={workout.notes ?? ''}
-        placeholder={t('workout.notes')}
-        onChange={(e) => updateWorkout(workout.id, { notes: e.target.value })}
-      />
-    </section>
+    <GlassCard>
+      <section className="flex flex-col gap-3 p-3">
+        <Input
+          size="lg"
+          defaultValue={workout.title}
+          placeholder={t('workout.title')}
+          onValueChange={(v) => v.trim() && updateWorkout(workout.id, { title: v.trim() })}
+        />
+        <div className="grid grid-cols-[1.5fr_1fr_0.8fr] gap-2">
+          <label className={fieldLabel}>
+            {t('editor.date')}
+            <Input
+              size="lg"
+              type="date"
+              value={workout.date}
+              onValueChange={(v) => v && setStart(v, timeOf(workout.startedAt))}
+            />
+          </label>
+          <label className={fieldLabel}>
+            {t('editor.start')}
+            <Input
+              size="lg"
+              type="time"
+              value={timeOf(workout.startedAt)}
+              onValueChange={(v) => v && setStart(workout.date, v)}
+            />
+          </label>
+          <label className={fieldLabel}>
+            {t('editor.minutes')}
+            <Input
+              size="lg"
+              inputMode="numeric"
+              defaultValue={String(durationMin)}
+              onValueChange={(v) => {
+                const m = Number(v);
+                if (Number.isInteger(m) && m > 0) setStart(workout.date, timeOf(workout.startedAt), m);
+              }}
+            />
+          </label>
+        </div>
+        <CheckIn
+          rating={workout.rating}
+          feelings={workout.feelings}
+          onChange={(v) => void updateWorkout(workout.id, v)}
+        />
+        <textarea
+          className={input}
+          rows={2}
+          defaultValue={workout.notes ?? ''}
+          placeholder={t('workout.notes')}
+          onChange={(e) => updateWorkout(workout.id, { notes: e.target.value })}
+        />
+      </section>
+    </GlassCard>
   );
 }

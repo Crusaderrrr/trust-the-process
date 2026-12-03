@@ -3,6 +3,8 @@
 export const en = {
   // Shared
   'common.back': 'Back',
+  'common.cancel': 'Cancel',
+  'common.ok': 'OK',
   'common.close': 'Close',
   'common.delete': 'Delete',
   'common.edit': 'Edit',

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import * as authApi from '../../api/auth';
 import { isNetworkError } from '../../api/client';
-import { btn, input } from '../../components/ui';
+import { Button, Input } from 'glisse';
 import { clearQueryCache } from '../../hooks/useDbQuery';
 import { forgetExercises } from '../../repositories/exerciseCache';
 import { forgetLastSets } from '../../repositories/lastSets';
@@ -120,38 +120,38 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
         </header>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
-          <input
-            className={input}
+          <Input
+            size="lg"
             placeholder={t('auth.username')}
             autoComplete="username"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onValueChange={setUsername}
             required
           />
-          <input
-            className={input}
+          <Input
+            size="lg"
             type="password"
             placeholder={signup ? t('auth.newPassword') : t('auth.password')}
             autoComplete={signup ? 'new-password' : 'current-password'}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onValueChange={setPassword}
             required
             minLength={signup ? 10 : undefined}
             maxLength={128}
           />
           {signup && (
-            <input
-              className={input}
+            <Input
+              size="lg"
               placeholder={t('auth.inviteCode')}
               autoComplete="off"
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
               value={invite}
-              onChange={(e) => setInvite(e.target.value)}
+              onValueChange={setInvite}
               required
             />
           )}
@@ -160,9 +160,9 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
               {error}
             </p>
           )}
-          <button className={btn.primary} disabled={busy}>
+          <Button type="submit" size="lg" variant="filled" disabled={busy} loading={busy}>
             {signup ? t('auth.signup') : t('auth.login')}
-          </button>
+          </Button>
         </form>
 
         <button

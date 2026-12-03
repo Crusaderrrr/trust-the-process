@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
-import { btn } from '../../components/ui';
+import { Button } from 'glisse';
 import type { MuscleGroup } from '../../domain/exercises';
 import ExerciseList from './ExerciseList';
 import NewExerciseSheet from './NewExerciseSheet';
@@ -44,10 +44,9 @@ export default function ExercisePicker({
       <ExerciseList only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
       {!single && (
         <div className="sticky bottom-0 pt-3 backdrop-blur-xl">
-          <button className={`${btn.primary} w-full`} disabled={!selected.length} onClick={() => onDone(selected)}>
-            <Icon name="add" />
+          <Button size="lg" variant="filled" className="w-full" disabled={!selected.length} icon={<Icon name="add" />} onClick={() => onDone(selected)}>
             {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
-          </button>
+          </Button>
         </div>
       )}
       {creating && <NewExerciseSheet onClose={() => setCreating(false)} onCreated={(id) => toggle(id)} />}

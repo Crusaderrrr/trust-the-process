@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from 'recharts';
-import { btn, card, SectionTitle } from '../../components/ui';
+import { GlassCard, Segmented, SectionTitle } from '../../components/ui';
 import { today } from '../../domain/dates';
 import { AXES, distribution, PERIODS, type Period } from '../../domain/distribution';
 import { formatWeight } from '../../domain/sets';
@@ -32,15 +32,14 @@ export default function MuscleDistribution({ history }: { history: HistoryItem[]
   return (
     <section className="flex flex-col gap-2">
       <SectionTitle>{t('dist.title')}</SectionTitle>
-      <div className="flex gap-2">
-        {(Object.keys(PERIODS) as Period[]).map((p) => (
-          <button key={p} className={`${btn.chip(p === period)} flex-1`} aria-pressed={p === period} onClick={() => setPeriod(p)}>
-            {t(`dist.${p}`)}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        size="lg"
+        items={(Object.keys(PERIODS) as Period[]).map((p) => ({ value: p, label: t(`dist.${p}`) }))}
+        value={period}
+        onValueChange={(p) => setPeriod(p as Period)}
+      />
 
-      <div className={`${card} p-2`}>
+      <GlassCard className="p-2">
         <ResponsiveContainer width="100%" height={260}>
           <RadarChart data={data} startAngle={120} endAngle={-240} outerRadius="72%">
             <PolarGrid stroke="rgba(255,255,255,0.1)" />
@@ -63,14 +62,14 @@ export default function MuscleDistribution({ history }: { history: HistoryItem[]
             ))}
           </div>
         )}
-      </div>
+      </GlassCard>
 
       <div className="grid grid-cols-2 gap-2">
         {stats.map(({ label, key, format }) => {
           // how much more or less than the period before
           const change = previous ? current[key] - previous[key] : 0;
           return (
-            <div key={key} className={`${card} p-3`}>
+            <GlassCard key={key} className="p-3">
               <div className="text-sm text-neutral-300">{label}</div>
               <div className="text-lg font-bold">{format(current[key])}</div>
               {previous && (
@@ -78,7 +77,7 @@ export default function MuscleDistribution({ history }: { history: HistoryItem[]
                   {change === 0 ? '—' : `${change > 0 ? '↑' : '↓'} ${format(Math.abs(change))}`}
                 </div>
               )}
-            </div>
+            </GlassCard>
           );
         })}
       </div>

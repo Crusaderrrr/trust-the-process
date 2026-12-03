@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createInvite, inviteLink } from '../../api/auth';
 import Sheet from '../../components/Sheet';
-import { btn } from '../../components/ui';
+import { Button } from 'glisse';
 import { t } from '../../i18n';
 
 /** Owner only: mints a single-use code and offers it as a sign-up link. */
@@ -44,9 +44,9 @@ export default function InviteSheet({ onClose }: { onClose: () => void }) {
           <>
             <p className="rounded-xl bg-neutral-800/80 px-3.5 py-3 text-sm break-all text-neutral-100 select-text">{link}</p>
             <p className="px-1 text-xs text-neutral-500">{t('invite.hint')}</p>
-            <button className={btn.primary} onClick={() => void share()}>
+            <Button size="lg" variant="filled" onClick={() => void share()}>
               {typeof navigator.share === 'function' ? t('invite.share') : t('invite.copy')}
-            </button>
+            </Button>
           </>
         )}
         {status && <p className="px-1 text-sm text-neutral-300">{status}</p>}

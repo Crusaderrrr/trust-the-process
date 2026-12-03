@@ -1,21 +1,51 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Button, Glass, SegmentedControl, type ButtonProps, type GlassProps, type SegmentedControlProps } from 'glisse';
 import { useNavigate } from 'react-router';
 import Icon, { type IconName } from './Icon';
 import { t } from '../i18n';
 
 // Shared shapes only. Colours, shadows and press effects come from the active theme (src/themes).
 
-export const card = 'ui-card';
+/** A card of Glisse glass (refracts what is behind it), with 24px corners. */
+export function GlassCard({ style, ...props }: GlassProps) {
+  return <Glass style={{ borderRadius: 24, ...style }} {...props} />;
+}
 
-export const btn = {
-  primary:
-    'ui-btn-primary inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 font-bold transition disabled:opacity-40',
-  secondary: 'ui-btn-secondary inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 font-medium transition',
-  danger: 'ui-btn-danger inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-medium transition',
-  icon: 'ui-btn-icon inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition',
-  chip: (on: boolean) =>
-    `shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${on ? 'ui-chip-on' : 'ui-chip'}`,
-};
+/** A Glisse button that navigates (Glisse buttons are `<button>`s, so there is no `<Link>` form). */
+export function LinkButton({ to, ...props }: ButtonProps & { to: string }) {
+  const navigate = useNavigate();
+  return <Button size="lg" {...props} onClick={() => navigate(to)} />;
+}
+
+/** Filter / option pill: dark glass, green label when on (as the navbar's selected tab). */
+export function Chip({ on, className, ...props }: ButtonProps & { on: boolean }) {
+  return (
+    <Button
+      size="sm"
+      tint={on ? 'var(--color-green-400)' : undefined}
+      aria-pressed={on}
+      className={`shrink-0 ${className ?? ''}`}
+      {...props}
+    />
+  );
+}
+
+/**
+ * Glisse's segmented control at the full width of its container. Glisse sizes each segment by
+ * `--lg-tab-width` (84px) and moves the thumb by it, so it needs a pixel value: measured here.
+ */
+export function Segmented(props: SegmentedControlProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const style = { ...props.style, '--lg-tab-width': `${width / props.items.length}px` } as CSSProperties;
+  return <div ref={box}>{width > 0 && <SegmentedControl {...props} style={style} />}</div>;
+}
 
 export const input =
   'ui-input w-full rounded-xl px-3.5 py-3 text-base text-neutral-100 outline-none placeholder:text-neutral-500 focus:ring-2 focus:ring-green-500';
@@ -35,10 +65,9 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 export function BackButton({ label = t('common.back'), onBack }: { label?: string; onBack?: () => void }) {
   const navigate = useNavigate();
   return (
-    <button className="-ml-1.5 inline-flex items-center self-start text-green-500" onClick={() => (onBack?.(), navigate(-1))}>
-      <Icon name="back" className="h-6 w-6" />
+    <Button className="self-start" icon={<Icon name="back" className="h-5 w-5" />} onClick={() => (onBack?.(), navigate(-1))}>
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -94,21 +123,5 @@ export function Row({
     </button>
   ) : (
     <div className={cls}>{body}</div>
-  );
-}
-
-export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? 'bg-green-500' : 'bg-neutral-700'}`}
-    >
-      <span
-        className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`}
-      />
-    </button>
   );
 }

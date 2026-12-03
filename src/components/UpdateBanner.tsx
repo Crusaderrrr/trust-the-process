@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import Icon from './Icon';
-import { btn } from './ui';
+import { Button, Glass } from 'glisse';
 import { t } from '../i18n';
 
 // A new version downloads in the background and waits; it takes over only when the user taps Update, so
@@ -35,13 +35,11 @@ export default function UpdateBanner() {
   const show = useSyncExternalStore(subscribe, () => waiting);
   if (!show) return null;
   return (
-    // Same surface as the tab bar, so each theme styles it already.
-    <div role="status" className="ui-tabbar pointer-events-auto flex items-center gap-3 rounded-full py-2 pr-2 pl-5">
+    <Glass role="status" className="pointer-events-auto flex items-center gap-3 py-2 pr-2 pl-5" style={{ borderRadius: 9999 }}>
       <span className="min-w-0 flex-1 text-sm font-medium">{t('update.available')}</span>
-      <button className={`${btn.primary} py-2! text-sm`} onClick={() => void applyUpdate(true)}>
-        <Icon name="download" className="h-4 w-4" />
+      <Button variant="filled" icon={<Icon name="download" className="h-4 w-4" />} onClick={() => void applyUpdate(true)}>
         {t('update.button')}
-      </button>
-    </div>
+      </Button>
+    </Glass>
   );
 }

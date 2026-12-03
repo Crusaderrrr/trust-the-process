@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Button } from 'glisse';
+import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import MuscleIcon from '../../components/MuscleIcon';
-import { BackButton, btn, card, Row, SectionTitle } from '../../components/ui';
+import { BackButton, Chip, GlassCard, Row, SectionTitle, Segmented } from '../../components/ui';
 import { parseLocalDate, today } from '../../domain/dates';
 import { personalRecords, RANGES, rangeStart, sessionStats, type Range, type SessionStats } from '../../domain/progress';
 import { formatSet, formatWeight, setLabels } from '../../domain/sets';
@@ -99,7 +101,7 @@ function Exercise({ id }: { id: number }) {
     const msg = exercise.isCustom
       ? t('progress.removeConfirm')
       : t('progress.archiveConfirm');
-    if (!confirm(msg)) return;
+    if (!(await confirmAsync(msg))) return;
     await removeExercise(id);
     navigate('/exercises', { replace: true });
   };
@@ -124,23 +126,21 @@ function Exercise({ id }: { id: number }) {
             {exercise.archived ? ` · ${t('exercise.archived')}` : ''}
           </p>
         </div>
-        <button
-          className={`${btn.icon} ${exercise.favorite ? 'text-amber-400' : 'text-neutral-500'}`}
+        <Button
+          tint={exercise.favorite ? '#fbbf24' : undefined}
+          icon={<Icon name={exercise.favorite ? 'star' : 'starOutline'} className="h-6 w-6" />}
           onClick={() => setFavorite(id, !exercise.favorite)}
           aria-label={exercise.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
-        >
-          <Icon name={exercise.favorite ? 'star' : 'starOutline'} className="h-6 w-6" />
-        </button>
+        />
       </div>
 
       {catalogId && (
-        <div className="grid grid-cols-2 gap-2" role="tablist">
-          {(['about', 'progress'] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={v === tab} className={btn.chip(v === tab)} onClick={() => setTab(v)}>
-              {t(`progress.tab.${v}`)}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          size="lg"
+          items={(['about', 'progress'] as const).map((v) => ({ value: v, label: t(`progress.tab.${v}`) }))}
+          value={tab}
+          onValueChange={(v) => setTab(v as 'about' | 'progress')}
+        />
       )}
 
       {about ? (
@@ -153,13 +153,13 @@ function Exercise({ id }: { id: number }) {
         <>
       {usedGrips.length > 0 && (
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-          <button className={btn.chip(grip === 'all')} onClick={() => setGrip('all')}>
+          <Chip on={grip === 'all'} onClick={() => setGrip('all')}>
             {t('progress.allGrips')}
-          </button>
+          </Chip>
           {usedGrips.map((g) => (
-            <button key={g} className={btn.chip(grip === g)} onClick={() => setGrip(g)}>
+            <Chip key={g} on={grip === g} onClick={() => setGrip(g)}>
               {t(`grip.${g}`)}
-            </button>
+            </Chip>
           ))}
         </div>
       )}
@@ -173,34 +173,34 @@ function Exercise({ id }: { id: number }) {
             <PrCard title={t('progress.bestVolume')} value={pr.volume && kg(pr.volume.value)} date={pr.volume?.date} />
           </div>
 
-          <section className={`${card} flex flex-col gap-3 p-3`}>
-            <div className="flex gap-1 rounded-xl bg-neutral-800/60 p-1">
-              {(Object.keys(METRICS) as Metric[]).map((m) => (
-                <button
-                  key={m}
-                  className={`flex-1 rounded-lg py-1.5 text-sm font-medium ${m === metric ? 'bg-neutral-700 text-white' : 'text-neutral-400'}`}
-                  onClick={() => setMetric(m)}
-                >
-                  {METRICS[m]}
-                </button>
-              ))}
-            </div>
-            {shown.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center gap-2 text-sm text-neutral-500">
-                <Icon name="trending" className="h-8 w-8 text-neutral-700" />
-                {t('progress.empty')}
+          <GlassCard>
+            <section className="flex flex-col gap-3 p-3">
+              <div className="flex gap-1 rounded-xl bg-neutral-800/60 p-1">
+                {(Object.keys(METRICS) as Metric[]).map((m) => (
+                  <button
+                    key={m}
+                    className={`flex-1 rounded-lg py-1.5 text-sm font-medium ${m === metric ? 'bg-neutral-700 text-white' : 'text-neutral-400'}`}
+                    onClick={() => setMetric(m)}
+                  >
+                    {METRICS[m]}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <Chart data={shown} metric={metric} />
-            )}
-            <div className="flex justify-center gap-2">
-              {(Object.keys(RANGES) as Range[]).map((r) => (
-                <button key={r} className={btn.chip(r === range)} onClick={() => setRange(r)}>
-                  {t(`range.${r}`)}
-                </button>
-              ))}
-            </div>
-          </section>
+              {shown.length === 0 ? (
+                <div className="flex h-44 flex-col items-center justify-center gap-2 text-sm text-neutral-500">
+                  <Icon name="trending" className="h-8 w-8 text-neutral-700" />
+                  {t('progress.empty')}
+                </div>
+              ) : (
+                <Chart data={shown} metric={metric} />
+              )}
+              <Segmented
+                items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`range.${r}`) }))}
+                value={range}
+                onValueChange={(r) => setRange(r as Range)}
+              />
+            </section>
+          </GlassCard>
         </>
       )}
 
@@ -210,29 +210,30 @@ function Exercise({ id }: { id: number }) {
           {[...sessions].reverse().map((s) => {
             const labels = setLabels(s.sets.map((x) => x.setType));
             return (
-              <button
-                key={`${s.workoutId}-${s.grip}`}
-                className={`${card} ui-card-press flex flex-col gap-2 p-3 text-left`}
-                onClick={() => navigate(`/history/${s.workoutId}`)}
-              >
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-neutral-300">{formatDate(s.date)}</span>
-                  {s.grip && (
-                    <span className="flex items-center gap-1 rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
-                      <Icon name="grip" className="h-3.5 w-3.5" />
-                      {t(`grip.${s.grip}`)}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5 text-sm">
-                  {s.sets.map((x, i) => (
-                    <span key={i} className="rounded-md bg-neutral-800/70 px-2 py-0.5 tabular-nums">
-                      <span className={`font-bold ${SET_TYPE_COLOR[x.setType]}`}>{labels[i]}</span>{' '}
-                      {formatSet(x, !!exercise.isCardio)}
-                    </span>
-                  ))}
-                </div>
-              </button>
+              <GlassCard key={`${s.workoutId}-${s.grip}`} interactive>
+                <button
+                  className="flex w-full flex-col gap-2 p-3 text-left"
+                  onClick={() => navigate(`/history/${s.workoutId}`)}
+                >
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-300">{formatDate(s.date)}</span>
+                    {s.grip && (
+                      <span className="flex items-center gap-1 rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
+                        <Icon name="grip" className="h-3.5 w-3.5" />
+                        {t(`grip.${s.grip}`)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 text-sm">
+                    {s.sets.map((x, i) => (
+                      <span key={i} className="rounded-md bg-neutral-800/70 px-2 py-0.5 tabular-nums">
+                        <span className={`font-bold ${SET_TYPE_COLOR[x.setType]}`}>{labels[i]}</span>{' '}
+                        {formatSet(x, !!exercise.isCardio)}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              </GlassCard>
             );
           })}
         </section>
@@ -240,37 +241,39 @@ function Exercise({ id }: { id: number }) {
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('progress.settings')}</SectionTitle>
-        <div className={`${card} divide-y divide-white/[0.06] overflow-hidden`}>
-          <label className="block cursor-pointer">
-            <Row icon="camera" iconBg="bg-sky-600 text-white" title={exercise.image ? t('exercise.changePhoto') : t('exercise.addPhoto')} chevron />
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (file) await setExerciseImage(id, await photoToDataUrl(file));
-                e.target.value = '';
-              }}
-            />
-          </label>
-          {exercise.image && (
-            <Row icon="image" iconBg="ui-row-muted" title={t('exercise.removePhoto')} onClick={() => setExerciseImage(id, null)} />
-          )}
-          {!!exercise.isCustom && !catalogId && id > 0 && (
-            <Row icon="swap" iconBg="ui-row-accent" title={t('progress.link')} onClick={() => setLinking(true)} chevron />
-          )}
-          {exercise.archived ? (
-            <Row icon="unarchive" iconBg="ui-row-accent" title={t('progress.unarchive')} onClick={() => unarchiveExercise(id)} />
-          ) : (
-            <Row
-              icon={exercise.isCustom ? 'delete' : 'archive'}
-              iconBg="bg-red-600 text-white"
-              title={exercise.isCustom ? t('progress.remove') : t('progress.archive')}
-              onClick={remove}
-            />
-          )}
-        </div>
+        <GlassCard>
+          <div className="divide-y divide-white/[0.06] overflow-hidden">
+            <label className="block cursor-pointer">
+              <Row icon="camera" iconBg="bg-sky-600 text-white" title={exercise.image ? t('exercise.changePhoto') : t('exercise.addPhoto')} chevron />
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) await setExerciseImage(id, await photoToDataUrl(file));
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            {exercise.image && (
+              <Row icon="image" iconBg="ui-row-muted" title={t('exercise.removePhoto')} onClick={() => setExerciseImage(id, null)} />
+            )}
+            {!!exercise.isCustom && !catalogId && id > 0 && (
+              <Row icon="swap" iconBg="ui-row-accent" title={t('progress.link')} onClick={() => setLinking(true)} chevron />
+            )}
+            {exercise.archived ? (
+              <Row icon="unarchive" iconBg="ui-row-accent" title={t('progress.unarchive')} onClick={() => unarchiveExercise(id)} />
+            ) : (
+              <Row
+                icon={exercise.isCustom ? 'delete' : 'archive'}
+                iconBg="bg-red-600 text-white"
+                title={exercise.isCustom ? t('progress.remove') : t('progress.archive')}
+                onClick={remove}
+              />
+            )}
+          </div>
+        </GlassCard>
       </section>
         </>
       )}
@@ -283,14 +286,16 @@ function Exercise({ id }: { id: number }) {
 
 function PrCard({ title, value, date }: { title: string; value: string | null; date?: string }) {
   return (
-    <div className={`${card} p-3`}>
-      <div className="flex items-center gap-1 text-xs text-neutral-400">
-        <Icon name="trophy" className="h-3.5 w-3.5 text-amber-400" />
-        {title}
+    <GlassCard>
+      <div className="p-3">
+        <div className="flex items-center gap-1 text-xs text-neutral-400">
+          <Icon name="trophy" className="h-3.5 w-3.5 text-amber-400" />
+          {title}
+        </div>
+        <div className="mt-1 font-semibold tabular-nums">{value ?? '—'}</div>
+        {date && <div className="text-xs text-neutral-500">{shortDate(date)}</div>}
       </div>
-      <div className="mt-1 font-semibold tabular-nums">{value ?? '—'}</div>
-      {date && <div className="text-xs text-neutral-500">{shortDate(date)}</div>}
-    </div>
+    </GlassCard>
   );
 }
 

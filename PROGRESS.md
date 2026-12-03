@@ -10,6 +10,7 @@ Live URL: https://crusaderrrr.github.io/
 - 2026-10-22 — Set types now: normal / warmup / drop / failure (`set_type`).
 - 2026-10-22 — Hosted as user site `Crusaderrrr.github.io` → base `/`.
 - 2026-10-22 — Build all phases continuously; owner tests on iPhone and sends corrections.
+- 2026-12-03 — Controls move to Glisse (liquid glass, 0.13.0): tab bar, buttons, chips/segmented controls, sheets, menus, confirm dialogs, search/text inputs, floating bars. Glisse's look replaces `.ui-btn-*` / `.ui-chip*` / `.ui-sheet` / `.ui-tabbar` in both themes. Awaiting owner review on device.
 
 ## Phase 0 — Skeleton + persistence gate ✅ 📱
 - [x] Repo, Pages via GitHub Actions, Vite/React/TS/Tailwind, HashRouter, tab bar

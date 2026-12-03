@@ -1,7 +1,7 @@
 {
   "name": "ttp",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.5",
     "@node-rs/argon2": "^2.2.2",
+    "glisse": "^1.0.2",
     "hono": "^4.13.14",
     "postgres": "^3.4.9",
     "react": "^19.3.1",

@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Link } from "react-router";
+import { SegmentedControl } from "glisse";
 import {
   Bar,
   BarChart,
@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import Icon from "../../components/Icon";
-import { btn, card } from "../../components/ui";
+import { Chip, GlassCard, LinkButton, Segmented } from "../../components/ui";
 import { addDays, parseLocalDate, today } from "../../domain/dates";
 import { RANGES, rangeStart, tonnage, type Range } from "../../domain/progress";
 import { formatWeight } from "../../domain/sets";
@@ -91,169 +91,152 @@ export default function TonnageChart({
   }
 
   return (
-    <section className={`${card} flex flex-col gap-3 p-3`}>
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">{t('chart.title')}</h2>
-        <div className="flex gap-1">
-          <button
-            className={btn.chip(by === "week")}
-            onClick={() => setBy("week")}
-          >
-            {t('chart.week')}
-          </button>
-          <button
-            className={btn.chip(by === "workout")}
-            onClick={() => setBy("workout")}
-          >
-            {t('chart.workout')}
-          </button>
+    <GlassCard>
+      <section className="flex flex-col gap-3 p-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">{t('chart.title')}</h2>
+          <SegmentedControl
+            items={[
+              { value: "week", label: t('chart.week') },
+              { value: "workout", label: t('chart.workout') },
+            ]}
+            value={by}
+            onValueChange={(v) => setBy(v as typeof by)}
+          />
         </div>
-      </div>
-      <Collapse open={by === "workout"}>
-        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3">
-          <button
-            className={btn.chip(templateId === null)}
-            onClick={() => setTemplateId(null)}
-          >
-            {t('chart.all')}
-          </button>
-          {TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.id}
-              className={`${btn.chip(templateId === tpl.id)} inline-flex items-center gap-1.5`}
-              onClick={() => setTemplateId(templateId === tpl.id ? null : tpl.id)}
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ background: templateColor(tpl.id, picked) }}
-              />
-              {tpl.name}
-            </button>
-          ))}
-        </div>
-      </Collapse>
-      <Collapse open={!!selected}>
-        {/* Reads templateId, not `selected`, so the row keeps its content while it fades out. */}
-        <div className="flex items-center gap-2 py-1 text-xs text-neutral-400">
-          {t('chart.colour')}
-          {templateId &&
-            PALETTE.map((c) => (
-              <button
-                key={c}
-                aria-label={t('chart.useColour', { c })}
-                className={`h-6 w-6 rounded-full ${templateColor(templateId, picked) === c ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
-                style={{ background: c }}
-                onClick={() => setTemplateColor(templateId, c)}
-              />
-            ))}
-        </div>
-      </Collapse>
-      <div className="relative">
-        {data.length === 0 ? (
-          <div className="flex h-44 items-center justify-center text-sm text-neutral-500">
-            {t('chart.empty')}
-          </div>
-        ) : (
-          // pan-y: a horizontal drag scrubs across the bars, a vertical one still scrolls the page.
-          <div
-            ref={chartRef}
-            className="touch-pan-y select-none"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              pick(e);
-            }}
-            onPointerMove={(e) =>
-              e.currentTarget.hasPointerCapture(e.pointerId) && pick(e)
-            }
-          >
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart
-                data={data}
-                margin={{ top: 8, right: 8, bottom: 0, left: -10 }}
+        <Collapse open={by === "workout"}>
+          <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3">
+            <Chip on={templateId === null} onClick={() => setTemplateId(null)}>
+              {t('chart.all')}
+            </Chip>
+            {TEMPLATES.map((tpl) => (
+              <Chip
+                key={tpl.id}
+                on={templateId === tpl.id}
+                onClick={() => setTemplateId(templateId === tpl.id ? null : tpl.id)}
               >
-                <CartesianGrid stroke="#2a342e" vertical={false} />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={by === "week" ? weekRange : shortDate}
-                  tick={{ fill: "#74807a", fontSize: 11 }}
-                  stroke="#2a342e"
-                />
-                <YAxis
-                  tick={{ fill: "#74807a", fontSize: 11 }}
-                  stroke="#2a342e"
-                />
-                <Bar dataKey="volume" radius={[4, 4, 0, 0]}>
-                  {data.map((d) => (
-                    <Cell
-                      key={d.date}
-                      fill={templateColor(d.templateId, picked)}
-                      fillOpacity={point && d.date !== point.date ? 0.35 : 1}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-        {point && (
-          // Centered over the chart; a tap on it clears the selection.
-          <button
-            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 rounded-xl bg-neutral-900/90 px-4 py-2 shadow-lg ring-1 ring-neutral-700"
-            onClick={() => setActive(null)}
-            aria-label={t('chart.clear')}
-          >
-            <span className="flex items-center gap-1.5 text-xs text-neutral-400">
-              {pointTemplate && (
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{
-                    background: templateColor(pointTemplate.id, picked),
-                  }}
+                  style={{ background: templateColor(tpl.id, picked) }}
                 />
-              )}
-              {by === "week" ? weekRange(point.date) : shortDate(point.date)}
-              {pointTemplate && ` · ${pointTemplate.name}`}
-            </span>
-            <span className="text-white">
-              <span className="text-2xl font-semibold tabular-nums">
-                {formatWeight(point.volume)}
-              </span>{" "}
-              <span className="text-sm text-neutral-400">{t('unit.kg')}</span>
-            </span>
-          </button>
-        )}
-      </div>
-      {point && by === "workout" && (
-        // Scrub to a bar, then open it. A day with two workouts gets one link each.
-        <div className="flex flex-col gap-1.5">
-          {workouts
-            .filter((w) => w.date === point.date)
-            .map((w) => (
-              <Link
-                key={w.id}
-                to={`/history/${w.id}`}
-                className={`${btn.secondary} justify-between`}
-              >
-                <span className="min-w-0 truncate">{w.title}</span>
-                <span className="flex shrink-0 items-center gap-1 text-green-500">
-                  {t('common.open')}
-                  <Icon name="chevronRight" className="h-5 w-5" />
-                </span>
-              </Link>
+                {tpl.name}
+              </Chip>
             ))}
+          </div>
+        </Collapse>
+        <Collapse open={!!selected}>
+          {/* Reads templateId, not `selected`, so the row keeps its content while it fades out. */}
+          <div className="flex items-center gap-2 py-1 text-xs text-neutral-400">
+            {t('chart.colour')}
+            {templateId &&
+              PALETTE.map((c) => (
+                <button
+                  key={c}
+                  aria-label={t('chart.useColour', { c })}
+                  className={`h-6 w-6 rounded-full ${templateColor(templateId, picked) === c ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
+                  style={{ background: c }}
+                  onClick={() => setTemplateColor(templateId, c)}
+                />
+              ))}
+          </div>
+        </Collapse>
+        <div className="relative">
+          {data.length === 0 ? (
+            <div className="flex h-44 items-center justify-center text-sm text-neutral-500">
+              {t('chart.empty')}
+            </div>
+          ) : (
+            // pan-y: a horizontal drag scrubs across the bars, a vertical one still scrolls the page.
+            <div
+              ref={chartRef}
+              className="touch-pan-y select-none"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                pick(e);
+              }}
+              onPointerMove={(e) =>
+                e.currentTarget.hasPointerCapture(e.pointerId) && pick(e)
+              }
+            >
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart
+                  data={data}
+                  margin={{ top: 8, right: 8, bottom: 0, left: -10 }}
+                >
+                  <CartesianGrid stroke="#2a342e" vertical={false} />
+                  <XAxis
+                    dataKey="date"
+                    tickFormatter={by === "week" ? weekRange : shortDate}
+                    tick={{ fill: "#74807a", fontSize: 11 }}
+                    stroke="#2a342e"
+                  />
+                  <YAxis
+                    tick={{ fill: "#74807a", fontSize: 11 }}
+                    stroke="#2a342e"
+                  />
+                  <Bar dataKey="volume" radius={[4, 4, 0, 0]}>
+                    {data.map((d) => (
+                      <Cell
+                        key={d.date}
+                        fill={templateColor(d.templateId, picked)}
+                        fillOpacity={point && d.date !== point.date ? 0.35 : 1}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          {point && (
+            // Centered over the chart; a tap on it clears the selection.
+            <button
+              className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 rounded-xl bg-neutral-900/90 px-4 py-2 shadow-lg ring-1 ring-neutral-700"
+              onClick={() => setActive(null)}
+              aria-label={t('chart.clear')}
+            >
+              <span className="flex items-center gap-1.5 text-xs text-neutral-400">
+                {pointTemplate && (
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{
+                      background: templateColor(pointTemplate.id, picked),
+                    }}
+                  />
+                )}
+                {by === "week" ? weekRange(point.date) : shortDate(point.date)}
+                {pointTemplate && ` · ${pointTemplate.name}`}
+              </span>
+              <span className="text-white">
+                <span className="text-2xl font-semibold tabular-nums">
+                  {formatWeight(point.volume)}
+                </span>{" "}
+                <span className="text-sm text-neutral-400">{t('unit.kg')}</span>
+              </span>
+            </button>
+          )}
         </div>
-      )}
-      <div className="flex justify-center gap-2">
-        {(Object.keys(RANGES) as Range[]).map((r) => (
-          <button
-            key={r}
-            className={btn.chip(r === range)}
-            onClick={() => setRange(r)}
-          >
-            {t(`range.${r}`)}
-          </button>
-        ))}
-      </div>
-    </section>
+        {point && by === "workout" && (
+          // Scrub to a bar, then open it. A day with two workouts gets one link each.
+          <div className="flex flex-col gap-1.5">
+            {workouts
+              .filter((w) => w.date === point.date)
+              .map((w) => (
+                <LinkButton key={w.id} to={`/history/${w.id}`} className="w-full justify-between!">
+                  <span className="min-w-0 truncate">{w.title}</span>
+                  <span className="flex shrink-0 items-center gap-1 text-green-500">
+                    {t('common.open')}
+                    <Icon name="chevronRight" className="h-5 w-5" />
+                  </span>
+                </LinkButton>
+              ))}
+          </div>
+        )}
+        <Segmented
+          items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`range.${r}`) }))}
+          value={range}
+          onValueChange={(r) => setRange(r as Range)}
+        />
+      </section>
+    </GlassCard>
   );
 }

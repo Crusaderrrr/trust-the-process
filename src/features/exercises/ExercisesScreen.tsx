@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Button } from 'glisse';
 import Icon from '../../components/Icon';
 import { useSidePage } from '../../components/useSidePage';
-import { BackButton, btn, PageHeader } from '../../components/ui';
+import { BackButton, PageHeader } from '../../components/ui';
 import ExerciseList from './ExerciseList';
 import NewExerciseSheet from './NewExerciseSheet';
 import { t } from '../../i18n';
@@ -19,10 +20,9 @@ export default function ExercisesScreen() {
       <PageHeader
         title={archived ? t('exercise.archived') : t('tab.exercises')}
         action={
-          <button className={`${btn.secondary} py-2 text-sm`} onClick={() => setCreating(true)}>
-            <Icon name="add" className="h-5 w-5" />
+          <Button icon={<Icon name="add" className="h-5 w-5" />} onClick={() => setCreating(true)}>
             {t('exercise.newShort')}
-          </button>
+          </Button>
         }
       />
       <ExerciseList archived={archived} chevron remember onPick={(e) => navigate(`/exercises/${e.id}`)} />

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Icon from '../../components/Icon';
 import CheckIn from '../../components/CheckIn';
 import Sheet from '../../components/Sheet';
-import { btn, card, input, Stat } from '../../components/ui';
+import { Button, Input } from 'glisse';
+import { GlassCard, input, Stat } from '../../components/ui';
 import type { Feeling, Rating } from '../../domain/checkIn';
 import { prCountByWorkout } from '../../domain/progress';
 import { completeValues, formatWeight } from '../../domain/sets';
@@ -65,20 +66,18 @@ export default function FinishSheet({
         </p>
         <div className="flex flex-col gap-2 pb-2">
           {completed > 0 && (
-            <button className={btn.primary} onClick={() => finalizeWorkout(workout.id, [], {})}>
-              <Icon name="finish" />
+            <Button size="lg" variant="filled" icon={<Icon name="finish" />} onClick={() => finalizeWorkout(workout.id, [], {})}>
               {t('finish.anyway')}
-            </button>
+            </Button>
           )}
           {resolvable.length > 0 && (
-            <button className={btn.secondary} onClick={() => finalizeWorkout(workout.id, resolvable, {})}>
-              <Icon name="check" className="h-5 w-5" />
+            <Button size="lg" icon={<Icon name="check" className="h-5 w-5" />} onClick={() => finalizeWorkout(workout.id, resolvable, {})}>
               {resolvable.length === incomplete ? t('finish.completeAll') : tn(resolvable.length, 'finish.completeSome')}
-            </button>
+            </Button>
           )}
-          <button className={btn.secondary} onClick={onClose}>
+          <Button size="lg" onClick={onClose}>
             {t('finish.keep')}
-          </button>
+          </Button>
         </div>
       </Sheet>
     );
@@ -91,7 +90,7 @@ export default function FinishSheet({
   return (
     <Sheet title={t('finish.save')} onClose={onClose}>
       <div className="flex flex-col gap-3 pb-2">
-        <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('workout.title')} />
+        <Input size="lg" value={title} onValueChange={setTitle} placeholder={t('workout.title')} />
         <CheckIn
           rating={rating}
           feelings={feelings}
@@ -107,14 +106,18 @@ export default function FinishSheet({
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t('workout.notes')}
         />
-        <div className={`${card} grid grid-cols-4 gap-1 p-3 text-center`}>
-          <Stat icon="clock" label={t('stat.time')} value={formatDuration(duration)} />
-          <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
-          <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
-          <Stat icon="trophy" label={t('stat.prs')} value={prs === undefined ? '…' : String(prs)} />
-        </div>
-        <button
-          className={btn.primary}
+        <GlassCard>
+          <div className="grid grid-cols-4 gap-1 p-3 text-center">
+            <Stat icon="clock" label={t('stat.time')} value={formatDuration(duration)} />
+            <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
+            <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
+            <Stat icon="trophy" label={t('stat.prs')} value={prs === undefined ? '…' : String(prs)} />
+          </div>
+        </GlassCard>
+        <Button
+          size="lg"
+          variant="filled"
+          icon={<Icon name="save" />}
           onClick={async () => {
             await finalizeWorkout(workout.id, [], {
               title: title.trim() || workout.title,
@@ -126,9 +129,8 @@ export default function FinishSheet({
             onFinished();
           }}
         >
-          <Icon name="save" />
           {t('finish.save')}
-        </button>
+        </Button>
       </div>
     </Sheet>
   );

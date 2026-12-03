@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Button } from 'glisse';
+import { useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
-import { btn, card, PageHeader, SectionTitle } from '../../components/ui';
+import { GlassCard, LinkButton, PageHeader, SectionTitle, Segmented } from '../../components/ui';
 import { monthGrid, type DayStatus } from '../../domain/calendar';
 import { RATING_COLOR } from '../../domain/checkIn';
 import { today, toLocalDate } from '../../domain/dates';
@@ -68,89 +69,96 @@ export default function CalendarScreen() {
     >
       <PageHeader title={t('tab.calendar')} />
 
-      <div className="flex gap-2">
-        {(['month', 'year'] as const).map((v) => (
-          <button key={v} className={`${btn.chip(view === v)} flex-1`} onClick={() => (setSlide(''), setView(v))}>
-            {t(`calendar.${v}`)}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        size="lg"
+        items={(['month', 'year'] as const).map((v) => ({ value: v, label: t(`calendar.${v}`) }))}
+        value={view}
+        onValueChange={(v) => (setSlide(''), setView(v as 'month' | 'year'))}
+      />
 
       {/* One card for both views, with the arrows inside. */}
-      <section className={`${card} overflow-hidden p-3`}>
-        <div className="mb-3 flex items-center justify-between">
-          <button className={btn.icon} onClick={() => shift(-1)} aria-label={t(view === 'year' ? 'calendar.prevYear' : 'calendar.prevMonth')}>
-            <Icon name="back" />
-          </button>
-          <span className="font-semibold">
-            {view === 'year'
-              ? month.y
-              : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
-          </span>
-          <button className={btn.icon} onClick={() => shift(1)} aria-label={t(view === 'year' ? 'calendar.nextYear' : 'calendar.nextMonth')}>
-            <Icon name="chevronRight" />
-          </button>
-        </div>
-        {/* keyed: a new month / year is a new element, which replays the animation */}
-        <div key={view === 'year' ? month.y : first} className={slide}>
-          {view === 'year' ? (
-            <YearView
-              year={month.y}
-              onPickMonth={(m) => {
-                setSlide('');
-                setMonth({ y: month.y, m });
-                setView('month');
-              }}
+      <GlassCard>
+        <section className="overflow-hidden p-3">
+          <div className="mb-3 flex items-center justify-between">
+            <Button
+              icon={<Icon name="back" />}
+              onClick={() => shift(-1)}
+              aria-label={t(view === 'year' ? 'calendar.prevYear' : 'calendar.prevMonth')}
             />
-          ) : (
-            <div className="grid grid-cols-7 gap-1.5 text-center">
-              {t('calendar.weekdays').split(' ').map((d, i) => (
-                <span key={i} className="pb-1 text-[11px] font-semibold text-neutral-500">
-                  {d}
-                </span>
-              ))}
-              {cells.map((date, i) => {
-                const d = date ? byDate.get(date) : undefined;
-                return date ? (
-                  <button
-                    key={date}
-                    className={`relative aspect-square rounded-xl text-sm font-medium ${
-                      d ? (d.status === 'done' ? 'ui-day-done' : 'ui-day-idle') : ''
-                    } ${date === day ? 'font-bold outline-2 outline-offset-1 outline-white' : ''}`}
-                    // One logged workout: open it directly. Several: the sheet lets you pick.
-                    onClick={() =>
-                      d?.workouts.length === 1 ? navigate(`/history/${d.workouts[0]!.id}`) : setOpen(date)
-                    }
-                  >
-                    {d?.mood && (
-                      <span
-                        className="ui-mood absolute left-1/2 top-1 h-2 w-2 -translate-x-1/2 rounded-full"
-                        style={{ background: RATING_COLOR[d.mood] }}
-                      />
-                    )}
-                    {Number(date.slice(8))}
-                    {d?.status === 'done' && (
-                      <span className="ui-day-tick absolute bottom-1 right-1 flex h-3.5 w-3.5 rounded-full">
-                        <Icon name="check" className="h-full w-full p-px" />
-                      </span>
-                    )}
-                  </button>
-                ) : (
-                  <span key={`pad${i}`} />
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+            <span className="font-semibold">
+              {view === 'year'
+                ? month.y
+                : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
+            </span>
+            <Button
+              icon={<Icon name="chevronRight" />}
+              onClick={() => shift(1)}
+              aria-label={t(view === 'year' ? 'calendar.nextYear' : 'calendar.nextMonth')}
+            />
+          </div>
+          {/* keyed: a new month / year is a new element, which replays the animation */}
+          <div key={view === 'year' ? month.y : first} className={slide}>
+            {view === 'year' ? (
+              <YearView
+                year={month.y}
+                onPickMonth={(m) => {
+                  setSlide('');
+                  setMonth({ y: month.y, m });
+                  setView('month');
+                }}
+              />
+            ) : (
+              <div className="grid grid-cols-7 gap-1.5 text-center">
+                {t('calendar.weekdays').split(' ').map((d, i) => (
+                  <span key={i} className="pb-1 text-[11px] font-semibold text-neutral-500">
+                    {d}
+                  </span>
+                ))}
+                {cells.map((date, i) => {
+                  const d = date ? byDate.get(date) : undefined;
+                  return date ? (
+                    <button
+                      key={date}
+                      className={`relative aspect-square rounded-xl text-sm font-medium ${
+                        d ? (d.status === 'done' ? 'ui-day-done' : 'ui-day-idle') : ''
+                      } ${date === day ? 'font-bold outline-2 outline-offset-1 outline-white' : ''}`}
+                      // One logged workout: open it directly. Several: the sheet lets you pick.
+                      onClick={() =>
+                        d?.workouts.length === 1 ? navigate(`/history/${d.workouts[0]!.id}`) : setOpen(date)
+                      }
+                    >
+                      {d?.mood && (
+                        <span
+                          className="ui-mood absolute left-1/2 top-1 h-2 w-2 -translate-x-1/2 rounded-full"
+                          style={{ background: RATING_COLOR[d.mood] }}
+                        />
+                      )}
+                      {Number(date.slice(8))}
+                      {d?.status === 'done' && (
+                        <span className="ui-day-tick absolute bottom-1 right-1 flex h-3.5 w-3.5 rounded-full">
+                          <Icon name="check" className="h-full w-full p-px" />
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <span key={`pad${i}`} />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      </GlassCard>
 
       {view === 'month' && (
         <section className="flex flex-col gap-2">
           <SectionTitle>{t('calendar.thisMonth')}</SectionTitle>
-          <div className={`${card} p-4 text-center`}>
-            <div className="text-2xl font-bold text-green-500">{done}</div>
-            <div className="text-xs text-neutral-400">{t('status.done')}</div>
-          </div>
+          <GlassCard>
+            <div className="p-4 text-center">
+              <div className="text-2xl font-bold text-green-500">{done}</div>
+              <div className="text-xs text-neutral-400">{t('status.done')}</div>
+            </div>
+          </GlassCard>
         </section>
       )}
 
@@ -177,11 +185,10 @@ export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }
         </p>
         {day.workouts.map((w) => (
           <div key={w.id} className="flex flex-col gap-1.5">
-            <Link to={`/history/${w.id}`} className={`${btn.secondary} justify-start`}>
-              <Icon name="dumbbell" className="h-5 w-5 text-green-500" />
+            <LinkButton to={`/history/${w.id}`} className="w-full justify-start!" icon={<Icon name="dumbbell" className="h-5 w-5 text-green-500" />}>
               <span className="flex-1 text-left">{w.title}</span>
               <Icon name="chevronRight" className="h-5 w-5 text-neutral-500" />
-            </Link>
+            </LinkButton>
             {w.notes.length > 0 && (
               <ul className="flex flex-col gap-1 px-1 text-sm text-neutral-400">
                 {w.notes.map((n, i) => (
@@ -194,16 +201,14 @@ export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }
           </div>
         ))}
         {day.date < now && (
-          <button className={`${btn.secondary} justify-start`} onClick={logPast}>
-            <Icon name="add" className="h-5 w-5 text-green-500" />
+          <Button size="lg" className="w-full justify-start!" icon={<Icon name="add" className="h-5 w-5 text-green-500" />} onClick={logPast}>
             {t('calendar.logPast')}
-          </button>
+          </Button>
         )}
         {day.date === now && (
-          <Link to="/" className={`${btn.secondary} justify-start`}>
-            <Icon name="play" className="h-5 w-5 text-green-500" />
+          <LinkButton to="/" className="w-full justify-start!" icon={<Icon name="play" className="h-5 w-5 text-green-500" />}>
             {t('calendar.goToday')}
-          </Link>
+          </LinkButton>
         )}
       </div>
     </Sheet>

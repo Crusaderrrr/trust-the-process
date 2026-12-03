@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
 import ExerciseThumb from "../../components/ExerciseThumb";
 import Icon from "../../components/Icon";
-import { btn, card, input, SectionTitle } from "../../components/ui";
+import { SearchField } from "glisse";
+import { Chip, GlassCard, SectionTitle } from "../../components/ui";
 import { useDbQuery } from "../../hooks/useDbQuery";
 import {
   cachedLibrary,
@@ -114,56 +115,40 @@ export default function ExerciseList({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative">
-        <Icon
-          name="search"
-          className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-neutral-500"
-        />
-        <input
-          className={`${input} pl-10`}
-          placeholder={t('exercise.search')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          type="search"
-        />
-      </div>
+      <SearchField size="lg" placeholder={t('exercise.search')} value={search} onValueChange={setSearch} />
       {!only && (
         <div ref={showChosen} className="no-scrollbar -mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1">
-          <button
-            className={btn.chip(muscle === null)}
-            onClick={() => setMuscle(null)}
-          >
+          <Chip on={muscle === null} onClick={() => setMuscle(null)}>
             {t('chart.all')}
-          </button>
+          </Chip>
           {MUSCLE_GROUPS.map((m) => (
-            <button
-              key={m}
-              aria-pressed={muscle === m}
-              className={btn.chip(muscle === m)}
-              onClick={() => setMuscle(muscle === m ? null : m)}
-            >
+            <Chip key={m} on={muscle === m} onClick={() => setMuscle(muscle === m ? null : m)}>
               {t(`muscle.${m}`)}
-            </button>
+            </Chip>
           ))}
         </div>
       )}
       {favorites.length > 0 && (
         <>
           <SectionTitle>{t('exercise.favourites')}</SectionTitle>
-          <ul className={`${card} divide-y divide-white/[0.06]`}>
-            {favorites.map(row)}
-          </ul>
+          <GlassCard>
+            <ul className="divide-y divide-white/[0.06]">
+              {favorites.map(row)}
+            </ul>
+          </GlassCard>
           <SectionTitle>{t('exercise.all')}</SectionTitle>
         </>
       )}
-      <ul className={`${card} divide-y divide-white/[0.06]`}>
-        {shown.map(row)}
-        {all && shown.length === 0 && (
-          <li className="py-8 text-center text-neutral-500">
-            {t('exercise.none')}
-          </li>
-        )}
-      </ul>
+      <GlassCard>
+        <ul className="divide-y divide-white/[0.06]">
+          {shown.map(row)}
+          {all && shown.length === 0 && (
+            <li className="py-8 text-center text-neutral-500">
+              {t('exercise.none')}
+            </li>
+          )}
+        </ul>
+      </GlassCard>
     </div>
   );
 }

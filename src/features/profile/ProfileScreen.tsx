@@ -1,7 +1,8 @@
 import type { MouseEvent } from 'react';
-import { Link } from 'react-router';
+import { Button } from 'glisse';
+import { Link, useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
-import { btn, card, Stat } from '../../components/ui';
+import { GlassCard, Stat } from '../../components/ui';
 import { formatDuration } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { t } from '../../i18n';
@@ -14,12 +15,13 @@ import ProfileHeader from './ProfileHeader';
 /** The Profile tab: own data first; settings behind the gear, the exercise library one row down. */
 export default function ProfileScreen() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const history = useDbQuery(listHistory, [], { key: 'profile-history' });
   const seconds = history?.reduce((sum, w) => sum + (Date.parse(w.finishedAt!) - Date.parse(w.startedAt)) / 1000, 0) ?? 0;
   const first = history?.at(-1); // newest first
 
   // Settings opens at once, so a copy of the gear stays behind to turn and fade.
-  const spinGear = (e: MouseEvent<HTMLAnchorElement>) => {
+  const spinGear = (e: MouseEvent<HTMLElement>) => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const { top, left } = e.currentTarget.getBoundingClientRect();
     const ghost = e.currentTarget.cloneNode(true) as HTMLElement;
@@ -33,23 +35,28 @@ export default function ProfileScreen() {
   return (
     <div className="flex flex-col gap-4">
       {/* a row of its own, so everything else starts below it */}
-      <Link to="/settings" className={`${btn.icon} -mb-6 self-end`} aria-label={t('tab.settings')} onClick={spinGear}>
-        <Icon name="settings" />
-      </Link>
+      <Button
+        className="-mb-6 self-end"
+        icon={<Icon name="settings" />}
+        aria-label={t('tab.settings')}
+        onClick={(e) => (spinGear(e), navigate('/settings'))}
+      />
       <ProfileHeader username={user.username} detail={first && t('profile.since', { date: formatDate(first.date) })} />
       {history && (
-        <div className={`${card} grid grid-cols-2 gap-2 p-3 text-center`}>
+        <GlassCard className="grid grid-cols-2 gap-2 p-3 text-center">
           <Stat icon="dumbbell" label={t('profile.workouts')} value={String(history.length)} />
           <Stat icon="clock" label={t('stat.time')} value={formatDuration(seconds)} />
-        </div>
+        </GlassCard>
       )}
-      <Link to="/exercises" className={`${card} ui-card-press flex items-center gap-3 px-4 py-3`}>
-        <span className="ui-row-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
-          <Icon name="dumbbell" className="h-[18px] w-[18px]" />
-        </span>
-        <span className="flex-1 font-medium">{t('tab.exercises')}</span>
-        <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
-      </Link>
+      <GlassCard interactive>
+        <Link to="/exercises" className="flex items-center gap-3 px-4 py-3">
+          <span className="ui-row-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+            <Icon name="dumbbell" className="h-[18px] w-[18px]" />
+          </span>
+          <span className="flex-1 font-medium">{t('tab.exercises')}</span>
+          <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
+        </Link>
+      </GlassCard>
       {history && <MuscleDistribution history={history} />}
     </div>
   );
