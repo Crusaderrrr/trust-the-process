@@ -30,7 +30,7 @@ export default function TabBar() {
   const under = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const active = tabs.find((tab) => [tab.to, ...(tab.also ?? [])].some(under));
   return (
-    <div className="pointer-events-auto mx-auto flex w-full max-w-md justify-center">
+    <div className="tab-rise pointer-events-auto mx-auto flex w-full max-w-md justify-center">
       <GlisseTabBar items={items} value={active?.to ?? null} link={RouterLink} aria-label="Main" />
     </div>
   );
