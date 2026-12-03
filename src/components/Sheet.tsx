@@ -10,16 +10,28 @@ export default function Sheet({
   onClose,
   children,
   full = false,
+  action,
 }: {
   title?: string;
   onClose: () => void;
   children: ReactNode;
   full?: boolean;
+  /** In the top bar's far corner, as iOS's Done / Add. */
+  action?: ReactNode;
 }) {
   // Glisse animates out when `open` flips; only then is the parent told, so it can unmount us.
   const [open, setOpen] = useState(true);
   const timer = useRef<number>(undefined);
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Opening focuses the first button inside, which then wears a focus ring as if picked.
+  // Focus the sheet itself instead: still inside it, for keyboards and screen readers.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => dialog.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const ask = (next: boolean) => {
     if (next || !open) return;
     setOpen(false);
@@ -27,11 +39,16 @@ export default function Sheet({
   };
   return (
     <GlisseSheet
+      ref={dialog}
+      tabIndex={-1}
+      style={{ outline: 'none' }}
       open={open}
       onOpenChange={ask}
       title={title}
+      action={action}
       closeButton
-      snapPoints={full ? [0.92] : undefined}
+      // 85%, not more: the sheet also rises above the home indicator, and taller puts its grabber under the camera
+      snapPoints={full ? [0.85] : undefined}
       aria-label={title ?? t('common.close')}
     >
       <div className="flex min-h-0 flex-col">{children}</div>

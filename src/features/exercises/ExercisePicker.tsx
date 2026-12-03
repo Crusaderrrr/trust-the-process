@@ -34,7 +34,18 @@ export default function ExercisePicker({
   };
 
   return (
-    <Sheet title={title ?? (single ? t('picker.replace') : t('picker.add'))} onClose={onClose} full>
+    <Sheet
+      title={title ?? (single ? t('picker.replace') : t('picker.add'))}
+      onClose={onClose}
+      full
+      action={
+        !single && (
+          <Button variant="filled" disabled={!selected.length} onClick={() => onDone(selected)}>
+            {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
+          </Button>
+        )
+      }
+    >
       {!libraryOnly && (
         <button className="mb-3 inline-flex items-center gap-1 self-start text-sm font-medium text-green-500" onClick={() => setCreating(true)}>
           <Icon name="add" className="h-5 w-5" />
@@ -42,13 +53,6 @@ export default function ExercisePicker({
         </button>
       )}
       <ExerciseList only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
-      {!single && (
-        <div className="sticky bottom-0 pt-3 backdrop-blur-xl">
-          <Button size="lg" variant="filled" className="w-full" disabled={!selected.length} icon={<Icon name="add" />} onClick={() => onDone(selected)}>
-            {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
-          </Button>
-        </div>
-      )}
       {creating && <NewExerciseSheet onClose={() => setCreating(false)} onCreated={(id) => toggle(id)} />}
     </Sheet>
   );
