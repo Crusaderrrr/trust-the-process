@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import ExerciseThumb from "../../components/ExerciseThumb";
 import Icon from "../../components/Icon";
 import { SearchField } from "glisse";
@@ -29,6 +29,7 @@ export default function ExerciseList({
   only,
   libraryOnly = false,
   remember = false,
+  flat = false,
   onPick,
 }: {
   archived?: boolean;
@@ -40,8 +41,11 @@ export default function ExerciseList({
   libraryOnly?: boolean;
   /** Come back to the same muscle group next time. */
   remember?: boolean;
+  /** For a sheet: plain cards (glass on glass renders badly), and only the exercises scroll. */
+  flat?: boolean;
   onPick: (e: Exercise) => void;
 }) {
+  const Card = flat ? FlatCard : GlassCard;
   // The device copy shows at once; the server's list replaces it when it arrives.
   const all = useDbQuery(() => listExercises(archived), [archived], {
     key: "exercises",
@@ -50,6 +54,13 @@ export default function ExerciseList({
       return copy.length ? copy : undefined; // nothing kept yet: wait, don't claim the library is empty
     },
   });
+  // The library is hundreds of rows. Building them all (twice: the device copy, then the server's)
+  // while a sheet slides up stalls the slide mid-way, so the first screenful comes first.
+  const [cap, setCap] = useState(FIRST_ROWS);
+  useEffect(() => {
+    const timer = setTimeout(() => setCap(Infinity), 500);
+    return () => clearTimeout(timer);
+  }, []);
   const [search, setSearch] = useState("");
   const [popped, setPopped] = useState<number | null>(null); // star that was just toggled
   const [muscle, setMuscleState] = useState<MuscleGroup | null>(only ?? (remember ? rememberedMuscle : null));
@@ -113,11 +124,42 @@ export default function ExerciseList({
     </li>
   );
 
+  const lists = (
+    <>
+      {favorites.length > 0 && (
+        <>
+          <SectionTitle>{t('exercise.favourites')}</SectionTitle>
+          <Card>
+            <ul className="divide-y divide-white/[0.06]">
+              {favorites.map(row)}
+            </ul>
+          </Card>
+          <SectionTitle>{t('exercise.all')}</SectionTitle>
+        </>
+      )}
+      <Card>
+        <ul className="divide-y divide-white/[0.06]">
+          {shown.slice(0, cap).map(row)}
+          {all && shown.length === 0 && (
+            <li className="py-8 text-center text-neutral-500">
+              {t('exercise.none')}
+            </li>
+          )}
+        </ul>
+      </Card>
+    </>
+  );
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`flex flex-col gap-3 ${flat ? "min-h-0 flex-1" : ""}`}>
       <SearchField size="lg" placeholder={t('exercise.search')} value={search} onValueChange={setSearch} />
       {!only && (
-        <div ref={showChosen} className="no-scrollbar -mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1">
+        // A sideways scroller clips above and below too: the room (cancelled by the negative margin)
+        // is for a chip that swells while pressed.
+        <div
+          ref={showChosen}
+          className="no-scrollbar -mx-4 -my-3 flex shrink-0 gap-2 overflow-x-auto px-4 py-3"
+        >
           <Chip on={muscle === null} onClick={() => setMuscle(null)}>
             {t('chart.all')}
           </Chip>
@@ -128,27 +170,19 @@ export default function ExerciseList({
           ))}
         </div>
       )}
-      {favorites.length > 0 && (
-        <>
-          <SectionTitle>{t('exercise.favourites')}</SectionTitle>
-          <GlassCard>
-            <ul className="divide-y divide-white/[0.06]">
-              {favorites.map(row)}
-            </ul>
-          </GlassCard>
-          <SectionTitle>{t('exercise.all')}</SectionTitle>
-        </>
+      {flat ? (
+        // In a sheet only the exercises scroll, under the search and chips; clipped to the cards' corners.
+        <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 rounded-3xl">{lists}</div>
+      ) : (
+        lists
       )}
-      <GlassCard>
-        <ul className="divide-y divide-white/[0.06]">
-          {shown.map(row)}
-          {all && shown.length === 0 && (
-            <li className="py-8 text-center text-neutral-500">
-              {t('exercise.none')}
-            </li>
-          )}
-        </ul>
-      </GlassCard>
     </div>
   );
+}
+
+const FIRST_ROWS = 20;
+
+function FlatCard({ children }: { children: ReactNode }) {
+  // pure grey: the neutral-* scale is remapped to green-tinted greys (index.css)
+  return <div className="rounded-3xl bg-[rgb(44_44_44/0.85)]">{children}</div>;
 }

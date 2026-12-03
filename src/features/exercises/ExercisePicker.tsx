@@ -38,21 +38,22 @@ export default function ExercisePicker({
       title={title ?? (single ? t('picker.replace') : t('picker.add'))}
       onClose={onClose}
       full
-      action={
-        !single && (
-          <Button variant="filled" disabled={!selected.length} onClick={() => onDone(selected)}>
-            {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
-          </Button>
-        )
-      }
     >
       {!libraryOnly && (
-        <button className="mb-3 inline-flex items-center gap-1 self-start text-sm font-medium text-green-500" onClick={() => setCreating(true)}>
+        <button className="mb-3 inline-flex shrink-0 items-center gap-1 self-start text-sm font-medium text-green-500" onClick={() => setCreating(true)}>
           <Icon name="add" className="h-5 w-5" />
           {t('exercise.new')}
         </button>
       )}
-      <ExerciseList only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
+      {/* Fills the sheet down to the Add button; the list scrolls inside it (ExerciseList `flat`). */}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ExerciseList flat only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
+      </div>
+      {!single && (
+        <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!selected.length} icon={<Icon name="add" />} onClick={() => onDone(selected)}>
+          {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
+        </Button>
+      )}
       {creating && <NewExerciseSheet onClose={() => setCreating(false)} onCreated={(id) => toggle(id)} />}
     </Sheet>
   );

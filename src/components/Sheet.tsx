@@ -10,14 +10,11 @@ export default function Sheet({
   onClose,
   children,
   full = false,
-  action,
 }: {
   title?: string;
   onClose: () => void;
   children: ReactNode;
   full?: boolean;
-  /** In the top bar's far corner, as iOS's Done / Add. */
-  action?: ReactNode;
 }) {
   // Glisse animates out when `open` flips; only then is the parent told, so it can unmount us.
   const [open, setOpen] = useState(true);
@@ -45,13 +42,13 @@ export default function Sheet({
       open={open}
       onOpenChange={ask}
       title={title}
-      action={action}
       closeButton
       // 85%, not more: the sheet also rises above the home indicator, and taller puts its grabber under the camera
       snapPoints={full ? [0.85] : undefined}
       aria-label={title ?? t('common.close')}
     >
-      <div className="flex min-h-0 flex-col">{children}</div>
+      {/* A tall sheet's content fills it exactly, so it can keep a footer in view under its own scroller. */}
+      <div className={`flex min-h-0 flex-col ${full ? 'h-full' : ''}`}>{children}</div>
     </GlisseSheet>
   );
 }
