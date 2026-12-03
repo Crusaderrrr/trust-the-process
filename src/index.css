@@ -106,11 +106,11 @@ body {
   height: var(--kb);
 }
 
-/* Hide scrollbars on horizontal chip rows. */
-.no-scrollbar {
+/* No scrollbars anywhere: touch-first app, and they cut into the glass. */
+* {
   scrollbar-width: none;
 }
-.no-scrollbar::-webkit-scrollbar {
+*::-webkit-scrollbar {
   display: none;
 }
 

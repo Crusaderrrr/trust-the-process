@@ -105,7 +105,7 @@ export default function TonnageChart({
           />
         </div>
         <Collapse open={by === "workout"}>
-          <div className="no-scrollbar -mx-3 -my-3 flex gap-2 overflow-x-auto px-3 py-3">
+          <div className="-mx-3 -my-3 flex gap-2 overflow-x-auto px-3 py-3">
             <Chip on={templateId === null} onClick={() => setTemplateId(null)}>
               {t('chart.all')}
             </Chip>

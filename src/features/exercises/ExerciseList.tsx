@@ -158,7 +158,7 @@ export default function ExerciseList({
         // is for a chip that swells while pressed.
         <div
           ref={showChosen}
-          className="no-scrollbar -mx-4 -my-3 flex shrink-0 gap-2 overflow-x-auto px-4 py-3"
+          className="-mx-4 -my-3 flex shrink-0 gap-2 overflow-x-auto px-4 py-3"
         >
           <Chip on={muscle === null} onClick={() => setMuscle(null)}>
             {t('chart.all')}
