@@ -281,3 +281,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Profile totals show workouts and time only
 - [x] The Profile | Exercises | Settings switch is gone: Settings is a gear on the profile, Exercises a row; both pages have Back. Exercises and Settings slide in from the right and back out on Back; the gear sits on its own row
 - [ ] Check in the browser and on the phone; 016 must run on the deployed DB
+
+## 0.15.6 — New logo
+- [x] New TTP logo (lime on carbon) for the favicon and all app icons; `ttp-logo.png` is the new source
+- [ ] Check the tab icon and the home-screen icon (re-add to the home screen to refresh it)
