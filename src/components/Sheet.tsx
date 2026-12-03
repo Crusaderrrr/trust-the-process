@@ -4,17 +4,22 @@ import { t } from '../i18n';
 
 const CLOSE_MS = 400; // Glisse's slide-out; the parent unmounts us after it
 
-/** Glass bottom sheet (Glisse): drag down, Escape or a tap outside close it. */
+/**
+ * Glass bottom sheet (Glisse): drag down, Escape or a tap outside close it. `closed`: the owner
+ * closes it, e.g. after a pick; it slides out first and `onClose` follows, as for the others.
+ */
 export default function Sheet({
   title,
   onClose,
   children,
   full = false,
+  closed = false,
 }: {
   title?: string;
   onClose: () => void;
   children: ReactNode;
   full?: boolean;
+  closed?: boolean;
 }) {
   // Glisse animates out when `open` flips; only then is the parent told, so it can unmount us.
   const [open, setOpen] = useState(true);
@@ -29,17 +34,23 @@ export default function Sheet({
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  const shown = open && !closed;
   const ask = (next: boolean) => {
-    if (next || !open) return;
+    if (next || !shown) return;
     setOpen(false);
     timer.current = window.setTimeout(onClose, CLOSE_MS);
   };
+  // Closed by the owner: the same slide out, then onClose (this render's, which knows why).
+  useEffect(() => {
+    if (closed && open) timer.current = window.setTimeout(onClose, CLOSE_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the owner closes it
+  }, [closed]);
   return (
     <GlisseSheet
       ref={dialog}
       tabIndex={-1}
       style={{ outline: 'none' }}
-      open={open}
+      open={shown}
       onOpenChange={ask}
       title={title}
       closeButton

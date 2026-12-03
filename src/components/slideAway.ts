@@ -20,6 +20,7 @@ export function prepareSlideAway(el: HTMLElement, { backdrop = false, right = fa
   const scrolled = scrollers(el).map((s) => s.scrollTop);
   ghost.inert = true;
   ghost.style.pointerEvents = 'none';
+  ghost.style.willChange = 'transform';
   if (!backdrop) {
     Object.assign(ghost.style, {
       position: 'fixed',
@@ -35,7 +36,10 @@ export function prepareSlideAway(el: HTMLElement, { backdrop = false, right = fa
   return () => {
     document.body.append(ghost);
     scrollers(ghost).forEach((s, i) => (s.scrollTop = scrolled[i] ?? 0));
-    const timing: KeyframeAnimationOptions = { duration: 200, easing: 'cubic-bezier(0.7, 0, 0.8, 0.1)', fill: 'forwards' };
+    // Down (the workout screen): eases in and out, as long as its rise, not a sudden drop.
+    const timing: KeyframeAnimationOptions = right
+      ? { duration: 200, easing: 'cubic-bezier(0.7, 0, 0.8, 0.1)', fill: 'forwards' }
+      : { duration: 340, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' };
     const panel = (backdrop && ghost.firstElementChild) || ghost;
     const slide = panel.animate({ transform: right ? 'translateX(100%)' : 'translateY(100%)' }, timing);
     if (backdrop) ghost.animate({ opacity: 0 }, timing);

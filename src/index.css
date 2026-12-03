@@ -159,8 +159,13 @@ body {
   100% { transform: scale(1); }
 }
 .pop { animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+/* The workout screen rises on iOS's own sheet curve: quick off the mark, a long soft landing. It is
+   a big, glassy subtree, so it gets its own layer up front rather than on the first frame. */
 @keyframes sheet-up { from { transform: translateY(100%); } }
-.sheet-up { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.sheet-up {
+  animation: sheet-up 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
 @keyframes fade-in { from { opacity: 0; } }
 .fade-in { animation: fade-in 0.2s ease-out; }
 .screen-in { animation: fade-in 0.28s ease-out; }

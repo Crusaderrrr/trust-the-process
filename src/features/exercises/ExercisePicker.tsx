@@ -27,16 +27,20 @@ export default function ExercisePicker({
 }) {
   const [selected, setSelected] = useState<number[]>([]);
   const [creating, setCreating] = useState(false);
+  // What was picked: the sheet slides away first and hands it over once it's gone, so the new
+  // exercise cards don't render while it moves (and it doesn't just vanish).
+  const [picked, setPicked] = useState<number[] | null>(null);
 
   const toggle = (id: number) => {
-    if (single) return onDone([id]);
+    if (single) return setPicked([id]);
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   };
 
   return (
     <Sheet
       title={title ?? (single ? t('picker.replace') : t('picker.add'))}
-      onClose={onClose}
+      onClose={() => (picked ? onDone(picked) : onClose())}
+      closed={picked !== null}
       full
     >
       {!libraryOnly && (
@@ -50,7 +54,7 @@ export default function ExercisePicker({
         <ExerciseList flat only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
       </div>
       {!single && (
-        <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!selected.length} icon={<Icon name="add" />} onClick={() => onDone(selected)}>
+        <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!selected.length} icon={<Icon name="add" />} onClick={() => setPicked(selected)}>
           {selected.length ? tn(selected.length, 'picker.addN') : t('picker.add')}
         </Button>
       )}
