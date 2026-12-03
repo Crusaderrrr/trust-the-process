@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import ExerciseThumb from "../../components/ExerciseThumb";
 import Icon from "../../components/Icon";
 import { SearchField } from "glisse";
@@ -75,61 +75,36 @@ export default function ExerciseList({
   }, []);
 
   const q = search.trim().toLowerCase();
-  const shown = (all ?? []).filter(
-    (e) =>
-      (!libraryOnly || (!e.isCustom && !!e.catalogId)) &&
-      (!muscle || e.muscleGroup === muscle) &&
-      (!q || e.name.toLowerCase().includes(q) || exerciseName(e.name).toLowerCase().includes(q)),
-  );
-  // The server sorts by the stored (English) name.
-  shown.sort((a, b) => exerciseName(a.name).localeCompare(exerciseName(b.name)));
-  const favorites = shown.filter((e) => e.favorite);
-
-  const row = (e: Exercise) => {
-    const picked = selected?.has(e.id);
-    return (
-    <li key={e.id} className={`flex items-center gap-1 pr-2 ${picked ? "bg-green-500/15" : ""}`}>
-      <button
-        className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left"
-        aria-pressed={selected ? picked : undefined}
-        onClick={() => onPick(e)}
-      >
-        {/* Picked: a tick badge on the picture's top-right corner, as on iOS photo pickers. */}
-        <span className="relative shrink-0">
-          <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={48} />
-          {picked && (
-            <span className="pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-neutral-950">
-              <Icon name="check" className="h-3 w-3" />
-            </span>
-          )}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{exerciseName(e.name)}</span>
-          <span className="text-sm text-neutral-400">
-            {t(`muscle.${e.muscleGroup}`)} · {t(`equipment.${e.equipment}`)}
-            {e.isCustom ? ` · ${t('exercise.custom')}` : ""}
-          </span>
-        </span>
-      </button>
-      <button
-        className={`p-2 ${e.favorite ? "text-amber-400" : picked ? "text-neutral-400" : "text-neutral-600"}`}
-        onClick={() => {
-          setPopped(e.id);
-          void setFavorite(e.id, !e.favorite);
-        }}
-        aria-label={e.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
-      >
-        <Icon
-          name={e.favorite ? "star" : "starOutline"}
-          className={`h-6 w-6 ${popped === e.id && e.favorite ? "pop" : ""}`}
-        />
-      </button>
-      {chevron && (
-        <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
-      )}
-    </li>
+  // Filtered and sorted once per search / group / library change, not on every tap (a pick
+  // re-renders the list, and sorting hundreds of names by locale is the slow part).
+  const shown = useMemo(() => {
+    const list = (all ?? []).filter(
+      (e) =>
+        (!libraryOnly || (!e.isCustom && !!e.catalogId)) &&
+        (!muscle || e.muscleGroup === muscle) &&
+        (!q || e.name.toLowerCase().includes(q) || exerciseName(e.name).toLowerCase().includes(q)),
     );
-  };
+    // The server sorts by the stored (English) name.
+    return list.sort((a, b) => collator.compare(exerciseName(a.name), exerciseName(b.name)));
+  }, [all, libraryOnly, muscle, q]);
+  const favorites = useMemo(() => shown.filter((e) => e.favorite), [shown]);
+  const favorite = useCallback((e: Exercise) => {
+    setPopped(e.id);
+    void setFavorite(e.id, !e.favorite);
+  }, []);
+
+  const row = (e: Exercise) => (
+    <ExerciseRow
+      key={e.id}
+      e={e}
+      name={exerciseName(e.name)}
+      picked={selected ? selected.has(e.id) : undefined}
+      popped={popped === e.id}
+      chevron={chevron}
+      onPick={onPick}
+      onFavorite={favorite}
+    />
+  );
 
   const lists = (
     <>
@@ -189,6 +164,65 @@ export default function ExerciseList({
 }
 
 const FIRST_ROWS = 20;
+
+const collator = new Intl.Collator();
+
+type RowProps = {
+  e: Exercise;
+  name: string;
+  /** undefined: the list doesn't select (the Exercises tab). */
+  picked: boolean | undefined;
+  popped: boolean;
+  chevron: boolean;
+  onPick: (e: Exercise) => void;
+  onFavorite: (e: Exercise) => void;
+};
+
+/**
+ * One exercise. Memoised so a tap re-renders only the row it changed, not hundreds: the
+ * callbacks are left out of the comparison, since every owner passes ones that do the same
+ * thing on each render (a new arrow each time, but never different behaviour).
+ */
+const ExerciseRow = memo(
+  function ExerciseRow({ e, name, picked, popped, chevron, onPick, onFavorite }: RowProps) {
+    return (
+      <li className={`flex items-center gap-1 pr-2 ${picked ? "bg-green-500/15" : ""}`}>
+        {/* active: feedback the moment a finger lands, before the tap is even a click. */}
+        <button
+          className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left active:bg-white/[0.06]"
+          aria-pressed={picked}
+          onClick={() => onPick(e)}
+        >
+          {/* Picked: a tick badge on the picture's top-right corner, as on iOS photo pickers. */}
+          <span className="relative shrink-0">
+            <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={48} />
+            {picked && (
+              <span className="pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-neutral-950">
+                <Icon name="check" className="h-3 w-3" />
+              </span>
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{name}</span>
+            <span className="text-sm text-neutral-400">
+              {t(`muscle.${e.muscleGroup}`)} · {t(`equipment.${e.equipment}`)}
+              {e.isCustom ? ` · ${t('exercise.custom')}` : ""}
+            </span>
+          </span>
+        </button>
+        <button
+          className={`p-2 ${e.favorite ? "text-amber-400" : picked ? "text-neutral-400" : "text-neutral-600"}`}
+          onClick={() => onFavorite(e)}
+          aria-label={e.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
+        >
+          <Icon name={e.favorite ? "star" : "starOutline"} className={`h-6 w-6 ${popped && e.favorite ? "pop" : ""}`} />
+        </button>
+        {chevron && <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />}
+      </li>
+    );
+  },
+  (a, b) => a.e === b.e && a.name === b.name && a.picked === b.picked && a.popped === b.popped && a.chevron === b.chevron,
+);
 
 function FlatCard({ children }: { children: ReactNode }) {
   // pure grey: the neutral-* scale is remapped to green-tinted greys (index.css)

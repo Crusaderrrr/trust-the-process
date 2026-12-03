@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { Button } from 'glisse';
@@ -30,6 +30,7 @@ export default function ExercisePicker({
   // What was picked: the sheet slides away first and hands it over once it's gone, so the new
   // exercise cards don't render while it moves (and it doesn't just vanish).
   const [picked, setPicked] = useState<number[] | null>(null);
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
 
   const toggle = (id: number) => {
     if (single) return setPicked([id]);
@@ -51,7 +52,7 @@ export default function ExercisePicker({
       )}
       {/* Fills the sheet down to the Add button; the list scrolls inside it (ExerciseList `flat`). */}
       <div className="flex min-h-0 flex-1 flex-col">
-        <ExerciseList flat only={only} libraryOnly={libraryOnly} selected={new Set(selected)} onPick={(e) => toggle(e.id)} />
+        <ExerciseList flat only={only} libraryOnly={libraryOnly} selected={selectedSet} onPick={(e) => toggle(e.id)} />
       </div>
       {!single && (
         <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!selected.length} icon={<Icon name="add" />} onClick={() => setPicked(selected)}>
