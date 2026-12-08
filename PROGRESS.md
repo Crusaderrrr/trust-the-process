@@ -289,3 +289,10 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.15.7 — Login fields as wide as the button
 - [x] Login / sign-up inputs fill the form (glisse capped them at 360px, so they sat left of centre, narrower than the button)
 - [ ] Check in the browser
+
+## 0.16.0 — Programs and templates
+- [x] Built-in programs: Upper / Lower, Full body, Push / Pull / Legs, 3-day split, Bro split, Arnold split
+- [x] "From template": pick the active program (top-left button); create, rename and delete your own
+- [x] Template editor: name, drag sections to reorder, add / remove; built-ins can be edited and reset
+- [x] An added exercise card animates into the workout
+- [ ] Check in the browser and on the phone; 018 must run on the deployed DB
