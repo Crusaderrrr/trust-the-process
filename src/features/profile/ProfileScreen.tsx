@@ -12,7 +12,7 @@ import { formatDate } from '../history/HistoryScreen';
 import MuscleDistribution from './MuscleDistribution';
 import ProfileHeader from './ProfileHeader';
 
-/** The Profile tab: own data first; settings behind the gear, the exercise library one row down. */
+/** The Profile tab: own data first; settings behind the gear, the exercise library and workout programs below. */
 export default function ProfileScreen() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -62,6 +62,15 @@ export default function ProfileScreen() {
             <Icon name="dumbbell" className="h-[18px] w-[18px]" />
           </span>
           <span className="flex-1 font-medium">{t('tab.exercises')}</span>
+          <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
+        </Link>
+      </GlassCard>
+      <GlassCard interactive>
+        <Link to="/programs" className="flex items-center gap-3 px-4 py-3">
+          <span className="ui-row-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+            <Icon name="plan" className="h-[18px] w-[18px]" />
+          </span>
+          <span className="flex-1 font-medium">{t('programs.pageTitle')}</span>
           <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
         </Link>
       </GlassCard>

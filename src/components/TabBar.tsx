@@ -9,7 +9,7 @@ const tabs: { to: string; label: string; icon: IconName; also?: string[] }[] = [
   { to: '/', label: t('tab.today'), icon: 'today' },
   { to: '/history', label: t('tab.history'), icon: 'history' },
   { to: '/calendar', label: t('tab.calendar'), icon: 'calendar' },
-  { to: '/profile', label: t('tab.profile'), icon: 'person', also: ['/exercises', '/settings'] },
+  { to: '/profile', label: t('tab.profile'), icon: 'person', also: ['/exercises', '/settings', '/programs'] },
 ];
 
 const items = tabs.map((tab) => ({

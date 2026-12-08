@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { Button, Input } from 'glisse';
+import { useState } from 'react';
+import { Button } from 'glisse';
 import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
@@ -7,6 +7,7 @@ import { GlassCard } from '../../components/ui';
 import type { Program } from '../../domain/programs';
 import { deleteProgram, saveProgram, setActiveProgram } from '../../repositories/programs';
 import { t } from '../../i18n';
+import NameForm from './NameForm';
 
 /** Picks the program whose templates "From template" offers; creates, renames and deletes the user's own. */
 export default function ProgramSheet({ programs, activeId, onClose }: { programs: Program[]; activeId: string; onClose: () => void }) {
@@ -22,10 +23,8 @@ export default function ProgramSheet({ programs, activeId, onClose }: { programs
 
   const pick = (id: string) => run(() => setActiveProgram(id), () => setClosed(true));
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const name = form?.name.trim();
-    if (!form || !name) return;
+  const submit = (name: string) => {
+    if (!form) return;
     const id = form.id ?? crypto.randomUUID();
     run(
       async () => {
@@ -79,12 +78,8 @@ export default function ProgramSheet({ programs, activeId, onClose }: { programs
       {error && <p className="mt-2 text-center text-sm text-red-400">{error}</p>}
 
       {form ? (
-        <form className="mt-3 flex flex-col gap-2" onSubmit={submit}>
-          <Input size="lg" autoFocus maxLength={60} placeholder={t('programs.name')} value={form.name} onValueChange={(name) => setForm({ ...form, name })} />
-          <Button size="lg" variant="filled" type="submit" disabled={!form.name.trim()}>
-            {t('common.save')}
-          </Button>
-        </form>
+        // keyed: switching which program is renamed starts the form over
+        <NameForm key={form.id ?? 'new'} initial={form.name} onSubmit={submit} />
       ) : (
         <Button size="lg" className="mt-3" icon={<Icon name="add" className="h-5 w-5" />} onClick={() => setForm({ name: '' })}>
           {t('programs.create')}

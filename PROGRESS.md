@@ -307,3 +307,8 @@ Live URL: https://crusaderrrr.github.io/
 - [x] A section can take several muscle groups; a hint in "Edit section" says what the buttons do
 - [x] Changing them keeps the section name (migration 019)
 - [ ] Check in the browser; 019 must run on the deployed DB
+
+## 0.17.0 — Workout programs page
+- [x] Profile → Workout programs: slides in like Settings; a program opens in place to show its templates
+- [x] Tap a template to edit it; create templates and programs, rename and delete your own
+- [ ] Check in the browser and on the phone

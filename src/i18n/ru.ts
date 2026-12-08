@@ -125,6 +125,7 @@ export const ru: Record<string, string> = {
   'template.chestBack': 'Грудь и спина',
   'template.shouldersArms': 'Плечи и руки',
   'programs.title': 'Программы',
+  'programs.pageTitle': 'Программы тренировок',
   'programs.choose': 'Выбрать программу',
   'programs.mine': 'Мои программы',
   'programs.create': 'Создать программу',

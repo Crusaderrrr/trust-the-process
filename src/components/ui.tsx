@@ -47,6 +47,30 @@ export function Segmented(props: SegmentedControlProps) {
   return <div ref={box}>{width > 0 && <SegmentedControl {...props} style={style} />}</div>;
 }
 
+/** Height + fade transition for a block that comes and goes; content stays mounted so it can animate out. */
+export function Collapse({
+  open,
+  closedClassName = '',
+  bodyClassName = '',
+  children,
+}: {
+  open: boolean;
+  closedClassName?: string;
+  bodyClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      inert={!open}
+      className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none ${
+        open ? 'grid-rows-[1fr] opacity-100' : `grid-rows-[0fr] opacity-0 ${closedClassName}`
+      }`}
+    >
+      <div className={`min-h-0 overflow-hidden ${bodyClassName}`}>{children}</div>
+    </div>
+  );
+}
+
 export const input =
   'ui-input w-full rounded-xl px-3.5 py-3 text-base text-neutral-100 outline-none placeholder:text-neutral-500 focus:ring-2 focus:ring-green-500';
 

@@ -124,6 +124,7 @@ export const en = {
   'template.chestBack': 'Chest & back',
   'template.shouldersArms': 'Shoulders & arms',
   'programs.title': 'Programs',
+  'programs.pageTitle': 'Workout programs',
   'programs.choose': 'Choose program',
   'programs.mine': 'My programs',
   'programs.create': 'Create program',

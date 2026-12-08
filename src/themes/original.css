@@ -51,6 +51,8 @@
     .ui-mood { @apply shadow-[2px_2px_3px_rgba(0,0,0,0.6)]; }
     .ui-row-accent { @apply glass-green text-neutral-950; }
     .ui-row-muted { @apply glass-dark text-neutral-400; }
+    /* the open program: a light wash of the accent */
+    .ui-selected { background-color: color-mix(in srgb, var(--color-green-400) 28%, transparent); }
 
     /* navigation: blurred base, so content scrolling underneath can't hide the labels */
   }

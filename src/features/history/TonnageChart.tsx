@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { SegmentedControl } from "glisse";
 import {
   Bar,
@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import Icon from "../../components/Icon";
-import { Chip, GlassCard, LinkButton, Segmented } from "../../components/ui";
+import { Chip, Collapse, GlassCard, LinkButton, Segmented } from "../../components/ui";
 import { addDays, parseLocalDate, today } from "../../domain/dates";
 import { RANGES, rangeStart, tonnage, type Range } from "../../domain/progress";
 import { formatWeight } from "../../domain/sets";
@@ -33,19 +33,8 @@ const shortDate = (d: string) =>
 const weekRange = (d: string) =>
   `${shortDate(d)} – ${shortDate(addDays(d, 6))}`;
 
-/** Height + fade transition for a block that comes and goes; content stays mounted so it can animate out. */
-function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
-  return (
-    <div
-      inert={!open}
-      className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none ${
-        open ? "grid-rows-[1fr] opacity-100" : "-mb-3 grid-rows-[0fr] opacity-0" // -mb-3 cancels the parent's gap
-      }`}
-    >
-      <div className="-mx-3 min-h-0 overflow-hidden px-3">{children}</div>
-    </div>
-  );
-}
+// The chart's collapsing blocks: closed, they also cancel the parent's gap; the side room is for chips.
+const block = { closedClassName: "-mb-3", bodyClassName: "-mx-3 px-3" };
 
 /** Total volume (completed working sets, kg × reps) per workout or per week. */
 export default function TonnageChart({
@@ -115,7 +104,7 @@ export default function TonnageChart({
             onValueChange={(v) => setBy(v as typeof by)}
           />
         </div>
-        <Collapse open={by === "workout"}>
+        <Collapse {...block} open={by === "workout"}>
           <div className="-mx-3 -my-3 flex gap-2 overflow-x-auto px-3 py-3">
             <Chip on={templateId === null} onClick={() => setTemplateId(null)}>
               {t('chart.all')}
@@ -135,7 +124,7 @@ export default function TonnageChart({
             ))}
           </div>
         </Collapse>
-        <Collapse open={!!selected}>
+        <Collapse {...block} open={!!selected}>
           {/* Reads templateId, not `selected`, so the row keeps its content while it fades out. */}
           <div className="flex items-center gap-2 py-1 text-xs text-neutral-400">
             {t('chart.colour')}
