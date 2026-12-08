@@ -139,6 +139,11 @@ body {
   display: none;
 }
 
+/* A sheet with a `leading` button: Glisse puts its `action` at the far corner and moves close to the
+   near one; keep close where every other sheet has it and put ours opposite. */
+.sheet-leading .lg-sheet-bar > .lg-sheet-action.lg-sheet-action { grid-column: 1; justify-self: start; }
+.sheet-leading .lg-sheet-bar > .lg-sheet-close.lg-sheet-close { grid-column: 3; justify-self: end; }
+
 /* Rejected set tick (no reps yet). */
 @keyframes shake {
   25% {
