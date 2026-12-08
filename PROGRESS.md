@@ -315,3 +315,6 @@ Live URL: https://crusaderrrr.github.io/
 
 ## 0.17.1 — "From template" sheet
 - [x] Nearly opaque, like the template editor
+
+## 0.18.0 — Add existing templates to own programs
+- [x] "Add existing template" in a custom program ("From template" and Profile → Workout programs); adds an independent copy

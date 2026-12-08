@@ -10,6 +10,7 @@ import { useDbQuery } from '../../hooks/useDbQuery';
 import { deleteProgram, getPrograms, programsOnDevice, saveProgram } from '../../repositories/programs';
 import { getTemplateColors } from '../../repositories/templates';
 import { t } from '../../i18n';
+import CopyTemplateSheet from './CopyTemplateSheet';
 import NameForm from './NameForm';
 import TemplateEditorSheet from './TemplateEditorSheet';
 
@@ -24,6 +25,9 @@ export default function ProgramsScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   // `template` absent: a new one.
   const [editing, setEditing] = useState<{ program: Program; template?: ProgramTemplate } | null>(null);
+  // The program an existing template is being added to.
+  const [copyingTo, setCopyingTo] = useState<string | null>(null);
+  const copyTarget = programs.find((p) => p.id === copyingTo);
   // `id` absent: a new program.
   const [form, setForm] = useState<{ id?: string; name: string } | null>(null);
   const [error, setError] = useState('');
@@ -114,6 +118,15 @@ export default function ProgramsScreen() {
                       <Icon name="add" className="h-5 w-5" />
                       {t('today.createTemplate')}
                     </button>
+                    {p.custom && (
+                      <button
+                        className="flex w-full items-center justify-center gap-2 border-t border-white/[0.06] py-3 text-sm font-medium text-green-500 active:bg-white/[0.08]"
+                        onClick={() => setCopyingTo(p.id)}
+                      >
+                        <Icon name="plan" className="h-5 w-5" />
+                        {t('tpl.addExisting')}
+                      </button>
+                    )}
                   </Collapse>
                 </div>
               </GlassCard>
@@ -133,6 +146,7 @@ export default function ProgramsScreen() {
         </Button>
       )}
 
+      {copyTarget && <CopyTemplateSheet program={copyTarget} programs={programs} colors={colors} onClose={() => setCopyingTo(null)} />}
       {editing && (
         <TemplateEditorSheet program={editing.program} template={editing.template} colors={colors} onClose={() => setEditing(null)} />
       )}

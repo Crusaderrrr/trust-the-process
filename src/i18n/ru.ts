@@ -135,6 +135,7 @@ export const ru: Record<string, string> = {
   'programs.menu': 'Действия с программой',
   'programs.empty': 'В этой программе пока нет шаблонов.',
   'tpl.new': 'Новый шаблон',
+  'tpl.addExisting': 'Добавить готовый шаблон',
   'tpl.edit': 'Изменить шаблон',
   'tpl.editNamed': 'Изменить «{name}»',
   'tpl.name': 'Название шаблона',

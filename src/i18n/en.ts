@@ -134,6 +134,7 @@ export const en = {
   'programs.menu': 'Program options',
   'programs.empty': 'No templates in this program yet.',
   'tpl.new': 'New template',
+  'tpl.addExisting': 'Add existing template',
   'tpl.edit': 'Edit template',
   'tpl.editNamed': 'Edit {name}',
   'tpl.name': 'Template name',

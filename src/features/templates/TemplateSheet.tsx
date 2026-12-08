@@ -9,6 +9,7 @@ import { useDbQuery } from '../../hooks/useDbQuery';
 import { getPrograms, programsOnDevice } from '../../repositories/programs';
 import { getTemplateColors } from '../../repositories/templates';
 import { t } from '../../i18n';
+import CopyTemplateSheet from './CopyTemplateSheet';
 import ProgramSheet from './ProgramSheet';
 import TemplateEditorSheet from './TemplateEditorSheet';
 
@@ -17,6 +18,7 @@ export default function TemplateSheet({ onStart, onClose }: { onStart: (template
   const library = useDbQuery(getPrograms, [], { key: 'programs', initial: programsOnDevice }) ?? programsOnDevice();
   const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors' });
   const [choosing, setChoosing] = useState(false);
+  const [copying, setCopying] = useState(false);
   // `template` absent: a new one.
   const [editing, setEditing] = useState<{ template?: ProgramTemplate } | null>(null);
   const { programs, active } = library;
@@ -58,9 +60,15 @@ export default function TemplateSheet({ onStart, onClose }: { onStart: (template
         <Button size="lg" className="mt-3" icon={<Icon name="add" className="h-5 w-5" />} onClick={() => setEditing({})}>
           {t('today.createTemplate')}
         </Button>
+        {active.custom && (
+          <Button size="lg" className="mt-3" icon={<Icon name="plan" className="h-5 w-5" />} onClick={() => setCopying(true)}>
+            {t('tpl.addExisting')}
+          </Button>
+        )}
       </Sheet>
 
       {choosing && <ProgramSheet programs={programs} activeId={active.id} onClose={() => setChoosing(false)} />}
+      {copying && <CopyTemplateSheet program={active} programs={programs} colors={colors} onClose={() => setCopying(false)} />}
       {editing && (
         <TemplateEditorSheet program={active} template={editing.template} colors={colors} onClose={() => setEditing(null)} />
       )}
