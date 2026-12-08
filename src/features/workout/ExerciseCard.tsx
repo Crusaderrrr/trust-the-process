@@ -46,12 +46,15 @@ export default function ExerciseCard({
   workoutId,
   withRest,
   onReplace,
+  entering = false,
 }: {
   we: WorkoutExercise;
   workoutId: string;
   /** Rest timer only runs during a live workout, not when editing history. */
   withRest: boolean;
   onReplace: () => void;
+  /** Just added to the workout: the card animates in. */
+  entering?: boolean;
 }) {
   const [sheet, setSheet] = useState<'rest' | null>(null);
   const [typeFor, setTypeFor] = useState<WorkoutSet | null>(null);
@@ -82,7 +85,7 @@ export default function ExerciseCard({
   };
 
   return (
-    <GlassCard>
+    <GlassCard className={entering ? 'card-in' : undefined}>
       <section className="p-3">
         <div className="flex items-center gap-3">
           <ExerciseThumb image={we.image} muscleGroup={we.muscleGroup} size={48} />

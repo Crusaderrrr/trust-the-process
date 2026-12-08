@@ -42,6 +42,10 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   const [finishing, setFinishing] = useState<'finish' | 'duration' | null>(null);
   const [reordering, setReordering] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
+  // Exercises already there when the screen opened don't animate; only ones added since do.
+  const initialIds = useRef<Set<string> | null>(null);
+  initialIds.current ??= new Set(workout.exercises.map((e) => e.id));
+  const added = (id: string) => !initialIds.current!.has(id);
 
   const minimize = () => {
     const slideDown = prepareSlideAway(screen.current!);
@@ -132,6 +136,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
               we={we}
               workoutId={workout.id}
               withRest
+              entering={added(we.id)}
               onReplace={() => setPicker({ replace: we.id, slot })}
             />
           ) : (
@@ -152,6 +157,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
             we={we}
             workoutId={workout.id}
             withRest={mode === 'active'}
+            entering={added(we.id)}
             onReplace={() => setPicker({ replace: we.id })}
           />
         ))}
