@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addSlot, layoutSlots, nextColor, NO_TEMPLATE_COLOR, PALETTE, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from './templates';
 
-const s = (key: string, muscle: TemplateSlot['muscle']): TemplateSlot => ({ key, muscle });
+const s = (key: string, ...muscles: TemplateSlot['muscles']): TemplateSlot => ({ key, muscles });
 const slots = [s('chest1', 'chest'), s('back', 'back'), s('chest2', 'chest')];
 const ex = (id: string) => ({ id });
 
@@ -11,11 +11,16 @@ describe('templates', () => {
     expect(slotNames([slots[0]!, slots[2]!, slots[1]!])).toEqual(['Chest 1', 'Chest 2', 'Back']);
   });
 
-  it('updateSlot sets muscle and label; labelled sections do not count towards numbering', () => {
-    const named = updateSlot(slots, 'chest1', 'chest', ' Incline ');
-    expect(slotNames(named)).toEqual(['Incline', 'Back', 'Chest']);
-    expect(updateSlot(named, 'chest1', 'core', '')[0]).toEqual(s('chest1', 'core'));
-    expect(updateSlot(slots, 'back', 'back', '')[1]).toBe(slots[1]);
+  it('updateSlot changes muscles without renaming any section', () => {
+    const next = updateSlot(slots, 'chest1', ['back', 'biceps'], 'Chest 1');
+    expect(next[0]).toEqual({ key: 'chest1', muscles: ['back', 'biceps'], name: 'Chest 1' });
+    expect(slotNames(next)).toEqual(['Chest 1', 'Back', 'Chest 2']);
+  });
+
+  it('updateSlot takes a typed name, ignores a blank one and reports no change', () => {
+    expect(slotNames(updateSlot(slots, 'back', ['back'], ' Rows '))).toEqual(['Chest 1', 'Rows', 'Chest 2']);
+    expect(updateSlot(slots, 'back', ['back'], '')).toBe(slots);
+    expect(updateSlot(slots, 'gone', ['core'], 'X')).toBe(slots);
   });
 
   it('addSlot picks a free key; removeSlot drops by key', () => {

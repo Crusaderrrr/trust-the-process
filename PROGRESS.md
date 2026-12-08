@@ -302,3 +302,8 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Dragging a section handle moves the section, not the sheet (also in the workout's Reorder)
 - [x] Tap a section name to rename it or change its muscle group
 - [ ] Check dragging on the phone
+
+## 0.16.3 — Section muscle groups
+- [x] A section can take several muscle groups; a hint in "Edit section" says what the buttons do
+- [x] Changing them keeps the section name (migration 019)
+- [ ] Check in the browser; 019 must run on the deployed DB

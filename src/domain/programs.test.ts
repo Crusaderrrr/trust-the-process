@@ -25,7 +25,7 @@ describe('built-in programs', () => {
 });
 
 describe('mergePrograms', () => {
-  const slots = [{ key: 'core1', muscle: 'core' as const }];
+  const slots = [{ key: 'core1', muscles: ['core' as const] }];
   const merged = mergePrograms(
     BUILTIN_PROGRAMS,
     [{ id: 'mine', name: 'Mine' }],

@@ -1,24 +1,25 @@
 import type { MuscleGroup } from './exercises';
 import { t } from '../i18n';
 
-// A template is an ordered list of sections. Each section is one exercise slot restricted to a
-// muscle group, filled during the workout. Built-in and user programs live in ./programs.
+// A template is an ordered list of sections. Each section is one exercise slot restricted to some
+// muscle groups, filled during the workout. Built-in and user programs live in ./programs.
 
-/** `name`: the user's own label; without one the section is named after its muscle. */
-export type TemplateSlot = { key: string; muscle: MuscleGroup; name?: string };
+/** `name`: the user's label; without one the section is named after its first muscle. */
+export type TemplateSlot = { key: string; muscles: MuscleGroup[]; name?: string };
 export type Template = { id: string; name: string; slots: TemplateSlot[] };
 
 /**
  * Display name per section, in order: the user's label, else the muscle, numbered when the template
- * has it more than once.
- * Derived, not stored, so reordering renumbers and nothing saved depends on the UI language.
+ * has it more than once. Derived until edited, so reordering renumbers and an untouched template
+ * follows the UI language.
  */
 export function slotNames(slots: TemplateSlot[]): string[] {
   const total = new Map<MuscleGroup, number>();
-  for (const s of slots) if (!s.name) total.set(s.muscle, (total.get(s.muscle) ?? 0) + 1);
+  for (const { muscles, name } of slots) if (!name) total.set(muscles[0]!, (total.get(muscles[0]!) ?? 0) + 1);
   const seen = new Map<MuscleGroup, number>();
-  return slots.map(({ muscle, name: own }) => {
+  return slots.map(({ muscles, name: own }) => {
     if (own) return own;
+    const muscle = muscles[0]!;
     const n = (seen.get(muscle) ?? 0) + 1;
     seen.set(muscle, n);
     const name = t(`muscle.${muscle}`);
@@ -31,16 +32,26 @@ export function addSlot(slots: TemplateSlot[], muscle: MuscleGroup): TemplateSlo
   const used = new Set(slots.map((s) => s.key));
   let n = 1;
   while (used.has(`${muscle}${n}`)) n++;
-  return [...slots, { key: `${muscle}${n}`, muscle }];
+  return [...slots, { key: `${muscle}${n}`, muscles: [muscle] }];
 }
 
-/** Changes a section's muscle and label (blank = back to the muscle's name). Same object if nothing changed. */
-export function updateSlot(slots: TemplateSlot[], key: string, muscle: MuscleGroup, name: string): TemplateSlot[] {
-  const own = name.trim();
-  return slots.map((s) => {
-    if (s.key !== key || (s.muscle === muscle && (s.name ?? '') === own)) return s;
-    return own ? { key, muscle, name: own } : { key, muscle };
-  });
+/**
+ * Changes a section's muscles and name. No section's shown name changes by itself: the edited one
+ * keeps its name unless another was typed, and a neighbour that would be renumbered keeps its own.
+ * Returns the same array if nothing changed.
+ */
+export function updateSlot(slots: TemplateSlot[], key: string, muscles: MuscleGroup[], name: string): TemplateSlot[] {
+  const shown = slotNames(slots);
+  const i = slots.findIndex((s) => s.key === key);
+  const old = slots[i];
+  if (!old) return slots;
+  const typed = name.trim() || shown[i]!;
+  const sameMuscles = muscles.length === old.muscles.length && muscles.every((m) => old.muscles.includes(m));
+  if (sameMuscles && typed === shown[i]) return slots;
+
+  const next = slots.map((s, j) => (j === i ? { key, muscles, name: typed } : s));
+  const after = slotNames(next);
+  return next.map((s, j) => (after[j] === shown[j] || j === i ? s : { ...s, name: shown[j]! }));
 }
 
 export const removeSlot = (slots: TemplateSlot[], key: string): TemplateSlot[] => slots.filter((s) => s.key !== key);

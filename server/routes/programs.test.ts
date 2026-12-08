@@ -40,7 +40,7 @@ async function call(method: string, path: string, cookie: string, body?: unknown
   return { status: res.status, json: (await res.json().catch(() => null)) as unknown };
 }
 
-const slots = [{ key: 'chest1', muscle: 'chest', name: 'Incline' }];
+const slots = [{ key: 'chest1', muscles: ['chest', 'triceps'], name: 'Incline' }];
 const template = { programId: 'p1', name: 'Push day', slots };
 const empty = { programs: [], templates: [], activeProgram: null };
 
@@ -66,7 +66,7 @@ describe('programs', () => {
   });
 
   it('rejects bad input', async () => {
-    for (const body of [{ ...template, slots: [] }, { ...template, slots: [slots[0], slots[0]] }, { ...template, slots: [{ key: 'a', muscle: 'neck' }] }])
+    for (const body of [{ ...template, slots: [] }, { ...template, slots: [slots[0], slots[0]] }, { ...template, slots: [{ key: 'a', muscles: ['neck'] }] }, { ...template, slots: [{ key: 'a', muscles: [] }] }])
       expect((await call('PUT', '/templates/t2', ann, body)).status).toBe(400);
     expect((await call('PUT', '/p2', ann, { name: '  ' })).status).toBe(400);
   });

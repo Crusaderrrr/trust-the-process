@@ -196,7 +196,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
         <ExercisePicker
           single={picker.replace !== undefined || !!picker.slot}
           title={picker.slot?.name}
-          only={picker.slot?.muscle}
+          only={picker.slot?.muscles}
           onClose={() => setPicker(null)}
           onDone={(ids) => {
             setPicker(null);

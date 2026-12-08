@@ -139,6 +139,8 @@ export const en = {
   'tpl.sections': 'Sections',
   'tpl.addSection': 'Add section',
   'tpl.editSection': 'Edit section',
+  'tpl.sectionName': 'Section name',
+  'tpl.musclesHint': 'Exercises from the selected muscle groups will be shown for this section.',
   'tpl.removeSection': 'Remove {name}',
   'tpl.noSections': 'Add at least one section.',
   'tpl.reset': 'Reset to default',

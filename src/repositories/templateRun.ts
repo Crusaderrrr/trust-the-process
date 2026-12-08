@@ -16,7 +16,7 @@ export function getRun(workoutId: string): TemplateRun | null {
     if (!raw) return null;
     const run = JSON.parse(raw) as Omit<TemplateRun, 'slots'> & { slots?: TemplateSlot[] };
     // Runs started before sections were copied only know a built-in id.
-    const slots = run.slots ?? findTemplate(BUILTIN_PROGRAMS, run.templateId)?.slots;
+    const slots = run.slots?.every((s) => s.muscles) ? run.slots : findTemplate(BUILTIN_PROGRAMS, run.templateId)?.slots;
     return slots ? { ...run, slots } : null;
   } catch {
     return null;

@@ -25,7 +25,7 @@ function slots(spec: string): TemplateSlot[] {
   const total = (m: MuscleGroup) => muscles.filter((x) => x === m).length;
   return muscles.map((muscle, i) => {
     const n = muscles.slice(0, i + 1).filter((x) => x === muscle).length;
-    return { key: total(muscle) > 1 ? `${muscle}${n}` : muscle, muscle };
+    return { key: total(muscle) > 1 ? `${muscle}${n}` : muscle, muscles: [muscle] };
   });
 }
 

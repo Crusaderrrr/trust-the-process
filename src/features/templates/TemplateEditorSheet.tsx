@@ -136,7 +136,8 @@ export default function TemplateEditorSheet({
       {editing && (
         <SectionSheet
           slot={editing}
-          onSave={(muscle, label) => setSlots(updateSlot(slots, editing.key, muscle, label))}
+          shownName={names[keys.indexOf(editing.key)]!}
+          onSave={(muscles, label) => setSlots(updateSlot(slots, editing.key, muscles, label))}
           onClose={() => setEditingKey(null)}
         />
       )}

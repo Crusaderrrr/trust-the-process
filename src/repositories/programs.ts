@@ -5,7 +5,7 @@ type Saved = { programs: UserProgram[]; templates: UserTemplate[]; activeProgram
 export type Library = { programs: Program[]; active: Program };
 
 // The last server answer stays on the device, so a workout can be started from a template offline.
-const KEY = 'ttp:programs';
+const KEY = 'ttp:programs.v2';
 
 function onDevice(): Saved {
   try {

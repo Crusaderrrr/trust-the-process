@@ -140,6 +140,8 @@ export const ru: Record<string, string> = {
   'tpl.sections': 'Разделы',
   'tpl.addSection': 'Добавить раздел',
   'tpl.editSection': 'Изменить раздел',
+  'tpl.sectionName': 'Название раздела',
+  'tpl.musclesHint': 'В этом разделе будут показаны упражнения для выбранных групп мышц.',
   'tpl.removeSection': 'Убрать «{name}»',
   'tpl.noSections': 'Добавьте хотя бы один раздел.',
   'tpl.reset': 'Вернуть по умолчанию',

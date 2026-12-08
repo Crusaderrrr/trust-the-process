@@ -18,8 +18,8 @@ export default function ExercisePicker({
 }: {
   single?: boolean;
   title?: string;
-  /** Only offer this muscle group (template slots). */
-  only?: MuscleGroup;
+  /** Only offer these muscle groups (template slots). */
+  only?: MuscleGroup[];
   /** Only built-in exercises that have a catalog entry, with no way to create one. */
   libraryOnly?: boolean;
   onDone: (ids: number[]) => void;

@@ -35,8 +35,8 @@ export default function ExerciseList({
   archived?: boolean;
   selected?: Set<number>;
   chevron?: boolean;
-  /** Fixed muscle group (template slots): hides the group chips. */
-  only?: MuscleGroup;
+  /** Fixed muscle groups (template slots): hides the group chips. */
+  only?: MuscleGroup[];
   /** Hide own exercises and ones without a catalog entry. */
   libraryOnly?: boolean;
   /** Come back to the same muscle group next time. */
@@ -63,7 +63,7 @@ export default function ExerciseList({
   }, []);
   const [search, setSearch] = useState("");
   const [popped, setPopped] = useState<number | null>(null); // star that was just toggled
-  const [muscle, setMuscleState] = useState<MuscleGroup | null>(only ?? (remember ? rememberedMuscle : null));
+  const [muscle, setMuscleState] = useState<MuscleGroup | null>(remember ? rememberedMuscle : null);
   const setMuscle = (m: MuscleGroup | null) => {
     if (remember) rememberedMuscle = m;
     setMuscleState(m);
@@ -81,12 +81,12 @@ export default function ExerciseList({
     const list = (all ?? []).filter(
       (e) =>
         (!libraryOnly || (!e.isCustom && !!e.catalogId)) &&
-        (!muscle || e.muscleGroup === muscle) &&
+        (only ? only.includes(e.muscleGroup) : !muscle || e.muscleGroup === muscle) &&
         (!q || e.name.toLowerCase().includes(q) || exerciseName(e.name).toLowerCase().includes(q)),
     );
     // The server sorts by the stored (English) name.
     return list.sort((a, b) => collator.compare(exerciseName(a.name), exerciseName(b.name)));
-  }, [all, libraryOnly, muscle, q]);
+  }, [all, libraryOnly, muscle, only, q]);
   const favorites = useMemo(() => shown.filter((e) => e.favorite), [shown]);
   const favorite = useCallback((e: Exercise) => {
     setPopped(e.id);
