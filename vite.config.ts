@@ -56,6 +56,8 @@ export default defineConfig({
     }),
   ],
   // `npm run dev:server` listens here; same-origin cookies then work in dev too.
-  server: { proxy: { '/api': 'http://localhost:3000' } },
+  // API_PORT: for when another local app already holds 3000. 127.0.0.1, not localhost: localhost may
+  // resolve to ::1, where a different listener on the same port can answer.
+  server: { proxy: { '/api': `http://127.0.0.1:${process.env.API_PORT ?? 3000}` } },
   test: { include: ['src/**/*.test.ts', 'server/**/*.test.ts'] },
 });
