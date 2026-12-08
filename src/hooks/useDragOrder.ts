@@ -33,6 +33,9 @@ export function useDragOrder(order: string[], row: number, onMove: (next: string
     dragging: drag?.id,
     offset: (id: string, i: number) => (drag?.id === id ? drag.y : i * row),
     handle: (id: string, i: number) => ({
+      // Glisse's sheet otherwise takes the same drag and moves the whole sheet. It listens natively on
+      // the panel, ahead of React, so stopPropagation would be too late: this is its opt-out.
+      'data-lg-no-drag': true,
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         grab.current = e.clientY - list.current!.getBoundingClientRect().top - i * row;
