@@ -9,7 +9,7 @@ import SyncBadge from '../../components/SyncBadge';
 import { GlassCard, input, Stat } from '../../components/ui';
 import { parseLocalDate, toLocalDate } from '../../domain/dates';
 import { formatWeight } from '../../domain/sets';
-import { layoutSlots, templateColor, TEMPLATES, type TemplateSlot } from '../../domain/templates';
+import { layoutSlots, templateColor, type TemplateSlot } from '../../domain/templates';
 import { formatClock, summarize } from '../../domain/workout';
 import { useDbQuery, useNow } from '../../hooks/useDbQuery';
 import {
@@ -37,15 +37,14 @@ import { t } from '../../i18n';
  */
 export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetail; mode: 'active' | 'edit' }) {
   const navigate = useNavigate();
-  const [picker, setPicker] = useState<{ replace?: string; slot?: TemplateSlot } | null>(null);
+  const [picker, setPicker] = useState<{ replace?: string; slot?: TemplateSlot & { name: string } } | null>(null);
   // 'duration': the finish flow opens on fixing the start and length (from the 4-hour question).
   const [finishing, setFinishing] = useState<'finish' | 'duration' | null>(null);
   const [reordering, setReordering] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
   // Exercises already there when the screen opened don't animate; only ones added since do.
-  const initialIds = useRef<Set<string> | null>(null);
-  initialIds.current ??= new Set(workout.exercises.map((e) => e.id));
-  const added = (id: string) => !initialIds.current!.has(id);
+  const [initialIds] = useState(() => new Set(workout.exercises.map((e) => e.id)));
+  const added = (id: string) => !initialIds.has(id);
 
   const minimize = () => {
     const slideDown = prepareSlideAway(screen.current!);
@@ -54,8 +53,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
   };
 
   const run = mode === 'active' ? getRun(workout.id) : null;
-  const template = TEMPLATES.find((tpl) => tpl.id === run?.templateId);
-  const layout = template && run ? layoutSlots(template, run.fills, workout.exercises) : null;
+  const layout = run ? layoutSlots(run, run.fills, workout.exercises) : null;
 
   // Colours change only in Settings: not worth a request per edit.
   const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors', refetch: false });
@@ -129,7 +127,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
       >
         {mode === 'edit' && <EditFields workout={workout} />}
 
-        {layout?.rows.map(({ slot, we }) =>
+        {layout?.rows.map(({ slot, name, we }) =>
           we ? (
             <ExerciseCard
               key={we.id}
@@ -137,15 +135,15 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
               workoutId={workout.id}
               withRest
               entering={added(we.id)}
-              onReplace={() => setPicker({ replace: we.id, slot })}
+              onReplace={() => setPicker({ replace: we.id, slot: { ...slot, name } })}
             />
           ) : (
             <button
               key={slot.key}
               className="flex items-center justify-between rounded-2xl border border-dashed border-neutral-700 px-4 py-4 text-left text-neutral-300 active:bg-neutral-900"
-              onClick={() => setPicker({ slot })}
+              onClick={() => setPicker({ slot: { ...slot, name } })}
             >
-              <span className="font-medium">{slot.name}</span>
+              <span className="font-medium">{name}</span>
               <Icon name="add" className="h-5 w-5 text-green-500" />
             </button>
           ),

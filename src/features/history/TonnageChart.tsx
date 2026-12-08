@@ -14,8 +14,10 @@ import { Chip, GlassCard, LinkButton, Segmented } from "../../components/ui";
 import { addDays, parseLocalDate, today } from "../../domain/dates";
 import { RANGES, rangeStart, tonnage, type Range } from "../../domain/progress";
 import { formatWeight } from "../../domain/sets";
-import { PALETTE, templateColor, TEMPLATES } from "../../domain/templates";
+import { findTemplate } from "../../domain/programs";
+import { PALETTE, templateColor } from "../../domain/templates";
 import { useDbQuery } from "../../hooks/useDbQuery";
+import { getPrograms, programsOnDevice } from "../../repositories/programs";
 import {
   getTemplateColors,
   setTemplateColor,
@@ -63,6 +65,11 @@ export default function TonnageChart({
   const [templateId, setTemplateId] = useState<string | null>(null);
   const picked = useDbQuery(getTemplateColors, [], { key: "template-colors" });
   const selected = by === "workout" ? templateId : null;
+  const library = useDbQuery(getPrograms, [], { key: "programs", initial: programsOnDevice }) ?? programsOnDevice();
+  // Filter chips: the active program's templates, plus any other one that has workouts.
+  const chips = library.programs
+    .flatMap((p) => p.templates)
+    .filter((tpl) => tpl.programId === library.active.id || workouts.some((w) => w.templateId === tpl.id));
   // Recharts restarts the bars' grow-in whenever `data` is a new array, from wherever they are and
   // slow again, which reads as a stall mid-way. The screen re-renders right then (the device copy,
   // then the server's list, then template colours), so keep one array while the bars are the same.
@@ -78,7 +85,7 @@ export default function TonnageChart({
     active?.view === view
       ? data.find((d) => d.date === active.date)
       : undefined;
-  const pointTemplate = TEMPLATES.find((tpl) => tpl.id === point?.templateId);
+  const pointTemplate = findTemplate(library.programs, point?.templateId);
   const chartRef = useRef<HTMLDivElement>(null);
 
   /** The bar under a pointer: the plot area (the grid) is split into one equal band per bar. */
@@ -113,7 +120,7 @@ export default function TonnageChart({
             <Chip on={templateId === null} onClick={() => setTemplateId(null)}>
               {t('chart.all')}
             </Chip>
-            {TEMPLATES.map((tpl) => (
+            {chips.map((tpl) => (
               <Chip
                 key={tpl.id}
                 on={templateId === tpl.id}

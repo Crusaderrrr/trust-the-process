@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { layoutSlots, NO_TEMPLATE_COLOR, PALETTE, templateColor, TEMPLATES } from './templates';
+import { addSlot, layoutSlots, nextColor, NO_TEMPLATE_COLOR, PALETTE, removeSlot, slotNames, templateColor, type TemplateSlot } from './templates';
 
-const [upper] = TEMPLATES;
+const s = (key: string, muscle: TemplateSlot['muscle']): TemplateSlot => ({ key, muscle });
+const slots = [s('chest1', 'chest'), s('back', 'back'), s('chest2', 'chest')];
 const ex = (id: string) => ({ id });
 
 describe('templates', () => {
-  it('upper body is chest, back, chest, back, triceps, biceps with unique keys', () => {
-    expect(upper!.slots.map((s) => s.name)).toEqual(['Chest 1', 'Back 1', 'Chest 2', 'Back 2', 'Triceps', 'Biceps']);
-    for (const t of TEMPLATES) expect(new Set(t.slots.map((s) => s.key)).size).toBe(t.slots.length);
+  it('numbers only muscles that repeat, following the order', () => {
+    expect(slotNames(slots)).toEqual(['Chest 1', 'Back', 'Chest 2']);
+    expect(slotNames([slots[0]!, slots[2]!, slots[1]!])).toEqual(['Chest 1', 'Chest 2', 'Back']);
+  });
+
+  it('addSlot picks a free key; removeSlot drops by key', () => {
+    const added = addSlot(slots, 'chest');
+    expect(added.at(-1)).toEqual(s('chest3', 'chest'));
+    expect(new Set(added.map((x) => x.key)).size).toBe(added.length);
+    expect(removeSlot(slots, 'back').map((x) => x.key)).toEqual(['chest1', 'chest2']);
   });
 
   it('layoutSlots places filled slots, leaves others empty, and keeps unslotted exercises as extras', () => {
-    const { rows, extras } = layoutSlots(upper!, { chest2: 'b', back1: 'gone' }, [ex('a'), ex('b')]);
-    expect(rows.map((r) => r.we?.id ?? null)).toEqual([null, null, 'b', null, null, null]);
+    const { rows, extras } = layoutSlots({ slots }, { chest2: 'b', back: 'gone' }, [ex('a'), ex('b')]);
+    expect(rows.map((r) => r.we?.id ?? null)).toEqual([null, null, 'b']);
+    expect(rows.map((r) => r.name)).toEqual(['Chest 1', 'Back', 'Chest 2']);
     expect(extras.map((e) => e.id)).toEqual(['a']);
   });
 
@@ -21,5 +30,10 @@ describe('templates', () => {
     expect(templateColor('lower', { lower: '#ffffff' })).toBe('#ffffff');
     expect(templateColor(null)).toBe(NO_TEMPLATE_COLOR);
     expect(templateColor('custom-1')).toBe(NO_TEMPLATE_COLOR);
+  });
+
+  it('nextColor takes the first unused colour, then cycles', () => {
+    expect(nextColor([PALETTE[0], PALETTE[2]])).toBe(PALETTE[1]);
+    expect(nextColor([...PALETTE, PALETTE[0]])).toBe(PALETTE[1]);
   });
 });

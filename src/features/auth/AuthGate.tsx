@@ -5,6 +5,7 @@ import { Button, Input } from 'glisse';
 import { clearQueryCache } from '../../hooks/useDbQuery';
 import { forgetExercises } from '../../repositories/exerciseCache';
 import { forgetLastSets } from '../../repositories/lastSets';
+import { forgetPrograms } from '../../repositories/programs';
 import { t } from '../../i18n';
 
 const LAST_USER_KEY = 'ttp.lastUser';
@@ -69,6 +70,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     remember(null);
     forgetExercises();
     forgetLastSets();
+    forgetPrograms();
     // Caches and route state all belong to the previous account.
     location.reload();
   }, []);

@@ -2,19 +2,18 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Button } from 'glisse';
 import { Link, useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
-import Sheet from '../../components/Sheet';
 import { GlassCard, LinkButton, PageHeader, SectionTitle, Stat } from '../../components/ui';
 import { addDays, isoWeekday, parseLocalDate, today } from '../../domain/dates';
 import { formatWeight } from '../../domain/sets';
-import { templateColor, TEMPLATES, type Template } from '../../domain/templates';
+import type { ProgramTemplate } from '../../domain/programs';
 import { formatDuration } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
-import { getTemplateColors } from '../../repositories/templates';
 import { startRun } from '../../repositories/templateRun';
 import { getActiveWorkout, listHistory, startWorkout } from '../../repositories/workouts';
 import { useDays } from '../calendar/useDays';
 import { formatDate } from '../history/HistoryScreen';
 import { dateLocale, lang, t } from '../../i18n';
+import TemplateSheet from '../templates/TemplateSheet';
 
 /** "Wed 25 Nov". English uses en-US: its short names are always three letters (en-GB says "Sept"). */
 const headerDate = (date: string) => {
@@ -43,7 +42,6 @@ export default function TodayScreen() {
   const weekDone = week.filter((d) => d.status === 'done').length;
 
   const [picking, setPicking] = useState(false);
-  const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors' });
 
   // Rise in only once the data is here: started at mount, the cards animated while the cold app was
   // still busy (the frames were dropped, so they just appeared) and the late "Last workout" card was
@@ -61,11 +59,11 @@ export default function TodayScreen() {
   // Creating the workout refetches `active` at once, which swapped Start for Continue in view just
   // before the workout opened. Keep Start until this screen goes; Continue shows on the next visit.
   const [starting, setStarting] = useState(false);
-  const start = async (template?: Template) => {
+  const start = async (template?: ProgramTemplate) => {
     setStarting(true);
     try {
       const id = await startWorkout(template);
-      if (template) startRun(id, template.id);
+      if (template) startRun(id, template);
       navigate('/workout');
     } catch (e) {
       setStarting(false);
@@ -158,29 +156,7 @@ export default function TodayScreen() {
         </section>
       )}
 
-      {picking && (
-        <Sheet title={t('today.templates')} onClose={() => setPicking(false)}>
-          <GlassCard>
-            <ul className="divide-y divide-white/[0.06]">
-              {TEMPLATES.map((tpl) => (
-                <li key={tpl.id}>
-                  <button className="flex w-full flex-col items-start gap-0.5 px-4 py-3 text-left" onClick={() => start(tpl)}>
-                    <span className="flex items-center gap-2 font-medium">
-                      <span className="h-3 w-3 rounded-full" style={{ background: templateColor(tpl.id, colors) }} />
-                      {tpl.name}
-                    </span>
-                    <span className="text-sm text-neutral-400">{tpl.slots.map((s) => s.name).join(' · ')}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </GlassCard>
-          {/* Does nothing yet: template editing comes later. */}
-          <Button size="lg" className="mt-3" icon={<Icon name="add" className="h-5 w-5" />}>
-            {t('today.createTemplate')}
-          </Button>
-        </Sheet>
-      )}
+      {picking && <TemplateSheet onStart={start} onClose={() => setPicking(false)} />}
     </div>
   );
 }
