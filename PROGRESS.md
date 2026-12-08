@@ -312,3 +312,6 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Profile → Workout programs: slides in like Settings; a program opens in place to show its templates
 - [x] Tap a template to edit it; create templates and programs, rename and delete your own
 - [ ] Check in the browser and on the phone
+
+## 0.17.1 — "From template" sheet
+- [x] Nearly opaque, like the template editor
