@@ -41,7 +41,7 @@ export default function ProgramSheet({ programs, activeId, onClose }: { programs
   };
 
   return (
-    <Sheet title={t('programs.title')} onClose={onClose} closed={closed}>
+    <Sheet title={t('programs.title')} onClose={onClose} closed={closed} solid>
       <GlassCard>
         <ul className="divide-y divide-white/[0.06]">
           {programs.map((p) => (
