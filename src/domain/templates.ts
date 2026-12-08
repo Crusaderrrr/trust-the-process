@@ -4,18 +4,21 @@ import { t } from '../i18n';
 // A template is an ordered list of sections. Each section is one exercise slot restricted to a
 // muscle group, filled during the workout. Built-in and user programs live in ./programs.
 
-export type TemplateSlot = { key: string; muscle: MuscleGroup };
+/** `name`: the user's own label; without one the section is named after its muscle. */
+export type TemplateSlot = { key: string; muscle: MuscleGroup; name?: string };
 export type Template = { id: string; name: string; slots: TemplateSlot[] };
 
 /**
- * Display name per section, in order: the muscle, numbered when the template has it more than once.
+ * Display name per section, in order: the user's label, else the muscle, numbered when the template
+ * has it more than once.
  * Derived, not stored, so reordering renumbers and nothing saved depends on the UI language.
  */
 export function slotNames(slots: TemplateSlot[]): string[] {
   const total = new Map<MuscleGroup, number>();
-  for (const s of slots) total.set(s.muscle, (total.get(s.muscle) ?? 0) + 1);
+  for (const s of slots) if (!s.name) total.set(s.muscle, (total.get(s.muscle) ?? 0) + 1);
   const seen = new Map<MuscleGroup, number>();
-  return slots.map(({ muscle }) => {
+  return slots.map(({ muscle, name: own }) => {
+    if (own) return own;
     const n = (seen.get(muscle) ?? 0) + 1;
     seen.set(muscle, n);
     const name = t(`muscle.${muscle}`);
@@ -29,6 +32,15 @@ export function addSlot(slots: TemplateSlot[], muscle: MuscleGroup): TemplateSlo
   let n = 1;
   while (used.has(`${muscle}${n}`)) n++;
   return [...slots, { key: `${muscle}${n}`, muscle }];
+}
+
+/** Changes a section's muscle and label (blank = back to the muscle's name). Same object if nothing changed. */
+export function updateSlot(slots: TemplateSlot[], key: string, muscle: MuscleGroup, name: string): TemplateSlot[] {
+  const own = name.trim();
+  return slots.map((s) => {
+    if (s.key !== key || (s.muscle === muscle && (s.name ?? '') === own)) return s;
+    return own ? { key, muscle, name: own } : { key, muscle };
+  });
 }
 
 export const removeSlot = (slots: TemplateSlot[], key: string): TemplateSlot[] => slots.filter((s) => s.key !== key);

@@ -139,6 +139,7 @@ export const ru: Record<string, string> = {
   'tpl.name': 'Название шаблона',
   'tpl.sections': 'Разделы',
   'tpl.addSection': 'Добавить раздел',
+  'tpl.editSection': 'Изменить раздел',
   'tpl.removeSection': 'Убрать «{name}»',
   'tpl.noSections': 'Добавьте хотя бы один раздел.',
   'tpl.reset': 'Вернуть по умолчанию',

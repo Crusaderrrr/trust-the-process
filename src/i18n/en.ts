@@ -138,6 +138,7 @@ export const en = {
   'tpl.name': 'Template name',
   'tpl.sections': 'Sections',
   'tpl.addSection': 'Add section',
+  'tpl.editSection': 'Edit section',
   'tpl.removeSection': 'Remove {name}',
   'tpl.noSections': 'Add at least one section.',
   'tpl.reset': 'Reset to default',

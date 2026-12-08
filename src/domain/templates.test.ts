@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSlot, layoutSlots, nextColor, NO_TEMPLATE_COLOR, PALETTE, removeSlot, slotNames, templateColor, type TemplateSlot } from './templates';
+import { addSlot, layoutSlots, nextColor, NO_TEMPLATE_COLOR, PALETTE, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from './templates';
 
 const s = (key: string, muscle: TemplateSlot['muscle']): TemplateSlot => ({ key, muscle });
 const slots = [s('chest1', 'chest'), s('back', 'back'), s('chest2', 'chest')];
@@ -9,6 +9,13 @@ describe('templates', () => {
   it('numbers only muscles that repeat, following the order', () => {
     expect(slotNames(slots)).toEqual(['Chest 1', 'Back', 'Chest 2']);
     expect(slotNames([slots[0]!, slots[2]!, slots[1]!])).toEqual(['Chest 1', 'Chest 2', 'Back']);
+  });
+
+  it('updateSlot sets muscle and label; labelled sections do not count towards numbering', () => {
+    const named = updateSlot(slots, 'chest1', 'chest', ' Incline ');
+    expect(slotNames(named)).toEqual(['Incline', 'Back', 'Chest']);
+    expect(updateSlot(named, 'chest1', 'core', '')[0]).toEqual(s('chest1', 'core'));
+    expect(updateSlot(slots, 'back', 'back', '')[1]).toBe(slots[1]);
   });
 
   it('addSlot picks a free key; removeSlot drops by key', () => {

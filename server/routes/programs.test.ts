@@ -40,7 +40,7 @@ async function call(method: string, path: string, cookie: string, body?: unknown
   return { status: res.status, json: (await res.json().catch(() => null)) as unknown };
 }
 
-const slots = [{ key: 'chest1', muscle: 'chest' }];
+const slots = [{ key: 'chest1', muscle: 'chest', name: 'Incline' }];
 const template = { programId: 'p1', name: 'Push day', slots };
 const empty = { programs: [], templates: [], activeProgram: null };
 

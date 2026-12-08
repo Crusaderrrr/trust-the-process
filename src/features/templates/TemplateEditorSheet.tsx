@@ -6,11 +6,12 @@ import Sheet from '../../components/Sheet';
 import { Chip } from '../../components/ui';
 import { MUSCLE_GROUPS } from '../../domain/exercises';
 import { BUILTIN_PROGRAMS, findTemplate, type Program, type ProgramTemplate } from '../../domain/programs';
-import { addSlot, nextColor, removeSlot, slotNames, templateColor, type TemplateSlot } from '../../domain/templates';
+import { addSlot, nextColor, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from '../../domain/templates';
 import { useDragOrder } from '../../hooks/useDragOrder';
 import { deleteTemplate, saveTemplate } from '../../repositories/programs';
 import { setTemplateColor } from '../../repositories/templates';
 import { t } from '../../i18n';
+import SectionSheet from './SectionSheet';
 
 const ROW = 56; // px, fixed so the pointer position maps straight to a list index
 
@@ -29,6 +30,7 @@ export default function TemplateEditorSheet({
   const [name, setName] = useState(template?.name ?? '');
   const [slots, setSlots] = useState<TemplateSlot[]>(template?.slots ?? []);
   const [adding, setAdding] = useState(!template);
+  const [editingKey, setEditingKey] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
   const [error, setError] = useState('');
 
@@ -62,69 +64,82 @@ export default function TemplateEditorSheet({
     if (await confirmAsync(question)) run(() => deleteTemplate(template!.id));
   };
 
+  const editing = editingKey === null ? undefined : byKey.get(editingKey);
+
   return (
-    <Sheet title={template ? t('tpl.edit') : t('tpl.new')} onClose={onClose} closed={closed} full>
-      <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 *:shrink-0">
-        <Input size="lg" maxLength={60} placeholder={t('tpl.name')} aria-label={t('tpl.name')} value={name} onValueChange={setName} />
+    <>
+      <Sheet title={template ? t('tpl.edit') : t('tpl.new')} onClose={onClose} closed={closed} full solid>
+        <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 *:shrink-0">
+          <Input size="lg" maxLength={60} placeholder={t('tpl.name')} aria-label={t('tpl.name')} value={name} onValueChange={setName} />
 
-        <ul ref={list} className="relative" style={{ height: slots.length * ROW }}>
-          {slots.map((slot, i) => (
-            <li
-              key={slot.key}
-              className={`absolute inset-x-0 flex items-center gap-1 rounded-xl pr-1 pl-4 ${
-                dragging === slot.key ? 'z-10 bg-neutral-700 shadow-xl shadow-black/50' : 'bg-neutral-800 transition-transform'
-              }`}
-              style={{ top: 0, height: ROW - 8, transform: `translateY(${offset(slot.key, i)}px)` }}
-            >
-              <span className="min-w-0 flex-1 truncate font-medium">{names[i]}</span>
-              <button
-                className="flex h-10 w-10 items-center justify-center text-neutral-500"
-                aria-label={t('tpl.removeSection', { name: names[i]! })}
-                onClick={() => setSlots(removeSlot(slots, slot.key))}
+          <ul ref={list} className="relative" style={{ height: slots.length * ROW }}>
+            {slots.map((slot, i) => (
+              <li
+                key={slot.key}
+                className={`absolute inset-x-0 flex items-center gap-1 rounded-xl pr-1 pl-4 ${
+                  dragging === slot.key ? 'z-10 bg-neutral-700 shadow-xl shadow-black/50' : 'bg-neutral-800 transition-transform'
+                }`}
+                style={{ top: 0, height: ROW - 8, transform: `translateY(${offset(slot.key, i)}px)` }}
               >
-                <Icon name="close" className="h-5 w-5" />
-              </button>
-              <button
-                className="flex h-10 w-10 touch-none items-center justify-center text-neutral-400"
-                aria-label={t('editor.drag', { name: names[i]! })}
-                {...handle(slot.key, i)}
-              >
-                <Icon name="dragHandle" className="h-6 w-6" />
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <Button size="lg" icon={<Icon name="add" className="h-5 w-5" />} aria-expanded={adding} onClick={() => setAdding(!adding)}>
-          {t('tpl.addSection')}
-        </Button>
-        {adding && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {MUSCLE_GROUPS.map((muscle) => (
-              <Chip key={muscle} on={false} disabled={slots.length >= 30} onClick={() => setSlots(addSlot(slots, muscle))}>
-                {t(`muscle.${muscle}`)}
-              </Chip>
+                <button className="h-full min-w-0 flex-1 truncate text-left font-medium" onClick={() => setEditingKey(slot.key)}>
+                  {names[i]}
+                </button>
+                <button
+                  className="flex h-10 w-10 items-center justify-center text-neutral-500"
+                  aria-label={t('tpl.removeSection', { name: names[i]! })}
+                  onClick={() => setSlots(removeSlot(slots, slot.key))}
+                >
+                  <Icon name="close" className="h-5 w-5" />
+                </button>
+                <button
+                  className="flex h-10 w-10 touch-none items-center justify-center text-neutral-400"
+                  aria-label={t('editor.drag', { name: names[i]! })}
+                  {...handle(slot.key, i)}
+                >
+                  <Icon name="dragHandle" className="h-6 w-6" />
+                </button>
+              </li>
             ))}
-          </div>
-        )}
+          </ul>
 
-        {template?.customized && (
-          <Button size="lg" onClick={() => void remove(t('tpl.resetConfirm'))}>
-            {t('tpl.reset')}
+          <Button size="lg" icon={<Icon name="add" className="h-5 w-5" />} aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            {t('tpl.addSection')}
           </Button>
-        )}
-        {template && !template.builtIn && (
-          <Button size="lg" destructive icon={<Icon name="delete" className="h-5 w-5" />} onClick={() => void remove(t('tpl.deleteConfirm', { name: template.name }))}>
-            {t('tpl.delete')}
-          </Button>
-        )}
-      </div>
+          {adding && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {MUSCLE_GROUPS.map((muscle) => (
+                <Chip key={muscle} on={false} disabled={slots.length >= 30} onClick={() => setSlots(addSlot(slots, muscle))}>
+                  {t(`muscle.${muscle}`)}
+                </Chip>
+              ))}
+            </div>
+          )}
 
-      {error && <p className="mt-2 text-center text-sm text-red-400">{error}</p>}
-      {slots.length === 0 && <p className="mt-2 text-center text-sm text-neutral-500">{t('tpl.noSections')}</p>}
-      <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!valid} onClick={unchanged ? () => setClosed(true) : save}>
-        {t('common.save')}
-      </Button>
-    </Sheet>
+          {template?.customized && (
+            <Button size="lg" onClick={() => void remove(t('tpl.resetConfirm'))}>
+              {t('tpl.reset')}
+            </Button>
+          )}
+          {template && !template.builtIn && (
+            <Button size="lg" destructive icon={<Icon name="delete" className="h-5 w-5" />} onClick={() => void remove(t('tpl.deleteConfirm', { name: template.name }))}>
+              {t('tpl.delete')}
+            </Button>
+          )}
+        </div>
+
+        {error && <p className="mt-2 text-center text-sm text-red-400">{error}</p>}
+        {slots.length === 0 && <p className="mt-2 text-center text-sm text-neutral-500">{t('tpl.noSections')}</p>}
+        <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!valid} onClick={unchanged ? () => setClosed(true) : save}>
+          {t('common.save')}
+        </Button>
+      </Sheet>
+      {editing && (
+        <SectionSheet
+          slot={editing}
+          onSave={(muscle, label) => setSlots(updateSlot(slots, editing.key, muscle, label))}
+          onClose={() => setEditingKey(null)}
+        />
+      )}
+    </>
   );
 }

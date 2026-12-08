@@ -15,6 +15,7 @@ export default function Sheet({
   full = false,
   closed = false,
   leading,
+  solid = false,
 }: {
   title?: string;
   onClose: () => void;
@@ -23,6 +24,8 @@ export default function Sheet({
   closed?: boolean;
   /** A button at the top's near corner, mirroring the close button. */
   leading?: ReactNode;
+  /** Nearly opaque, for a form that must not compete with what is behind it. */
+  solid?: boolean;
 }) {
   // Glisse animates out when `open` flips; only then is the parent told, so it can unmount us.
   const [open, setOpen] = useState(true);
@@ -58,7 +61,7 @@ export default function Sheet({
       title={title}
       closeButton
       action={leading}
-      className={leading ? 'sheet-leading' : undefined}
+      className={[leading && 'sheet-leading', solid && 'ui-sheet-solid'].filter(Boolean).join(' ') || undefined}
       // 85%, not more: the sheet also rises above the home indicator, and taller puts its grabber under the camera
       snapPoints={full ? [0.85] : undefined}
       aria-label={title ?? t('common.close')}

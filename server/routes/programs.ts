@@ -5,7 +5,7 @@ import { MUSCLE_GROUPS, parseBody, privateRouter, userId } from './util.js';
 const ID = z.string().regex(/^[A-Za-z0-9._-]{1,50}$/);
 const name = z.string().trim().max(60);
 const slots = z
-  .array(z.object({ key: ID, muscle: z.enum(MUSCLE_GROUPS) }))
+  .array(z.object({ key: ID, muscle: z.enum(MUSCLE_GROUPS), name: z.string().trim().min(1).max(40).optional() }))
   .min(1)
   .max(30)
   .refine((s) => new Set(s.map((x) => x.key)).size === s.length, 'Section keys must be unique.');
