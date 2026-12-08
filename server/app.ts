@@ -13,6 +13,7 @@ import { pushRoutes } from './routes/push.js';
 import { createPush, type Push } from './push.js';
 import { settingsRoutes } from './routes/settings.js';
 import { historyRoutes, progressRoutes, workoutRoutes } from './routes/workouts.js';
+import { programRoutes } from './routes/programs.js';
 
 export function createApp(sql: Sql, staticDir: string, push: Push = createPush(sql)): Hono<AuthEnv> {
   const app = new Hono<AuthEnv>();
@@ -64,6 +65,7 @@ export function createApp(sql: Sql, staticDir: string, push: Push = createPush(s
   app.route('/api/push', pushRoutes(sql, push));
   app.route('/api/history', historyRoutes(sql));
   app.route('/api/progress', progressRoutes(sql));
+  app.route('/api/programs', programRoutes(sql));
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
   // Hashed build assets never change; everything else (index.html, sw.js, manifest) must revalidate
