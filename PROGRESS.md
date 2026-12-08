@@ -296,3 +296,9 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Template editor: name, drag sections to reorder, add / remove; built-ins can be edited and reset
 - [x] An added exercise card animates into the workout
 - [ ] Check in the browser and on the phone; 018 must run on the deployed DB
+
+## 0.16.1 — Template editor fixes
+- [x] Editor is nearly opaque
+- [x] Dragging a section handle moves the section, not the sheet (also in the workout's Reorder)
+- [x] Tap a section name to rename it or change its muscle group
+- [ ] Check dragging on the phone
