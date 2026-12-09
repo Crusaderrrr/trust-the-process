@@ -37,6 +37,9 @@ export async function logPastWorkout(date: string): Promise<string> {
 
 export const deleteWorkout = (id: string) => remove(id);
 
+/** Marks a workout started without a template as started from one. */
+export const applyTemplate = (id: string, tpl: { id: string; name: string }) => mutate(id, (w) => doc.applyTemplate(w, tpl));
+
 export const updateWorkout = (
   id: string,
   fields: Partial<Pick<Workout, 'title' | 'notes' | 'date' | 'startedAt' | 'finishedAt' | 'restEndsAt' | 'rating' | 'feelings'>>,

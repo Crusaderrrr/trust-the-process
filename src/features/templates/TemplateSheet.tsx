@@ -13,8 +13,19 @@ import CopyTemplateSheet from './CopyTemplateSheet';
 import ProgramSheet from './ProgramSheet';
 import TemplateEditorSheet from './TemplateEditorSheet';
 
-/** "From template": the active program's templates, with the way to switch programs and edit them. */
-export default function TemplateSheet({ onStart, onClose }: { onStart: (template: ProgramTemplate) => void; onClose: () => void }) {
+/**
+ * "From template": the active program's templates, with the way to switch programs and edit them.
+ * `pickOnly`: just choosing one (e.g. to apply it to a finished-off workout), so no editing.
+ */
+export default function TemplateSheet({
+  onStart,
+  onClose,
+  pickOnly = false,
+}: {
+  onStart: (template: ProgramTemplate) => void;
+  onClose: () => void;
+  pickOnly?: boolean;
+}) {
   const library = useDbQuery(getPrograms, [], { key: 'programs', initial: programsOnDevice }) ?? programsOnDevice();
   const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors' });
   const [choosing, setChoosing] = useState(false);
@@ -45,22 +56,26 @@ export default function TemplateSheet({ onStart, onClose }: { onStart: (template
                     </span>
                     <span className="text-sm text-neutral-400">{slotNames(tpl.slots).join(' · ')}</span>
                   </button>
-                  <button
-                    className="flex h-12 w-12 shrink-0 items-center justify-center text-neutral-400"
-                    aria-label={t('tpl.editNamed', { name: tpl.name })}
-                    onClick={() => setEditing({ template: tpl })}
-                  >
-                    <Icon name="edit" className="h-5 w-5" />
-                  </button>
+                  {!pickOnly && (
+                    <button
+                      className="flex h-12 w-12 shrink-0 items-center justify-center text-neutral-400"
+                      aria-label={t('tpl.editNamed', { name: tpl.name })}
+                      onClick={() => setEditing({ template: tpl })}
+                    >
+                      <Icon name="edit" className="h-5 w-5" />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
           </GlassCard>
         )}
-        <Button size="lg" className="mt-3" icon={<Icon name="add" className="h-5 w-5" />} onClick={() => setEditing({})}>
-          {t('today.createTemplate')}
-        </Button>
-        {active.custom && (
+        {!pickOnly && (
+          <Button size="lg" className="mt-3" icon={<Icon name="add" className="h-5 w-5" />} onClick={() => setEditing({})}>
+            {t('today.createTemplate')}
+          </Button>
+        )}
+        {!pickOnly && active.custom && (
           <Button size="lg" className="mt-3" icon={<Icon name="plan" className="h-5 w-5" />} onClick={() => setCopying(true)}>
             {t('tpl.addExisting')}
           </Button>

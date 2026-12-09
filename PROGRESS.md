@@ -318,3 +318,8 @@ Live URL: https://crusaderrrr.github.io/
 
 ## 0.18.0 — Add existing templates to own programs
 - [x] "Add existing template" in a custom program ("From template" and Profile → Workout programs); adds an independent copy
+
+## 0.19.0 — Apply a template when finishing a blank workout
+- [x] Save sheet of a workout started without a template: "Apply template" picks one; exercises the template has no section for are named in a confirm first, and the workout's order is kept
+- [x] Title takes the template's name only while it is still the default; a typed title is kept
+- [ ] Check in the browser and on the phone

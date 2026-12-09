@@ -408,6 +408,8 @@ export const en = {
   'finish.completeSome_one': 'Complete {n} with values',
   'finish.completeSome_other': 'Complete {n} with values',
   'finish.keep': 'Keep logging',
+  'finish.applyTemplate': 'Apply template',
+  'finish.lacking': 'The template has no section for: {names}. Apply it anyway?',
   'finish.save': 'Save workout',
   'short.title': 'Very short workout',
   'short.body': 'This workout lasted only {time}, which is suspiciously short. Did you start logging late?',

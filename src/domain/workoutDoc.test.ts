@@ -4,6 +4,7 @@ import {
   AUTO_WEIGHT,
   addExercises,
   addSet,
+  applyTemplate,
   completeSet,
   deleteSet,
   finalizeWorkout,
@@ -185,6 +186,27 @@ describe('finalizeWorkout', () => {
     expect(done).toMatchObject({ title: 'Keep me', notes: 'old', finishedAt: null });
     expect(sets(done)).toHaveLength(1);
     expect(finalizeWorkout(w, [], { notes: 'new' }).notes).toBe('new');
+  });
+});
+
+describe('applyTemplate', () => {
+  it('marks the workout and takes the template name while the title is the default', () => {
+    const w = addExercises(base(), [item(1, bench)]);
+    const applied = applyTemplate(w, { id: 'upper', name: 'Upper A' });
+    expect(applied).toMatchObject({ templateId: 'upper', title: 'Upper A' });
+  });
+
+  it('keeps a title the user typed', () => {
+    expect(applyTemplate({ ...base(), title: 'Leg day' }, { id: 'lower', name: 'Lower' })).toMatchObject({
+      templateId: 'lower',
+      title: 'Leg day',
+    });
+  });
+
+  it('leaves the exercises and their order alone', () => {
+    const w = addExercises(base(), [item(1, row), item(2, bench)]);
+    const applied = applyTemplate(w, { id: 'upper', name: 'Upper A' });
+    expect(applied.exercises).toEqual(w.exercises);
   });
 });
 

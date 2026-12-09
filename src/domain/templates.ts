@@ -75,6 +75,20 @@ export function layoutSlots<E extends { id: string }>(
   return { rows, extras: exercises.filter((e) => !used.has(e.id)) };
 }
 
+/**
+ * Exercises that fit no section of the template. Each exercise, in the workout's order, takes the
+ * first still-free section whose muscles include its muscle; the rest are returned in order.
+ */
+export function unmatchedExercises<E extends { muscleGroup: MuscleGroup }>(slots: TemplateSlot[], exercises: E[]): E[] {
+  const free = [...slots];
+  return exercises.filter((e) => {
+    const i = free.findIndex((s) => s.muscles.includes(e.muscleGroup));
+    if (i < 0) return true;
+    free.splice(i, 1);
+    return false;
+  });
+}
+
 /** Colours a template can take. */
 export const PALETTE = ['#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#f87171', '#2dd4bf', '#a3e635', '#e5e5e5'] as const;
 /** Workouts that used no template. */

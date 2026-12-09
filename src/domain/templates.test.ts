@@ -1,9 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { addSlot, layoutSlots, nextColor, NO_TEMPLATE_COLOR, PALETTE, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from './templates';
+import {
+  addSlot,
+  layoutSlots,
+  nextColor,
+  NO_TEMPLATE_COLOR,
+  PALETTE,
+  removeSlot,
+  slotNames,
+  templateColor,
+  unmatchedExercises,
+  updateSlot,
+  type TemplateSlot,
+} from './templates';
 
 const s = (key: string, ...muscles: TemplateSlot['muscles']): TemplateSlot => ({ key, muscles });
 const slots = [s('chest1', 'chest'), s('back', 'back'), s('chest2', 'chest')];
 const ex = (id: string) => ({ id });
+
+describe('unmatchedExercises', () => {
+  const at = (id: string, muscleGroup: TemplateSlot['muscles'][number]) => ({ id, muscleGroup });
+
+  it('is empty when every exercise fits a section', () => {
+    expect(unmatchedExercises(slots, [at('a', 'back'), at('b', 'chest')])).toEqual([]);
+  });
+
+  it('returns the exercises no section allows, in workout order', () => {
+    const lacking = [at('legs1', 'legs'), at('legs2', 'legs')];
+    expect(unmatchedExercises(slots, [at('b', 'back'), ...lacking])).toEqual(lacking);
+  });
+
+  it('gives each section to one exercise only', () => {
+    // Two chest exercises, one chest section: the second one is left over.
+    expect(unmatchedExercises([s('chest', 'chest')], [at('a', 'chest'), at('b', 'chest')])).toEqual([at('b', 'chest')]);
+  });
+
+  it('lets a section with several muscles take any of them', () => {
+    expect(unmatchedExercises([s('upper', 'chest', 'back')], [at('a', 'back')])).toEqual([]);
+  });
+
+  it('returns nothing for an empty workout', () => {
+    expect(unmatchedExercises(slots, [])).toEqual([]);
+  });
+});
 
 describe('templates', () => {
   it('numbers only muscles that repeat, following the order', () => {

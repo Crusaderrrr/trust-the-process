@@ -100,6 +100,18 @@ export function newPastWorkout(id: string, date: string, start: Date): WorkoutDe
 
 // ---- workout fields ----
 
+/** The title a template gives a workout: the template's name, unless the user typed a title of their own. */
+export function templateTitle(w: Pick<Workout, 'title' | 'startedAt'>, name: string): string {
+  return w.title === defaultTitle(new Date(w.startedAt)) ? name : w.title;
+}
+
+/** Marks the workout as started from a template. Exercises, sets and their order are not touched. */
+export const applyTemplate = (w: WorkoutDetail, tpl: { id: string; name: string }): WorkoutDetail => ({
+  ...w,
+  templateId: tpl.id,
+  title: templateTitle(w, tpl.name),
+});
+
 export const updateFields = (
   w: WorkoutDetail,
   fields: Partial<Pick<Workout, 'title' | 'notes' | 'date' | 'startedAt' | 'finishedAt' | 'restEndsAt' | 'rating' | 'feelings'>>,

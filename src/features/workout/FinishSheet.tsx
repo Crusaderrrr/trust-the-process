@@ -19,7 +19,12 @@ import {
 } from '../../domain/workout';
 import { useDbQuery, useNow } from '../../hooks/useDbQuery';
 import { sessionsByExercise } from '../../repositories/progress';
-import { finalizeWorkout, updateWorkout, type WorkoutDetail } from '../../repositories/workouts';
+import { finalizeWorkout, applyTemplate, updateWorkout, type WorkoutDetail } from '../../repositories/workouts';
+import { templateTitle } from '../../domain/workoutDoc';
+import { unmatchedExercises } from '../../domain/templates';
+import type { ProgramTemplate } from '../../domain/programs';
+import { confirmAsync } from '../../components/confirm';
+import TemplateSheet from '../templates/TemplateSheet';
 import { t, tn } from '../../i18n';
 
 /** Incomplete sets that could be ticked now (have values, or Previous to fall back on). */
@@ -62,6 +67,7 @@ export default function FinishSheet({
   const [notes, setNotes] = useState(workout.notes ?? '');
   const [rating, setRating] = useState<Rating | null>(null);
   const [feelings, setFeelings] = useState<Feeling[]>([]);
+  const [picking, setPicking] = useState(false);
   const now = useNow();
   const [step, setStep] = useState<'short' | 'duration' | 'save'>(() => {
     if (start) return start;
@@ -139,58 +145,77 @@ export default function FinishSheet({
     );
   }
 
+  // Picking a template applies it at once. Exercises stay in the workout's order; ones the template
+  // has no section for are named first, and the user can still back out. The title follows the
+  // template only while the user has not typed one here.
+  const applyPicked = async (tpl: ProgramTemplate) => {
+    const lacking = unmatchedExercises(tpl.slots, workout.exercises);
+    if (lacking.length > 0 && !(await confirmAsync(t('finish.lacking', { names: lacking.map((e) => e.name).join(', ') })))) return;
+    setPicking(false);
+    await applyTemplate(workout.id, tpl);
+    setTitle((prev) => (prev === workout.title ? templateTitle(workout, tpl.name) : prev));
+  };
+
   const summary = summarize(allSets);
   const duration = times
     ? (Date.parse(times.finishedAt) - Date.parse(times.startedAt)) / 1000
     : durationAt(workout, now);
 
   return (
-    <Sheet title={t('finish.save')} onClose={onClose}>
-      <div className="flex flex-col gap-3 pb-2">
-        <Input size="lg" value={title} onValueChange={setTitle} placeholder={t('workout.title')} />
-        <CheckIn
-          rating={rating}
-          feelings={feelings}
-          onChange={(v) => {
-            setRating(v.rating);
-            setFeelings(v.feelings);
-          }}
-        />
-        <textarea
-          className={input}
-          rows={2}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder={t('workout.notes')}
-        />
-        <GlassCard>
-          <div className="grid grid-cols-4 gap-1 p-3 text-center">
-            <Stat icon="clock" label={t('stat.time')} value={formatDuration(duration)} />
-            <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
-            <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
-            <Stat icon="trophy" label={t('stat.prs')} value={prs === undefined ? '…' : String(prs)} />
-          </div>
-        </GlassCard>
-        <Button
-          size="lg"
-          variant="filled"
-          icon={<Icon name="save" />}
-          onClick={async () => {
-            if (times) await updateWorkout(workout.id, { date: times.date, startedAt: times.startedAt });
-            await finalizeWorkout(workout.id, [], {
-              title: title.trim() || workout.title,
-              notes,
-              rating,
-              feelings,
-              finishedAt: times?.finishedAt ?? finishedAtFor(workout, Date.now()),
-            });
-            onFinished();
-          }}
-        >
-          {t('finish.save')}
-        </Button>
-      </div>
-    </Sheet>
+    <>
+      <Sheet title={t('finish.save')} onClose={onClose}>
+        <div className="flex flex-col gap-3 pb-2">
+          <Input size="lg" value={title} onValueChange={setTitle} placeholder={t('workout.title')} />
+          <CheckIn
+            rating={rating}
+            feelings={feelings}
+            onChange={(v) => {
+              setRating(v.rating);
+              setFeelings(v.feelings);
+            }}
+          />
+          <textarea
+            className={input}
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder={t('workout.notes')}
+          />
+          <GlassCard>
+            <div className="grid grid-cols-4 gap-1 p-3 text-center">
+              <Stat icon="clock" label={t('stat.time')} value={formatDuration(duration)} />
+              <Stat icon="weight" label={t('stat.volume')} value={t('unit.kgValue', { v: formatWeight(summary.volume) })} />
+              <Stat icon="sets" label={t('stat.sets')} value={String(summary.sets)} />
+              <Stat icon="trophy" label={t('stat.prs')} value={prs === undefined ? '…' : String(prs)} />
+            </div>
+          </GlassCard>
+          {!workout.templateId && (
+            <Button size="lg" icon={<Icon name="plan" className="h-5 w-5" />} onClick={() => setPicking(true)}>
+              {t('finish.applyTemplate')}
+            </Button>
+          )}
+          <Button
+            size="lg"
+            variant="filled"
+            icon={<Icon name="save" />}
+            onClick={async () => {
+              if (times) await updateWorkout(workout.id, { date: times.date, startedAt: times.startedAt });
+              await finalizeWorkout(workout.id, [], {
+                title: title.trim() || workout.title,
+                notes,
+                rating,
+                feelings,
+                finishedAt: times?.finishedAt ?? finishedAtFor(workout, Date.now()),
+              });
+              onFinished();
+            }}
+          >
+            {t('finish.save')}
+          </Button>
+        </div>
+      </Sheet>
+      {picking && <TemplateSheet pickOnly onStart={(tpl) => void applyPicked(tpl)} onClose={() => setPicking(false)} />}
+    </>
   );
 }
 

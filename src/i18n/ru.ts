@@ -419,6 +419,8 @@ export const ru: Record<string, string> = {
   'finish.completeSome_many': 'Отметить {n} с данными',
   'finish.completeSome_other': 'Отметить {n} с данными',
   'finish.keep': 'Продолжить тренировку',
+  'finish.applyTemplate': 'Применить шаблон',
+  'finish.lacking': 'В шаблоне нет секции для: {names}. Всё равно применить?',
   'finish.save': 'Сохранить тренировку',
   'short.title': 'Очень короткая тренировка',
   'short.body': 'Тренировка длилась всего {time} — подозрительно мало. Может, вы начали записывать с опозданием?',
