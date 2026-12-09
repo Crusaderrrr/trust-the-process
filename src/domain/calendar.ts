@@ -1,29 +1,37 @@
 import { addDays, isoWeekday, toLocalDate } from './dates';
-import { RATING_COLOR, type Rating } from './checkIn';
 import { templateColor } from './templates';
 
 export type DayStatus = 'done' | 'rest';
 
-/** What a calendar day's dot shows: the day's mood, or the template of each workout. */
-export type DotMode = 'mood' | 'template';
+// A day cell shows the mood as a dot at the top and the templates used as a strip at the bottom:
+// different shapes, so both can be shown at once without being mistaken for each other.
 
-/** Most dots one day cell shows in template mode. */
-export const MAX_DOTS = 3;
+/** Most segments one day's template strip has. */
+export const MAX_STRIP = 3;
 
 /**
- * Colours of a day's dots. Mood: one dot for the day's mood, if it has one. Template: one dot per
- * workout that used a template, in workout order (workouts without one get none); at most MAX_DOTS.
+ * Colours of a day's template strip: one segment per workout that used a template, in workout
+ * order (workouts without one add none); at most MAX_STRIP.
  */
-export function dayDots(
-  day: { mood: Rating | null; workouts: { templateId: string | null }[] },
-  mode: DotMode,
-  colors: Record<string, string> = {},
-): string[] {
-  if (mode === 'mood') return day.mood ? [RATING_COLOR[day.mood]] : [];
-  return day.workouts
+export function templateStrip(workouts: { templateId: string | null }[], colors: Record<string, string> = {}): string[] {
+  return workouts
     .filter((w) => w.templateId)
-    .slice(0, MAX_DOTS)
+    .slice(0, MAX_STRIP)
     .map((w) => templateColor(w.templateId, colors));
+}
+
+/**
+ * Templates used in a period, once each, in the order first used. `title` is the first such
+ * workout's title, a name to show for a template that no longer exists.
+ */
+export function usedTemplates(
+  days: { workouts: { templateId: string | null; title: string }[] }[],
+): { id: string; title: string }[] {
+  const seen = new Map<string, string>();
+  for (const { workouts } of days) {
+    for (const { templateId, title } of workouts) if (templateId && !seen.has(templateId)) seen.set(templateId, title);
+  }
+  return [...seen].map(([id, title]) => ({ id, title }));
 }
 
 /** Inclusive list of dates from → to. */

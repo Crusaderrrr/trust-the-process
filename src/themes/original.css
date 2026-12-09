@@ -46,9 +46,9 @@
     .ui-mark-idle { @apply glass-dark text-neutral-400; }
     .ui-day-done { @apply glass-green text-neutral-950; }
     .ui-day-idle { @apply glass-dark text-neutral-400; }
-    /* The whole day cell is green, so its tick needs no circle. */
-    .ui-day-tick {}
     .ui-mood { @apply shadow-[2px_2px_3px_rgba(0,0,0,0.6)]; }
+    /* template strip at the bottom of a day cell (colour inline, per template) */
+    .ui-day-strip { @apply shadow-[1px_1px_2px_rgba(0,0,0,0.6)]; }
     .ui-row-accent { @apply glass-green text-neutral-950; }
     .ui-row-muted { @apply glass-dark text-neutral-400; }
     /* the open program: a light wash of the accent */

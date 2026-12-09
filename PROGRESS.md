@@ -332,3 +332,8 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.20.1 — Calendar: dot switch in the card header
 - [x] The Mood / Template buttons moved into the card header, left of the month title, with the arrows at the right; the separate row above the card is gone (month view only)
 - [ ] Check in the browser and on the phone (Russian labels are the tight case)
+
+## 0.21.0 — Calendar: mood dot + template strip, with a legend
+- [x] No switch any more (replaces 0.20.0/0.20.1): the mood stays the dot at the top of a day, the templates used are a strip at the bottom (one segment per workout, up to three); the check tick is gone (the green cell already means done)
+- [x] "This month" lists the templates used with their colours; the day sheet always shows each workout's template colour
+- [ ] Check in the browser and on the phone

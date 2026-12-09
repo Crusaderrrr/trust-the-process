@@ -296,8 +296,6 @@ export const ru: Record<string, string> = {
   // Calendar
   'calendar.month': 'Месяц',
   'calendar.year': 'Год',
-  'calendar.dotMood': 'Настроение',
-  'calendar.dotTemplate': 'Шаблон',
   'calendar.prevYear': 'Предыдущий год',
   'calendar.nextYear': 'Следующий год',
   'calendar.prevMonth': 'Предыдущий месяц',

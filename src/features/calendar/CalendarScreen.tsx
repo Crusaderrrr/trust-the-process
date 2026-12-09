@@ -4,15 +4,17 @@ import { useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { GlassCard, LinkButton, PageHeader, SectionTitle, Segmented } from '../../components/ui';
-import { dayDots, monthGrid, type DayStatus, type DotMode } from '../../domain/calendar';
+import { monthGrid, templateStrip, usedTemplates, type DayStatus } from '../../domain/calendar';
+import { RATING_COLOR } from '../../domain/checkIn';
 import { today, toLocalDate } from '../../domain/dates';
+import { findTemplate } from '../../domain/programs';
 import { templateColor } from '../../domain/templates';
 import { useDbQuery } from '../../hooks/useDbQuery';
+import { getPrograms, programsOnDevice } from '../../repositories/programs';
 import { logPastWorkout } from '../../repositories/workouts';
 import { getTemplateColors } from '../../repositories/templates';
 import { formatDate } from '../history/HistoryScreen';
 import YearView from './YearView';
-import { getDotMode, setDotMode } from './dotMode';
 import { useDays, type DayInfo } from './useDays';
 import { dateLocale, t } from '../../i18n';
 import { exerciseName } from '../../repositories/exerciseNames';
@@ -37,8 +39,8 @@ export default function CalendarScreen() {
   });
   const [view, setView] = useState<'month' | 'year'>('month');
   const [open, setOpen] = useState<string | null>(null);
-  const [dots, setDots] = useState<DotMode>(getDotMode);
   const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors' }) ?? {};
+  const library = useDbQuery(getPrograms, [], { key: 'programs', initial: programsOnDevice }) ?? programsOnDevice();
   const touchX = useRef<number | null>(null);
   const navigate = useNavigate();
 
@@ -61,6 +63,11 @@ export default function CalendarScreen() {
   };
 
   const done = days?.filter((d) => d.status === 'done').length ?? 0;
+  // Legend for the strips: this month's templates, named as they are now (else as first logged).
+  const legend = usedTemplates(days ?? []).map(({ id, title }) => ({
+    id,
+    name: findTemplate(library.programs, id)?.name ?? title,
+  }));
 
   return (
     <div
@@ -81,38 +88,20 @@ export default function CalendarScreen() {
         onValueChange={(v) => (setSlide(''), setView(v as 'month' | 'year'))}
       />
 
-      {/* One card for both views: dot switch (month view only), title, arrows. */}
+      {/* One card for both views, with the arrows inside. */}
       <GlassCard>
         <section className="overflow-hidden p-3">
-          <div className="mb-3 flex items-center gap-2">
-            {view === 'month' && (
-              <div className="flex shrink-0 gap-1">
-                {(['mood', 'template'] as const).map((mode) => (
-                  <Button
-                    key={mode}
-                    size="sm"
-                    variant={dots === mode ? 'filled' : undefined}
-                    aria-pressed={dots === mode}
-                    onClick={() => {
-                      setDotMode(mode);
-                      setDots(mode);
-                    }}
-                  >
-                    {t(mode === 'mood' ? 'calendar.dotMood' : 'calendar.dotTemplate')}
-                  </Button>
-                ))}
-              </div>
-            )}
-            <span className="min-w-0 flex-1 truncate px-1 font-semibold">
-              {view === 'year'
-                ? month.y
-                : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
-            </span>
+          <div className="mb-3 flex items-center justify-between">
             <Button
               icon={<Icon name="back" />}
               onClick={() => shift(-1)}
               aria-label={t(view === 'year' ? 'calendar.prevYear' : 'calendar.prevMonth')}
             />
+            <span className="font-semibold">
+              {view === 'year'
+                ? month.y
+                : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
+            </span>
             <Button
               icon={<Icon name="chevronRight" />}
               onClick={() => shift(1)}
@@ -139,7 +128,7 @@ export default function CalendarScreen() {
                 ))}
                 {cells.map((date, i) => {
                   const d = date ? byDate.get(date) : undefined;
-                  const dotColors = d ? dayDots(d, dots, colors) : [];
+                  const strip = d ? templateStrip(d.workouts, colors) : [];
                   return date ? (
                     <button
                       key={date}
@@ -151,17 +140,19 @@ export default function CalendarScreen() {
                         d?.workouts.length === 1 ? navigate(`/history/${d.workouts[0]!.id}`) : setOpen(date)
                       }
                     >
-                      {dotColors.length > 0 && (
-                        <span className="absolute inset-x-1 top-1 flex justify-evenly">
-                          {dotColors.map((c, n) => (
-                            <span key={n} className="ui-mood h-2 w-2 rounded-full" style={{ background: c }} />
-                          ))}
-                        </span>
+                      {d?.mood && (
+                        <span
+                          className="ui-mood absolute left-1/2 top-1 h-2 w-2 -translate-x-1/2 rounded-full"
+                          style={{ background: RATING_COLOR[d.mood] }}
+                        />
                       )}
                       {Number(date.slice(8))}
-                      {d?.status === 'done' && (
-                        <span className="ui-day-tick absolute bottom-1 right-1 flex h-3.5 w-3.5 rounded-full">
-                          <Icon name="check" className="h-full w-full p-px" />
+                      {/* Templates used: one segment per workout. The green cell already says "done". */}
+                      {strip.length > 0 && (
+                        <span className="absolute inset-x-1.5 bottom-1 flex h-1 gap-0.5">
+                          {strip.map((c, n) => (
+                            <span key={n} className="ui-day-strip flex-1 rounded-full" style={{ background: c }} />
+                          ))}
                         </span>
                       )}
                     </button>
@@ -183,28 +174,28 @@ export default function CalendarScreen() {
               <div className="text-2xl font-bold text-green-500">{done}</div>
               <div className="text-xs text-neutral-400">{t('status.done')}</div>
             </div>
+            {legend.length > 0 && (
+              <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-white/[0.06] px-4 py-3 text-sm text-neutral-300">
+                {legend.map((tpl) => (
+                  <li key={tpl.id} className="flex items-center gap-2">
+                    <span className="ui-day-strip h-1 w-4 shrink-0 rounded-full" style={{ background: templateColor(tpl.id, colors) }} />
+                    {tpl.name}
+                  </li>
+                ))}
+              </ul>
+            )}
           </GlassCard>
         </section>
       )}
 
       {open && byDate.get(open) && (
-        <DaySheet day={byDate.get(open)!} dots={dots} colors={colors} onClose={() => setOpen(null)} />
+        <DaySheet day={byDate.get(open)!} colors={colors} onClose={() => setOpen(null)} />
       )}
     </div>
   );
 }
 
-export function DaySheet({
-  day,
-  dots,
-  colors,
-  onClose,
-}: {
-  day: DayInfo;
-  dots: DotMode;
-  colors: Record<string, string>;
-  onClose: () => void;
-}) {
+export function DaySheet({ day, colors, onClose }: { day: DayInfo; colors: Record<string, string>; onClose: () => void }) {
   const navigate = useNavigate();
   const now = today();
 
@@ -223,7 +214,7 @@ export function DaySheet({
         {day.workouts.map((w) => (
           <div key={w.id} className="flex flex-col gap-1.5">
             <LinkButton to={`/history/${w.id}`} className="w-full justify-start!" icon={<Icon name="dumbbell" className="h-5 w-5 text-green-500" />}>
-              {dots === 'template' && w.templateId && (
+              {w.templateId && (
                 <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: templateColor(w.templateId, colors) }} />
               )}
               <span className="flex-1 text-left">{w.title}</span>

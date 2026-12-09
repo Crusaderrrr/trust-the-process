@@ -1,34 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { datesBetween, dayDots, monthGrid } from './calendar';
+import { datesBetween, monthGrid, templateStrip, usedTemplates } from './calendar';
 import { NO_TEMPLATE_COLOR, PALETTE } from './templates';
 
-describe('day dots', () => {
-  const day = (mood: 'good' | 'okay' | 'bad' | null, ...templateIds: (string | null)[]) => ({
-    mood,
-    workouts: templateIds.map((templateId) => ({ templateId })),
+const used = (...templateIds: (string | null)[]) => templateIds.map((templateId) => ({ templateId }));
+
+describe('template strip', () => {
+  it('has one segment per workout that used a template, in order, skipping blank workouts', () => {
+    expect(templateStrip(used('upper', null, 'lower'))).toEqual([PALETTE[0], PALETTE[1]]);
+    expect(templateStrip(used(null))).toEqual([]);
+    expect(templateStrip([])).toEqual([]);
   });
 
-  it('shows the mood as one dot, or none without a mood', () => {
-    expect(dayDots(day('good', 'upper'), 'mood')).toEqual(['#22C55E']);
-    expect(dayDots(day(null, 'upper'), 'mood')).toEqual([]);
-  });
-
-  it('shows one template dot per workout, in order, skipping blank workouts', () => {
-    expect(dayDots(day(null, 'upper', null, 'lower'), 'template')).toEqual([PALETTE[0], PALETTE[1]]);
-    expect(dayDots(day(null, null), 'template')).toEqual([]);
-    expect(dayDots(day(null), 'template')).toEqual([]);
-  });
-
-  it('caps the template dots at three', () => {
-    expect(dayDots(day(null, 'upper', 'lower', 'upper', 'lower'), 'template')).toHaveLength(3);
+  it('has at most three segments', () => {
+    expect(templateStrip(used('upper', 'lower', 'upper', 'lower'))).toHaveLength(3);
   });
 
   it('uses the colour the user picked for a template', () => {
-    expect(dayDots(day(null, 'upper'), 'template', { upper: PALETTE[7] })).toEqual([PALETTE[7]]);
+    expect(templateStrip(used('upper'), { upper: PALETTE[7] })).toEqual([PALETTE[7]]);
   });
 
   it('falls back to the no-template colour for a template it does not know', () => {
-    expect(dayDots(day(null, 'deleted-template'), 'template')).toEqual([NO_TEMPLATE_COLOR]);
+    expect(templateStrip(used('deleted-template'))).toEqual([NO_TEMPLATE_COLOR]);
+  });
+});
+
+describe('used templates', () => {
+  const day = (...ws: [string | null, string][]) => ({ workouts: ws.map(([templateId, title]) => ({ templateId, title })) });
+
+  it('lists each template once, in the order first used, named after its first workout', () => {
+    const days = [day(['upper', 'Upper A']), day(), day([null, 'Evening workout'], ['lower', 'Legs']), day(['upper', 'Upper B'])];
+    expect(usedTemplates(days)).toEqual([
+      { id: 'upper', title: 'Upper A' },
+      { id: 'lower', title: 'Legs' },
+    ]);
+  });
+
+  it('is empty when no workout used a template', () => {
+    expect(usedTemplates([day([null, 'Evening workout'])])).toEqual([]);
   });
 });
 
