@@ -226,8 +226,8 @@ export function workoutRoutes(sql: Sql, push: Push) {
     const q = z.object({ from: z.string().regex(DATE_RE), to: z.string().regex(DATE_RE) }).safeParse(c.req.query());
     if (!q.success) return c.json({ error: 'invalid_input', message: 'from and to are required.' }, 400);
     const uid = userId(c);
-    const workouts = await sql<{ id: string; title: string; date: string; rating: string | null }[]>`
-      SELECT id, title, date, rating FROM workout
+    const workouts = await sql<{ id: string; title: string; date: string; rating: string | null; template_id: string | null }[]>`
+      SELECT id, title, date, rating, template_id FROM workout
       WHERE user_id = ${uid} AND finished_at IS NOT NULL AND date BETWEEN ${q.data.from} AND ${q.data.to}
       ORDER BY date, started_at`;
     const notes = await sql<{ workout_id: string; name: string; note: string }[]>`
@@ -237,8 +237,9 @@ export function workoutRoutes(sql: Sql, push: Push) {
         AND w.date BETWEEN ${q.data.from} AND ${q.data.to}
       ORDER BY we.position, we.id`;
     return c.json(
-      workouts.map((w) => ({
+      workouts.map(({ template_id, ...w }) => ({
         ...w,
+        templateId: template_id,
         notes: notes.filter((n) => n.workout_id === w.id).map((n) => ({ workoutId: n.workout_id, name: n.name, note: n.note })),
       })),
     );

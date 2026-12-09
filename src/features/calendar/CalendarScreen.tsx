@@ -4,12 +4,15 @@ import { useNavigate } from 'react-router';
 import Icon from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { GlassCard, LinkButton, PageHeader, SectionTitle, Segmented } from '../../components/ui';
-import { monthGrid, type DayStatus } from '../../domain/calendar';
-import { RATING_COLOR } from '../../domain/checkIn';
+import { dayDots, monthGrid, type DayStatus, type DotMode } from '../../domain/calendar';
 import { today, toLocalDate } from '../../domain/dates';
+import { templateColor } from '../../domain/templates';
+import { useDbQuery } from '../../hooks/useDbQuery';
 import { logPastWorkout } from '../../repositories/workouts';
+import { getTemplateColors } from '../../repositories/templates';
 import { formatDate } from '../history/HistoryScreen';
 import YearView from './YearView';
+import { getDotMode, setDotMode } from './dotMode';
 import { useDays, type DayInfo } from './useDays';
 import { dateLocale, t } from '../../i18n';
 import { exerciseName } from '../../repositories/exerciseNames';
@@ -34,6 +37,8 @@ export default function CalendarScreen() {
   });
   const [view, setView] = useState<'month' | 'year'>('month');
   const [open, setOpen] = useState<string | null>(null);
+  const [dots, setDots] = useState<DotMode>(getDotMode);
+  const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors' }) ?? {};
   const touchX = useRef<number | null>(null);
   const navigate = useNavigate();
 
@@ -76,6 +81,23 @@ export default function CalendarScreen() {
         onValueChange={(v) => (setSlide(''), setView(v as 'month' | 'year'))}
       />
 
+      {/* What a day's dot shows; only month view has dots. */}
+      {view === 'month' && (
+        <Segmented
+          size="lg"
+          items={[
+            { value: 'mood', label: t('calendar.dotMood') },
+            { value: 'template', label: t('calendar.dotTemplate') },
+          ]}
+          value={dots}
+          onValueChange={(v) => {
+            const mode = v as DotMode;
+            setDotMode(mode);
+            setDots(mode);
+          }}
+        />
+      )}
+
       {/* One card for both views, with the arrows inside. */}
       <GlassCard>
         <section className="overflow-hidden p-3">
@@ -116,6 +138,7 @@ export default function CalendarScreen() {
                 ))}
                 {cells.map((date, i) => {
                   const d = date ? byDate.get(date) : undefined;
+                  const dotColors = d ? dayDots(d, dots, colors) : [];
                   return date ? (
                     <button
                       key={date}
@@ -127,11 +150,12 @@ export default function CalendarScreen() {
                         d?.workouts.length === 1 ? navigate(`/history/${d.workouts[0]!.id}`) : setOpen(date)
                       }
                     >
-                      {d?.mood && (
-                        <span
-                          className="ui-mood absolute left-1/2 top-1 h-2 w-2 -translate-x-1/2 rounded-full"
-                          style={{ background: RATING_COLOR[d.mood] }}
-                        />
+                      {dotColors.length > 0 && (
+                        <span className="absolute inset-x-1 top-1 flex justify-evenly">
+                          {dotColors.map((c, n) => (
+                            <span key={n} className="ui-mood h-2 w-2 rounded-full" style={{ background: c }} />
+                          ))}
+                        </span>
                       )}
                       {Number(date.slice(8))}
                       {d?.status === 'done' && (
@@ -162,12 +186,24 @@ export default function CalendarScreen() {
         </section>
       )}
 
-      {open && byDate.get(open) && <DaySheet day={byDate.get(open)!} onClose={() => setOpen(null)} />}
+      {open && byDate.get(open) && (
+        <DaySheet day={byDate.get(open)!} dots={dots} colors={colors} onClose={() => setOpen(null)} />
+      )}
     </div>
   );
 }
 
-export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }) {
+export function DaySheet({
+  day,
+  dots,
+  colors,
+  onClose,
+}: {
+  day: DayInfo;
+  dots: DotMode;
+  colors: Record<string, string>;
+  onClose: () => void;
+}) {
   const navigate = useNavigate();
   const now = today();
 
@@ -186,6 +222,9 @@ export function DaySheet({ day, onClose }: { day: DayInfo; onClose: () => void }
         {day.workouts.map((w) => (
           <div key={w.id} className="flex flex-col gap-1.5">
             <LinkButton to={`/history/${w.id}`} className="w-full justify-start!" icon={<Icon name="dumbbell" className="h-5 w-5 text-green-500" />}>
+              {dots === 'template' && w.templateId && (
+                <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: templateColor(w.templateId, colors) }} />
+              )}
               <span className="flex-1 text-left">{w.title}</span>
               <Icon name="chevronRight" className="h-5 w-5 text-neutral-500" />
             </LinkButton>

@@ -157,7 +157,16 @@ export async function listHistory(): Promise<HistoryItem[]> {
 /** Finished workouts in a date range (for the calendar), with their per-exercise notes. */
 export async function workoutsBetween(from: string, to: string) {
   await settled();
-  return api<{ id: string; title: string; date: string; rating: Rating | null; notes: { workoutId: string; name: string; note: string }[] }[]>(
+  return api<
+    {
+      id: string;
+      title: string;
+      date: string;
+      rating: Rating | null;
+      templateId: string | null;
+      notes: { workoutId: string; name: string; note: string }[];
+    }[]
+  >(
     'GET',
     `/workouts?from=${from}&to=${to}`,
   );

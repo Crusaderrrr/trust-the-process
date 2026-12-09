@@ -323,3 +323,8 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Save sheet of a workout started without a template: "Apply template" picks one; exercises the template has no section for are named in a confirm first, and the workout's order is kept
 - [x] Title takes the template's name only while it is still the default; a typed title is kept
 - [ ] Check in the browser and on the phone
+
+## 0.20.0 — Calendar shows the template used
+- [x] Month view: a Mood | Template switch under Month/Year (per device); Template mode draws one dot per workout that used a template, evenly spaced (up to three); the day sheet shows each workout's template colour
+- [x] `GET /workouts?from&to` returns `templateId`
+- [ ] Check in the browser and on the phone

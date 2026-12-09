@@ -190,6 +190,9 @@ describe('workouts', () => {
     expect((await call('PUT', `/api/workouts/${w.id}`, ann, w)).status).toBe(200);
     expect((await call('GET', `/api/workouts/${w.id}`, ann)).json.workout).toMatchObject({ templateId: 'upper', date: '2026-09-01' });
     expect((await call('GET', '/api/history', ann)).json.find((h: { id: string }) => h.id === w.id)).toMatchObject({ templateId: 'upper', date: '2026-09-01' });
+    expect((await call('GET', '/api/workouts?from=2026-09-01&to=2026-09-01', ann)).json).toContainEqual(
+      expect.objectContaining({ id: w.id, templateId: 'upper' }),
+    );
 
     expect((await call('GET', '/api/settings/template-colors', ann)).json).toEqual({});
     expect((await call('PUT', '/api/settings/template-colors/upper', ann, { color: '#a78bfa' })).status).toBe(200);

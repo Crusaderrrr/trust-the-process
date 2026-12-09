@@ -6,7 +6,7 @@ import { workoutsBetween } from '../../repositories/workouts';
 export type DayInfo = {
   date: string;
   status: DayStatus;
-  workouts: { id: string; title: string; notes: { name: string; note: string }[] }[];
+  workouts: { id: string; title: string; templateId: string | null; notes: { name: string; note: string }[] }[];
   /** Optional mood mark: the day's last rated workout. */
   mood: Rating | null;
 };

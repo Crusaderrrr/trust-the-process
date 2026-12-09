@@ -291,6 +291,8 @@ export const en = {
   // Calendar
   'calendar.month': 'Month',
   'calendar.year': 'Year',
+  'calendar.dotMood': 'Mood',
+  'calendar.dotTemplate': 'Template',
   'calendar.prevYear': 'Previous year',
   'calendar.nextYear': 'Next year',
   'calendar.prevMonth': 'Previous month',
