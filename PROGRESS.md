@@ -328,3 +328,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Month view: a Mood | Template switch under Month/Year (per device); Template mode draws one dot per workout that used a template, evenly spaced (up to three); the day sheet shows each workout's template colour
 - [x] `GET /workouts?from&to` returns `templateId`
 - [ ] Check in the browser and on the phone
+
+## 0.20.1 — Calendar: dot switch in the card header
+- [x] The Mood / Template buttons moved into the card header, left of the month title, with the arrows at the right; the separate row above the card is gone (month view only)
+- [ ] Check in the browser and on the phone (Russian labels are the tight case)

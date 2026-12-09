@@ -81,37 +81,38 @@ export default function CalendarScreen() {
         onValueChange={(v) => (setSlide(''), setView(v as 'month' | 'year'))}
       />
 
-      {/* What a day's dot shows; only month view has dots. */}
-      {view === 'month' && (
-        <Segmented
-          size="lg"
-          items={[
-            { value: 'mood', label: t('calendar.dotMood') },
-            { value: 'template', label: t('calendar.dotTemplate') },
-          ]}
-          value={dots}
-          onValueChange={(v) => {
-            const mode = v as DotMode;
-            setDotMode(mode);
-            setDots(mode);
-          }}
-        />
-      )}
-
-      {/* One card for both views, with the arrows inside. */}
+      {/* One card for both views: dot switch (month view only), title, arrows. */}
       <GlassCard>
         <section className="overflow-hidden p-3">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex items-center gap-2">
+            {view === 'month' && (
+              <div className="flex shrink-0 gap-1">
+                {(['mood', 'template'] as const).map((mode) => (
+                  <Button
+                    key={mode}
+                    size="sm"
+                    variant={dots === mode ? 'filled' : undefined}
+                    aria-pressed={dots === mode}
+                    onClick={() => {
+                      setDotMode(mode);
+                      setDots(mode);
+                    }}
+                  >
+                    {t(mode === 'mood' ? 'calendar.dotMood' : 'calendar.dotTemplate')}
+                  </Button>
+                ))}
+              </div>
+            )}
+            <span className="min-w-0 flex-1 truncate px-1 font-semibold">
+              {view === 'year'
+                ? month.y
+                : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
+            </span>
             <Button
               icon={<Icon name="back" />}
               onClick={() => shift(-1)}
               aria-label={t(view === 'year' ? 'calendar.prevYear' : 'calendar.prevMonth')}
             />
-            <span className="font-semibold">
-              {view === 'year'
-                ? month.y
-                : new Date(month.y, month.m).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })}
-            </span>
             <Button
               icon={<Icon name="chevronRight" />}
               onClick={() => shift(1)}
