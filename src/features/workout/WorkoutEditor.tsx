@@ -10,6 +10,7 @@ import { GlassCard, input, Stat } from '../../components/ui';
 import { parseLocalDate, toLocalDate } from '../../domain/dates';
 import { formatWeight } from '../../domain/sets';
 import { layoutSlots, templateColor, type TemplateSlot } from '../../domain/templates';
+import { pickNote } from '../../domain/lastNotes';
 import { formatClock, summarize } from '../../domain/workout';
 import { useDbQuery, useNow } from '../../hooks/useDbQuery';
 import {
@@ -20,6 +21,7 @@ import {
   updateWorkout,
   type WorkoutDetail,
 } from '../../repositories/workouts';
+import { cachedLastNotes, getLastNotes } from '../../repositories/lastNotes';
 import { getTemplateColors } from '../../repositories/templates';
 import { fillSlot, getRun } from '../../repositories/templateRun';
 import ExercisePicker from '../exercises/ExercisePicker';
@@ -57,6 +59,10 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
 
   // Colours change only in Settings: not worth a request per edit.
   const colors = useDbQuery(getTemplateColors, [], { key: 'template-colors', refetch: false });
+
+  // Fetched once per visit; the device copy shows meanwhile.
+  const lastNotes = useDbQuery(getLastNotes, [], { key: 'last-notes', initial: cachedLastNotes, refetch: false });
+  const previousNote = (exerciseId: number) => pickNote(lastNotes ?? [], exerciseId, workout);
 
   const allSets = workout.exercises.flatMap((e) => e.sets);
   const summary = summarize(allSets);
@@ -134,6 +140,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
               we={we}
               workoutId={workout.id}
               withRest
+              previousNote={previousNote(we.exerciseId)}
               entering={added(we.id)}
               onReplace={() => setPicker({ replace: we.id, slot: { ...slot, name } })}
             />
@@ -155,6 +162,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
             we={we}
             workoutId={workout.id}
             withRest={mode === 'active'}
+            previousNote={previousNote(we.exerciseId)}
             entering={added(we.id)}
             onReplace={() => setPicker({ replace: we.id })}
           />

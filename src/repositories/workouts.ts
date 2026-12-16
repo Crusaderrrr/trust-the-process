@@ -6,6 +6,7 @@ import type { CompletedValues, SetType, SetValues } from '../domain/sets';
 import * as doc from '../domain/workoutDoc';
 import type { Workout, WorkoutDetail } from '../domain/workoutDoc';
 import { exercisesById } from './exercises';
+import { rememberFinishedNotes } from './lastNotes';
 import { previousFromDevice, rememberFinished } from './lastSets';
 import { create, loadActive, loadWorkout, mutate, remove, settled } from './workoutStore';
 
@@ -139,7 +140,10 @@ export async function finalizeWorkout(
 ) {
   await mutate(workoutId, (w) => doc.finalizeWorkout(w, complete, fields));
   const w = await loadWorkout(workoutId);
-  if (w) rememberFinished(w); // so the next workout offline already shows these sets as "Previous"
+  if (!w) return;
+  // So the next workout offline already shows these sets as "Previous", and these notes.
+  rememberFinished(w);
+  rememberFinishedNotes(w);
 }
 
 // ---- lists (always from the server) ----

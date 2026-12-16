@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { catalogImageUrl, type CatalogData } from '../catalog.js';
 import type { Sql } from '../db.js';
-import { lastSets, previousSets } from '../previous.js';
+import { lastNotes, lastSets, previousSets } from '../previous.js';
 import { DATE_RE, EQUIPMENT, GRIPS, isUniqueViolation, MUSCLE_GROUPS, parseBody, privateRouter, userId } from './util.js';
 
 type ExerciseRow = {
@@ -94,6 +94,9 @@ export function exerciseRoutes(sql: Sql) {
 
   /** Latest sets per exercise and grip, so the phone can show "Previous" offline. */
   app.get('/last-sets', async (c) => c.json(await lastSets(sql, userId(c))));
+
+  /** Latest note per exercise, hinted at in the next workout. */
+  app.get('/last-notes', async (c) => c.json(await lastNotes(sql, userId(c))));
 
   app.post('/', async (c) => {
     const { data, error } = await parseBody(c, createBody);

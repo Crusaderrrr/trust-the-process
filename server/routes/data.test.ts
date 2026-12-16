@@ -418,6 +418,33 @@ describe('history, calendar and progress', () => {
     expect((await call('GET', '/api/history', bob)).json.every((h: Json) => h.id !== w.id)).toBe(true);
   });
 
+  it('returns the latest note per exercise from finished workouts', async () => {
+    const id = await exerciseId(ann, 'Front Squat');
+    const log = async (day: string, note: string | null, over: Record<string, unknown> = {}) => {
+      const w = doc([{ exerciseId: id, sets: [{ weightKg: 60, reps: 5 }], note }], {
+        date: day,
+        startedAt: `${day}T17:00:00.000Z`,
+        finishedAt: `${day}T18:00:00.000Z`,
+        ...over,
+      });
+      expect((await call('PUT', `/api/workouts/${w.id}`, ann, w)).status).toBe(200);
+      return w.id;
+    };
+    const ids = [
+      await log('2026-08-08', 'rack at 12'),
+      await log('2026-08-01', 'rack at 11'),
+      await log('2026-08-15', null), // no note: the earlier one still counts
+      await log('2026-08-20', 'in progress', { finishedAt: null }),
+    ];
+    const notes = async (cookie: string) =>
+      (await call('GET', '/api/exercises/last-notes', cookie)).json.filter((e: Json) => e.exerciseId === id);
+    expect(await notes(ann)).toEqual([
+      { exerciseId: id, date: '2026-08-08', startedAt: '2026-08-08T17:00:00.000Z', note: 'rack at 12' },
+    ]);
+    expect(await notes(bob)).toEqual([]);
+    for (const w of ids) await call('DELETE', `/api/workouts/${w}`, ann);
+  });
+
   it('returns calendar workouts for a range with exercise notes', async () => {
     const press = await exerciseId(ann, 'Overhead Press');
     const w = doc([{ exerciseId: press, sets: [{ weightKg: 30, reps: 5 }], note: 'shoulder twinge' }], {

@@ -45,6 +45,7 @@ export default function ExerciseCard({
   we,
   workoutId,
   withRest,
+  previousNote,
   onReplace,
   entering = false,
 }: {
@@ -52,6 +53,8 @@ export default function ExerciseCard({
   workoutId: string;
   /** Rest timer only runs during a live workout, not when editing history. */
   withRest: boolean;
+  /** Latest note left on this exercise in an earlier workout. */
+  previousNote?: string;
   onReplace: () => void;
   /** Just added to the workout: the card animates in. */
   entering?: boolean;
@@ -107,11 +110,13 @@ export default function ExerciseCard({
           />
         </div>
   
-        {/* Uncontrolled: DB reloads must not clobber typing. The note belongs to this workout only. */}
+        {/* Uncontrolled: DB reloads must not clobber typing. The note belongs to this workout only;
+            the one from last time is just the placeholder. */}
         <input
           className="mt-2 w-full rounded-lg bg-transparent px-1 py-1 text-sm text-neutral-300 outline-none placeholder:text-neutral-600 focus:bg-neutral-800"
           defaultValue={we.note ?? ''}
-          placeholder={t('card.note')}
+          placeholder={previousNote ?? t('card.note')}
+          aria-label={t('card.note')}
           maxLength={120}
           enterKeyHint="done"
           onChange={(e) => void setExerciseNote(workoutId, we.id, e.target.value)}

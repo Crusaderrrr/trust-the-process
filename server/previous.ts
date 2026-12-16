@@ -107,3 +107,20 @@ export async function lastSets(sql: Sql, userId: number): Promise<LastSetsJson[]
   }
   return [...byEntry.values()];
 }
+
+export type LastNoteJson = { exerciseId: number; date: string; startedAt: string; note: string };
+
+/** The latest note per exercise (any grip) from finished workouts; workouts without a note are passed over. */
+export async function lastNotes(sql: Sql, userId: number): Promise<LastNoteJson[]> {
+  const rows = await sql<{ exercise_id: string; date: string; started_at: Date; note: string }[]>`
+    SELECT DISTINCT ON (we.exercise_id) we.exercise_id, w.date, w.started_at, we.note
+    FROM workout_exercise we JOIN workout w ON w.id = we.workout_id
+    WHERE w.user_id = ${userId} AND w.finished_at IS NOT NULL AND we.note <> ''
+    ORDER BY we.exercise_id, w.date DESC, w.started_at DESC, we.position`;
+  return rows.map((r) => ({
+    exerciseId: Number(r.exercise_id),
+    date: r.date,
+    startedAt: r.started_at.toISOString(),
+    note: r.note,
+  }));
+}

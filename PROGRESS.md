@@ -341,3 +341,8 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.22.0 — Rename own exercises
 - [x] Exercise page → Exercise settings → Rename exercise, for the user's own (custom) exercises; history and the open workout follow the new name, a name already in use is refused
 - [ ] Check in the browser and on the phone
+
+## 0.23.0 — Last note as the placeholder
+- [x] The note field of an exercise shows the latest note from an earlier workout as its placeholder (any grip; kept when a workout in between had no note); nothing is saved unless typed
+- [x] `GET /exercises/last-notes`, with a device copy for offline
+- [ ] Check in the browser and on the phone

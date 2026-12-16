@@ -7,6 +7,7 @@ import { formatClock } from './domain/workout';
 import { useDbQuery, useNow } from './hooks/useDbQuery';
 import SyncBadge from './components/SyncBadge';
 import UpdateBanner from './components/UpdateBanner';
+import { refreshLastNotes } from './repositories/lastNotes';
 import { refreshLastSets } from './repositories/lastSets';
 import { deleteWorkout, getActiveWorkout } from './repositories/workouts';
 import TodayScreen from './features/today/TodayScreen';
@@ -26,7 +27,11 @@ export default function App() {
   const { pathname } = useLocation();
   // The logging screens are full-screen, like Hevy.
   const fullScreen = pathname === '/workout' || pathname.endsWith('/edit');
-  useEffect(() => void refreshLastSets(), []); // keep the offline "Previous" copy fresh
+  // Keep the offline copies of "Previous" and of the latest notes fresh.
+  useEffect(() => {
+    void refreshLastSets();
+    void refreshLastNotes();
+  }, []);
   // Translated exercise names: shown from the device copy, re-rendered once the server's arrive.
   const [, setNamesLoaded] = useState(false);
   useEffect(() => void loadExerciseNames().then(setNamesLoaded), []);
