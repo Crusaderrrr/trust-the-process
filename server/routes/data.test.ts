@@ -399,7 +399,7 @@ describe('history, calendar and progress', () => {
     await call('PUT', `/api/workouts/${w.id}`, ann, w);
     const { json } = await call('GET', '/api/workouts?from=2026-11-01&to=2026-11-30', ann);
     expect(json).toEqual([
-      { id: w.id, title: 'Evening Workout', date: '2026-11-05', rating: null, notes: [{ workoutId: w.id, name: 'Overhead Press', note: 'shoulder twinge' }] },
+      { id: w.id, title: 'Evening Workout', date: '2026-11-05', rating: null, templateId: null, notes: [{ workoutId: w.id, name: 'Overhead Press', note: 'shoulder twinge' }] },
     ]);
     expect((await call('GET', '/api/workouts?from=2026-11-01&to=2026-11-30', bob)).json).toEqual([]);
   });
