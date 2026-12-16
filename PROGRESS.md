@@ -337,3 +337,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] No switch any more (replaces 0.20.0/0.20.1): the mood stays the dot at the top of a day, the templates used are a strip at the bottom (one segment per workout, up to three); the check tick is gone (the green cell already means done)
 - [x] "This month" lists the templates used with their colours; the day sheet always shows each workout's template colour
 - [ ] Check in the browser and on the phone
+
+## 0.22.0 — Rename own exercises
+- [x] Exercise page → Exercise settings → Rename exercise, for the user's own (custom) exercises; history and the open workout follow the new name, a name already in use is refused
+- [ ] Check in the browser and on the phone

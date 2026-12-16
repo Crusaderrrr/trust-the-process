@@ -26,6 +26,7 @@ import {
 import { sessionsByExercise } from '../../repositories/progress';
 import ExercisePicker from '../exercises/ExercisePicker';
 import { photoToDataUrl } from '../exercises/photo';
+import RenameExerciseSheet from '../exercises/RenameExerciseSheet';
 import { formatDate } from '../history/HistoryScreen';
 import { SET_TYPE_COLOR } from '../workout/SetRow';
 import ExerciseAbout, { ExercisePoses } from './ExerciseAbout';
@@ -55,6 +56,7 @@ function Exercise({ id }: { id: number }) {
   const [grip, setGrip] = useState<Grip | 'all'>('all');
   const [tab, setTab] = useState<'about' | 'progress'>('about');
   const [linking, setLinking] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const data = useDbQuery(async () => {
     const [exercise, sessions] = await Promise.all([getExercise(id), sessionsByExercise({ exerciseId: id })]);
@@ -249,6 +251,9 @@ function Exercise({ id }: { id: number }) {
         <SectionTitle>{t('progress.settings')}</SectionTitle>
         <GlassCard>
           <div className="divide-y divide-white/[0.06] overflow-hidden">
+            {!!exercise.isCustom && id > 0 && (
+              <Row icon="edit" iconBg="ui-row-accent" title={t('exercise.rename')} onClick={() => setRenaming(true)} chevron />
+            )}
             <label className="block cursor-pointer">
               <Row icon="camera" iconBg="bg-sky-600 text-white" title={exercise.image ? t('exercise.changePhoto') : t('exercise.addPhoto')} chevron />
               <input
@@ -284,6 +289,7 @@ function Exercise({ id }: { id: number }) {
         </>
       )}
       </div>
+      {renaming && <RenameExerciseSheet id={id} initial={exerciseName(exercise.name)} onClose={() => setRenaming(false)} />}
       {linking && (
         <ExercisePicker single libraryOnly title={t('progress.link')} onDone={([other]) => void link(other!)} onClose={() => setLinking(false)} />
       )}

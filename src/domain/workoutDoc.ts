@@ -225,11 +225,11 @@ export function reorderExercises(w: WorkoutDetail, ids: string[]): WorkoutDetail
 export const setExerciseNote = (w: WorkoutDetail, weId: string, note: string): WorkoutDetail =>
   mapExercise(w, weId, (e) => ({ ...e, note: note.trim() || null }));
 
-/** Keeps the exercise's display fields (rest, picture) in step after it was edited elsewhere. */
+/** Keeps the exercise's display fields (name, rest, picture) in step after it was edited elsewhere. */
 export const patchExerciseInfo = (
   w: WorkoutDetail,
   exerciseId: number,
-  patch: Partial<Pick<WorkoutExercise, 'restSeconds' | 'restCustom' | 'image'>>,
+  patch: Partial<Pick<WorkoutExercise, 'name' | 'restSeconds' | 'restCustom' | 'image'>>,
 ): WorkoutDetail => ({
   ...w,
   exercises: w.exercises.map((e) => (e.exerciseId === exerciseId ? { ...e, ...patch } : e)),

@@ -114,6 +114,12 @@ async function patch(id: number, body: object) {
 
 export const unarchiveExercise = (id: number) => patch(id, { archived: false });
 
+/** Own exercises only. History follows along: workouts refer to the exercise by id. */
+export async function renameExercise(id: number, name: string) {
+  const e = await patch(id, { name });
+  patchOpenDocs((w) => patchExerciseInfo(w, id, { name: e.name }));
+}
+
 export async function setExerciseImage(id: number, image: string | null) {
   await patch(id, { image });
   patchOpenDocs((w) => patchExerciseInfo(w, id, { image }));

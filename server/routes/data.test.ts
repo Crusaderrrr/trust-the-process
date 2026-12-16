@@ -155,6 +155,35 @@ describe('exercise library', () => {
     expect((await call('GET', '/api/exercises?archived=1', ann)).json).toEqual([]);
   });
 
+  it('renames custom exercises, keeping names unique and library names fixed', async () => {
+    const make = async (name: string) =>
+      (await call('POST', '/api/exercises', ann, { name, muscleGroup: 'legs', equipment: 'other', image: null, grips: null })).json.id;
+    const id = await make('Rename Me');
+    const other = await make('Name Taken');
+    const rename = (exercise: number, name: string, cookie = ann) => call('PATCH', `/api/exercises/${exercise}`, cookie, { name });
+
+    const workout = doc([{ exerciseId: id, sets: [{ weightKg: 50, reps: 5, completed: true }] }]);
+    expect((await call('PUT', `/api/workouts/${workout.id}`, ann, workout)).status).toBe(200);
+
+    const renamed = await rename(id, '  Belt Squat ');
+    expect(renamed.status).toBe(200);
+    expect(renamed.json).toMatchObject({ id, name: 'Belt Squat', isCustom: 1 });
+    expect((await call('GET', `/api/workouts/${workout.id}`, ann)).json.workout.exercises[0].name).toBe('Belt Squat');
+    expect((await rename(id, 'belt squat')).json.name).toBe('belt squat'); // only the case changes
+
+    const taken = await rename(id, 'NAME taken');
+    expect(taken.status).toBe(409);
+    expect(taken.json.error).toBe('duplicate');
+    expect((await rename(id, '   ')).status).toBe(400);
+    expect((await rename(id, 'x'.repeat(81))).status).toBe(400);
+    expect((await rename(id, 'Not Yours', bob)).status).toBe(404);
+    expect((await rename(await exerciseId(ann, 'Dip'), 'My Dip')).status).toBe(400);
+    expect((await call('GET', `/api/exercises/${id}`, ann)).json.name).toBe('belt squat');
+
+    await call('DELETE', `/api/workouts/${workout.id}`, ann);
+    for (const x of [id, other]) await call('DELETE', `/api/exercises/${x}`, ann);
+  });
+
   it('pins rest per exercise and follows the default after a reset', async () => {
     const id = await exerciseId(ann, 'Plank');
     const pinned = await call('PATCH', `/api/exercises/${id}`, ann, { restSeconds: 45 });

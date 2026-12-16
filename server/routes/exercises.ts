@@ -46,8 +46,10 @@ export const exerciseJson = (r: ExerciseRow) => ({
   catalogId: r.catalog_id,
 });
 
+const exerciseName = z.string().trim().min(1).max(80);
+
 const createBody = z.object({
-  name: z.string().trim().min(1).max(80),
+  name: exerciseName,
   muscleGroup: z.enum(MUSCLE_GROUPS),
   equipment: z.enum(EQUIPMENT),
   image: z.string().startsWith('data:image/').nullable(),
@@ -56,6 +58,8 @@ const createBody = z.object({
 });
 
 const patchBody = z.object({
+  // Own (custom) exercises only: library names are matched against the catalog and its translations.
+  name: exerciseName.optional(),
   favorite: z.boolean().optional(),
   archived: z.boolean().optional(),
   image: z.string().startsWith('data:image/').nullable().optional(),
@@ -70,6 +74,11 @@ const previousQuery = z.object({
   date: z.string().regex(DATE_RE),
   startedAt: z.iso.datetime(),
   excludeWorkoutId: z.uuid().optional(),
+});
+
+const duplicateName = (name: string) => ({
+  error: 'duplicate',
+  message: `"${name}" already exists (it may be archived).`,
 });
 
 export function exerciseRoutes(sql: Sql) {
@@ -102,9 +111,7 @@ export function exerciseRoutes(sql: Sql) {
         RETURNING ${sql.unsafe(COLS)}`;
       return c.json(exerciseJson(rows[0]!), 201);
     } catch (e) {
-      if (isUniqueViolation(e)) {
-        return c.json({ error: 'duplicate', message: `"${data.name}" already exists (it may be archived).` }, 409);
-      }
+      if (isUniqueViolation(e)) return c.json(duplicateName(data.name), 409);
       throw e;
     }
   });
@@ -120,10 +127,13 @@ export function exerciseRoutes(sql: Sql) {
     if (error) return error;
     const id = c.req.param('id');
     const uid = userId(c);
-    const found = await sql.begin(async (tx) => {
-      const own = await tx`SELECT 1 FROM exercise WHERE id = ${id} AND user_id = ${uid} FOR UPDATE`;
-      if (!own.length) return false;
+    const update = sql.begin(async (tx) => {
+      const [own] = await tx<{ is_custom: boolean }[]>`
+        SELECT is_custom FROM exercise WHERE id = ${id} AND user_id = ${uid} FOR UPDATE`;
+      if (!own) return 'not_found' as const;
+      if (data.name !== undefined && !own.is_custom) return 'not_custom' as const;
       const plain = {
+        ...(data.name !== undefined && { name: data.name }),
         ...(data.favorite !== undefined && { favorite: data.favorite }),
         ...(data.archived !== undefined && { archived: data.archived }),
         ...(data.image !== undefined && { image: data.image }),
@@ -136,9 +146,19 @@ export function exerciseRoutes(sql: Sql) {
                    rest_seconds = COALESCE((SELECT default_rest_seconds FROM user_settings WHERE user_id = ${uid}), 120)
                  WHERE id = ${id}`;
       }
-      return true;
+      return 'updated' as const;
     });
-    if (!found) return c.json({ error: 'not_found' }, 404);
+    let result: Awaited<typeof update>;
+    try {
+      result = await update;
+    } catch (e) {
+      if (data.name !== undefined && isUniqueViolation(e)) return c.json(duplicateName(data.name), 409);
+      throw e;
+    }
+    if (result === 'not_found') return c.json({ error: 'not_found' }, 404);
+    if (result === 'not_custom') {
+      return c.json({ error: 'invalid_input', message: 'Only your own exercises can be renamed.' }, 400);
+    }
     const rows = await sql<ExerciseRow[]>`SELECT ${sql.unsafe(COLS)} FROM exercise WHERE id = ${id}`;
     return c.json(exerciseJson(rows[0]!));
   });

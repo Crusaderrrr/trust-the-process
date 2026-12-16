@@ -318,6 +318,7 @@ export const en = {
   'exercise.removePhoto': 'Remove photo',
   'exercise.photo': 'Photo',
   'exercise.name': 'Name',
+  'exercise.rename': 'Rename exercise',
   'exercise.muscleGroup': 'Muscle group',
   'exercise.equipment': 'Equipment',
   'exercise.grips': 'Grips',

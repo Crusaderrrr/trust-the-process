@@ -103,6 +103,7 @@ describe('exercises', () => {
   it('patches display fields of every occurrence of an exercise', () => {
     const w = patchExerciseInfo(addExercises(base(), [item(1, bench), item(2, row)]), 1, { restSeconds: 45, restCustom: 1 });
     expect(w.exercises.map((e) => [e.restSeconds, e.restCustom])).toEqual([[45, 1], [90, 1]]);
+    expect(patchExerciseInfo(w, 1, { name: 'Paused Bench' }).exercises.map((e) => e.name)).toEqual(['Paused Bench', row.name]);
   });
 });
 

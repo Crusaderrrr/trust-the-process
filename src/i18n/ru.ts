@@ -323,6 +323,7 @@ export const ru: Record<string, string> = {
   'exercise.removePhoto': 'Удалить фото',
   'exercise.photo': 'Фото',
   'exercise.name': 'Название',
+  'exercise.rename': 'Переименовать упражнение',
   'exercise.muscleGroup': 'Группа мышц',
   'exercise.equipment': 'Оборудование',
   'exercise.grips': 'Хваты',
