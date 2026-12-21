@@ -108,6 +108,37 @@ export async function lastSets(sql: Sql, userId: number): Promise<LastSetsJson[]
   return [...byEntry.values()];
 }
 
+export type LastTemplateJson = {
+  templateId: string;
+  workoutId: string;
+  date: string;
+  startedAt: string;
+  exercises: { id: string; exerciseId: number }[];
+};
+
+/** The latest finished workout per template with its exercises in order: the next one can start with them. */
+export async function lastTemplates(sql: Sql, userId: number): Promise<LastTemplateJson[]> {
+  const rows = await sql<{ template_id: string; workout_id: string; date: string; started_at: Date; id: string; exercise_id: string }[]>`
+    WITH latest AS (
+      SELECT DISTINCT ON (template_id) id, template_id, date, started_at FROM workout
+      WHERE user_id = ${userId} AND finished_at IS NOT NULL AND template_id IS NOT NULL
+      ORDER BY template_id, date DESC, started_at DESC
+    )
+    SELECT l.template_id, l.id AS workout_id, l.date, l.started_at, we.id, we.exercise_id
+    FROM latest l JOIN workout_exercise we ON we.workout_id = l.id
+    ORDER BY l.template_id, we.position, we.id`;
+  const byTemplate = new Map<string, LastTemplateJson>();
+  for (const r of rows) {
+    let entry = byTemplate.get(r.template_id);
+    if (!entry) {
+      entry = { templateId: r.template_id, workoutId: r.workout_id, date: r.date, startedAt: r.started_at.toISOString(), exercises: [] };
+      byTemplate.set(r.template_id, entry);
+    }
+    entry.exercises.push({ id: r.id, exerciseId: Number(r.exercise_id) });
+  }
+  return [...byTemplate.values()];
+}
+
 export type LastNoteJson = { exerciseId: number; date: string; startedAt: string; note: string };
 
 /** The latest note per exercise (any grip) from finished workouts; workouts without a note are passed over. */

@@ -1,16 +1,17 @@
 import { z } from 'zod';
 import type { Sql } from '../db.js';
-import { parseBody, privateRouter, userId } from './util.js';
+import { parseBody, privateRouter, TEMPLATE_STARTS, userId } from './util.js';
 
 export function settingsRoutes(sql: Sql) {
   const app = privateRouter(sql);
 
   app.get('/', async (c) => {
-    const rows = await sql<{ default_rest_seconds: number; max_workout_minutes: number }[]>`
-      SELECT default_rest_seconds, max_workout_minutes FROM user_settings WHERE user_id = ${userId(c)}`;
+    const rows = await sql<{ default_rest_seconds: number; max_workout_minutes: number; template_start: string }[]>`
+      SELECT default_rest_seconds, max_workout_minutes, template_start FROM user_settings WHERE user_id = ${userId(c)}`;
     return c.json({
       defaultRestSeconds: rows[0]?.default_rest_seconds ?? 120,
       maxWorkoutMinutes: rows[0]?.max_workout_minutes ?? 240,
+      templateStart: rows[0]?.template_start ?? 'sections',
     });
   });
 
@@ -21,6 +22,16 @@ export function settingsRoutes(sql: Sql) {
     await sql`
       INSERT INTO user_settings (user_id, max_workout_minutes) VALUES (${userId(c)}, ${data.minutes})
       ON CONFLICT (user_id) DO UPDATE SET max_workout_minutes = excluded.max_workout_minutes`;
+    return c.json({ ok: true });
+  });
+
+  /** What a workout started from a template begins with. */
+  app.put('/template-start', async (c) => {
+    const { data, error } = await parseBody(c, z.object({ mode: z.enum(TEMPLATE_STARTS) }));
+    if (error) return error;
+    await sql`
+      INSERT INTO user_settings (user_id, template_start) VALUES (${userId(c)}, ${data.mode})
+      ON CONFLICT (user_id) DO UPDATE SET template_start = excluded.template_start`;
     return c.json({ ok: true });
   });
 

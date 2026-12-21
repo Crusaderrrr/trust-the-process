@@ -193,8 +193,8 @@ describe('exercise library', () => {
     expect((await call('GET', `/api/exercises/${await exerciseId(ann, 'Shrug')}`, ann)).json.restSeconds).toBe(90);
     expect((await call('GET', `/api/exercises/${await exerciseId(ann, 'Treadmill')}`, ann)).json.restSeconds).toBe(0);
     expect((await call('PATCH', `/api/exercises/${id}`, ann, { restSeconds: null })).json.restSeconds).toBe(90);
-    expect((await call('GET', '/api/settings', ann)).json).toEqual({ defaultRestSeconds: 90, maxWorkoutMinutes: 240 });
-    expect((await call('GET', '/api/settings', bob)).json).toEqual({ defaultRestSeconds: 120, maxWorkoutMinutes: 240 });
+    expect((await call('GET', '/api/settings', ann)).json).toEqual({ defaultRestSeconds: 90, maxWorkoutMinutes: 240, templateStart: 'sections' });
+    expect((await call('GET', '/api/settings', bob)).json).toEqual({ defaultRestSeconds: 120, maxWorkoutMinutes: 240, templateStart: 'sections' });
   });
 
   it('keeps the expected maximum workout length per account', async () => {
@@ -203,6 +203,13 @@ describe('exercise library', () => {
     expect((await call('GET', '/api/settings', bob)).json.maxWorkoutMinutes).toBe(240);
     expect((await call('PUT', '/api/settings/max-workout', ann, { minutes: 5 })).status).toBe(400);
     expect((await call('PUT', '/api/settings/max-workout', ann, { minutes: 90.5 })).status).toBe(400);
+  });
+
+  it('keeps what template workouts start with per account', async () => {
+    expect((await call('PUT', '/api/settings/template-start', ann, { mode: 'last' })).status).toBe(200);
+    expect((await call('GET', '/api/settings', ann)).json.templateStart).toBe('last');
+    expect((await call('GET', '/api/settings', bob)).json.templateStart).toBe('sections');
+    expect((await call('PUT', '/api/settings/template-start', ann, { mode: 'other' })).status).toBe(400);
   });
 
   it('rejects bad input', async () => {
@@ -443,6 +450,41 @@ describe('history, calendar and progress', () => {
     ]);
     expect(await notes(bob)).toEqual([]);
     for (const w of ids) await call('DELETE', `/api/workouts/${w}`, ann);
+  });
+
+  it('returns the exercises of the latest finished workout per template', async () => {
+    const press = await exerciseId(ann, 'Overhead Press');
+    const dip = await exerciseId(ann, 'Dip');
+    const log = async (date: string, exercises: number[], over: Record<string, unknown> = {}) => {
+      const w = doc(exercises.map((id) => ({ exerciseId: id, sets: [{ weightKg: 30, reps: 5 }] })), {
+        date,
+        startedAt: `${date}T17:00:00.000Z`,
+        finishedAt: `${date}T18:00:00.000Z`,
+        templateId: 'tpl-a',
+        ...over,
+      });
+      expect((await call('PUT', `/api/workouts/${w.id}`, ann, w)).status).toBe(200);
+      return w;
+    };
+    const latest = await log('2026-08-08', [dip, press]);
+    const others = [
+      await log('2026-08-01', [press]),
+      await log('2026-08-09', [press], { templateId: null }),
+      await log('2026-08-10', [press], { finishedAt: null }),
+    ];
+    const last = async (cookie: string) =>
+      (await call('GET', '/api/workouts/last-templates', cookie)).json.filter((e: Json) => e.templateId === 'tpl-a');
+    expect(await last(ann)).toEqual([
+      {
+        templateId: 'tpl-a',
+        workoutId: latest.id,
+        date: '2026-08-08',
+        startedAt: '2026-08-08T17:00:00.000Z',
+        exercises: latest.exercises.map((e) => ({ id: e.id, exerciseId: e.exerciseId })),
+      },
+    ]);
+    expect(await last(bob)).toEqual([]);
+    for (const w of [latest, ...others]) await call('DELETE', `/api/workouts/${w.id}`, ann);
   });
 
   it('returns calendar workouts for a range with exercise notes', async () => {

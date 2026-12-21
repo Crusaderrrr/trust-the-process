@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { targetGroups } from '../catalog.js';
 import type { Sql } from '../db.js';
 import type { Push } from '../push.js';
-import { previousKey, previousSetsMany } from '../previous.js';
+import { lastTemplates, previousKey, previousSetsMany } from '../previous.js';
 import { DATE_RE, FEELINGS, GRIPS, isUniqueViolation, iso, parseBody, privateRouter, RATINGS, SET_TYPES, userId } from './util.js';
 
 // A workout travels as one document: the workout, its exercises, their sets. The client edits the
@@ -250,6 +250,9 @@ export function workoutRoutes(sql: Sql, push: Push) {
       SELECT id FROM workout WHERE user_id = ${userId(c)} AND finished_at IS NULL`;
     return c.json({ workout: rows[0] ? await loadWorkout(sql, userId(c), rows[0].id) : null });
   });
+
+  /** Exercises of the latest workout per template, for starting the next one with them. */
+  app.get('/last-templates', async (c) => c.json(await lastTemplates(sql, userId(c))));
 
   app.get('/:id', async (c) => {
     const id = idParam.safeParse(c.req.param('id'));

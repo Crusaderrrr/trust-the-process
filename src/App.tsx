@@ -9,6 +9,7 @@ import SyncBadge from './components/SyncBadge';
 import UpdateBanner from './components/UpdateBanner';
 import { refreshLastNotes } from './repositories/lastNotes';
 import { refreshLastSets } from './repositories/lastSets';
+import { prepareTemplateStart } from './repositories/templateStart';
 import { deleteWorkout, getActiveWorkout } from './repositories/workouts';
 import TodayScreen from './features/today/TodayScreen';
 import HistoryScreen from './features/history/HistoryScreen';
@@ -31,6 +32,7 @@ export default function App() {
   useEffect(() => {
     void refreshLastSets();
     void refreshLastNotes();
+    void prepareTemplateStart();
   }, []);
   // Translated exercise names: shown from the device copy, re-rendered once the server's arrive.
   const [, setNamesLoaded] = useState(false);

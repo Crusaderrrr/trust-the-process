@@ -6,7 +6,9 @@ import { clearQueryCache } from '../../hooks/useDbQuery';
 import { forgetExercises } from '../../repositories/exerciseCache';
 import { forgetLastNotes } from '../../repositories/lastNotes';
 import { forgetLastSets } from '../../repositories/lastSets';
+import { forgetLastTemplates } from '../../repositories/lastTemplates';
 import { forgetPrograms } from '../../repositories/programs';
+import { forgetTemplateStart } from '../../repositories/templateStart';
 import { t } from '../../i18n';
 
 const LAST_USER_KEY = 'ttp.lastUser';
@@ -73,6 +75,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     forgetLastSets();
     forgetLastNotes();
     forgetPrograms();
+    forgetLastTemplates();
+    forgetTemplateStart();
     // Caches and route state all belong to the previous account.
     location.reload();
   }, []);

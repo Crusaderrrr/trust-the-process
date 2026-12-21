@@ -7,6 +7,7 @@ import {
   PALETTE,
   removeSlot,
   slotNames,
+  startExercises,
   templateColor,
   unmatchedExercises,
   updateSlot,
@@ -43,6 +44,54 @@ describe('unmatchedExercises', () => {
   });
 });
 
+describe('startExercises', () => {
+  const library = [
+    { id: 1, muscleGroup: 'chest' as const },
+    { id: 2, muscleGroup: 'chest' as const },
+    { id: 3, muscleGroup: 'back' as const },
+    { id: 4, muscleGroup: 'legs' as const },
+  ];
+  const last = [
+    { id: 'a', exerciseId: 3 },
+    { id: 'b', exerciseId: 4 },
+    { id: 'c', exerciseId: 1 },
+    { id: 'd', exerciseId: 2 },
+  ];
+  const preset: TemplateSlot[] = [{ ...slots[0]!, exerciseId: 2 }, slots[1]!, { ...slots[2]!, exerciseId: 99 }];
+
+  it('starts with nothing for empty sections', () => {
+    expect(startExercises('sections', preset, library, last)).toEqual([]);
+  });
+
+  it('takes the predefined exercises that still exist', () => {
+    expect(startExercises('preset', preset, library, last)).toEqual([{ slotKey: 'chest1', exerciseId: 2 }]);
+  });
+
+  it('puts the last exercises into matching sections, then the ones that fit none', () => {
+    expect(startExercises('last', slots, library, last)).toEqual([
+      { slotKey: 'chest1', exerciseId: 1 },
+      { slotKey: 'back', exerciseId: 3 },
+      { slotKey: 'chest2', exerciseId: 2 },
+      { slotKey: null, exerciseId: 4 },
+    ]);
+  });
+
+  it('keeps each exercise in the section it was in, when known', () => {
+    const fills = { chest1: 'd', gone: 'c', back: 'deleted' };
+    expect(startExercises('last', slots, library, last, fills)).toEqual([
+      { slotKey: 'chest1', exerciseId: 2 },
+      { slotKey: 'back', exerciseId: 3 },
+      { slotKey: 'chest2', exerciseId: 1 },
+      { slotKey: null, exerciseId: 4 },
+    ]);
+  });
+
+  it('leaves out archived exercises and copes with no last workout', () => {
+    expect(startExercises('last', slots, library, [{ id: 'x', exerciseId: 99 }])).toEqual([]);
+    expect(startExercises('last', slots, library)).toEqual([]);
+  });
+});
+
 describe('templates', () => {
   it('numbers only muscles that repeat, following the order', () => {
     expect(slotNames(slots)).toEqual(['Chest 1', 'Back', 'Chest 2']);
@@ -59,6 +108,14 @@ describe('templates', () => {
     expect(slotNames(updateSlot(slots, 'back', ['back'], ' Rows '))).toEqual(['Chest 1', 'Rows', 'Chest 2']);
     expect(updateSlot(slots, 'back', ['back'], '')).toBe(slots);
     expect(updateSlot(slots, 'gone', ['core'], 'X')).toBe(slots);
+  });
+
+  it('updateSlot sets and clears the predefined exercise without fixing the name', () => {
+    const next = updateSlot(slots, 'back', ['back'], 'Back', 7);
+    expect(next[1]).toEqual({ key: 'back', muscles: ['back'], exerciseId: 7 });
+    expect(updateSlot(next, 'back', ['back'], 'Back', 7)).toBe(next);
+    expect(updateSlot(next, 'back', ['back'], 'Back')).toEqual(slots);
+    expect(updateSlot(slots, 'back', ['back'], 'Rows', 7)[1]).toEqual({ key: 'back', muscles: ['back'], name: 'Rows', exerciseId: 7 });
   });
 
   it('addSlot picks a free key; removeSlot drops by key', () => {

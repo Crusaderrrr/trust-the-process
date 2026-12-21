@@ -4,8 +4,11 @@ import { t } from '../i18n';
 // A template is an ordered list of sections. Each section is one exercise slot restricted to some
 // muscle groups, filled during the workout. Built-in and user programs live in ./programs.
 
-/** `name`: the user's label; without one the section is named after its first muscle. */
-export type TemplateSlot = { key: string; muscles: MuscleGroup[]; name?: string };
+/**
+ * `name`: the user's label; without one the section is named after its first muscle.
+ * `exerciseId`: the predefined exercise, used when workouts start with those (`TemplateStart`).
+ */
+export type TemplateSlot = { key: string; muscles: MuscleGroup[]; name?: string; exerciseId?: number };
 export type Template = { id: string; name: string; slots: TemplateSlot[] };
 
 /**
@@ -36,20 +39,31 @@ export function addSlot(slots: TemplateSlot[], muscle: MuscleGroup): TemplateSlo
 }
 
 /**
- * Changes a section's muscles and name. No section's shown name changes by itself: the edited one
+ * Changes a section's muscles, name and predefined exercise. No section's shown name changes by itself: the edited one
  * keeps its name unless another was typed, and a neighbour that would be renumbered keeps its own.
  * Returns the same array if nothing changed.
  */
-export function updateSlot(slots: TemplateSlot[], key: string, muscles: MuscleGroup[], name: string): TemplateSlot[] {
+export function updateSlot(
+  slots: TemplateSlot[],
+  key: string,
+  muscles: MuscleGroup[],
+  name: string,
+  exerciseId?: number,
+): TemplateSlot[] {
   const shown = slotNames(slots);
   const i = slots.findIndex((s) => s.key === key);
   const old = slots[i];
   if (!old) return slots;
   const typed = name.trim() || shown[i]!;
   const sameMuscles = muscles.length === old.muscles.length && muscles.every((m) => old.muscles.includes(m));
-  if (sameMuscles && typed === shown[i]) return slots;
+  const preset = exerciseId === undefined ? {} : { exerciseId };
+  if (sameMuscles && typed === shown[i]) {
+    if (exerciseId === old.exerciseId) return slots;
+    // Only the exercise changed: a name that follows the muscle and the UI language keeps doing so.
+    return slots.map((s, j) => (j === i ? { key, muscles: s.muscles, ...(s.name && { name: s.name }), ...preset } : s));
+  }
 
-  const next = slots.map((s, j) => (j === i ? { key, muscles, name: typed } : s));
+  const next = slots.map((s, j) => (j === i ? { key, muscles, name: typed, ...preset } : s));
   const after = slotNames(next);
   return next.map((s, j) => (after[j] === shown[j] || j === i ? s : { ...s, name: shown[j]! }));
 }
@@ -76,17 +90,69 @@ export function layoutSlots<E extends { id: string }>(
 }
 
 /**
- * Exercises that fit no section of the template. Each exercise, in the workout's order, takes the
- * first still-free section whose muscles include its muscle; the rest are returned in order.
+ * Distributes exercises over the sections. One in `known` goes to its section there; then each of the
+ * others, in the workout's order, takes the first still-free section whose muscles include its muscle.
+ * The rest are `extras`, in order.
  */
-export function unmatchedExercises<E extends { muscleGroup: MuscleGroup }>(slots: TemplateSlot[], exercises: E[]): E[] {
-  const free = [...slots];
-  return exercises.filter((e) => {
-    const i = free.findIndex((s) => s.muscles.includes(e.muscleGroup));
-    if (i < 0) return true;
-    free.splice(i, 1);
-    return false;
+export function assignSlots<E extends { muscleGroup: MuscleGroup }>(
+  slots: TemplateSlot[],
+  exercises: E[],
+  known: Map<string, E> = new Map(),
+): { bySlot: Map<string, E>; extras: E[] } {
+  const bySlot = new Map([...known].filter(([key]) => slots.some((s) => s.key === key)));
+  const placed = new Set(bySlot.values());
+  const extras = exercises.filter((e) => {
+    if (placed.has(e)) return false;
+    const slot = slots.find((s) => !bySlot.has(s.key) && s.muscles.includes(e.muscleGroup));
+    if (slot) bySlot.set(slot.key, e);
+    return !slot;
   });
+  return { bySlot, extras };
+}
+
+/** Exercises that fit no section of the template. */
+export const unmatchedExercises = <E extends { muscleGroup: MuscleGroup }>(slots: TemplateSlot[], exercises: E[]): E[] =>
+  assignSlots(slots, exercises).extras;
+
+/** What a workout started from a template begins with: empty sections, the last workout's exercises, or the predefined ones. */
+export const TEMPLATE_STARTS = ['sections', 'last', 'preset'] as const;
+export type TemplateStart = (typeof TEMPLATE_STARTS)[number];
+
+/**
+ * Exercises to start a template workout with, in section order; `slotKey` null = fits no section.
+ * `last` / `lastFills`: the exercises of the last workout with the template, and which section each
+ * was in if known. Exercises missing from `library` (archived, deleted) are left out.
+ */
+export function startExercises(
+  mode: TemplateStart,
+  slots: TemplateSlot[],
+  library: { id: number; muscleGroup: MuscleGroup }[],
+  last: { id: string; exerciseId: number }[] = [],
+  lastFills: SlotFills = {},
+): { slotKey: string | null; exerciseId: number }[] {
+  if (mode === 'sections') return [];
+  const byId = new Map(library.map((e) => [e.id, e]));
+  if (mode === 'preset') {
+    return slots.flatMap((s) => (s.exerciseId && byId.has(s.exerciseId) ? [{ slotKey: s.key, exerciseId: s.exerciseId }] : []));
+  }
+  const usable = last.flatMap((e) => {
+    const x = byId.get(e.exerciseId);
+    return x ? [{ ...e, muscleGroup: x.muscleGroup }] : [];
+  });
+  const known = new Map(
+    Object.entries(lastFills).flatMap(([key, id]) => {
+      const e = usable.find((x) => x.id === id);
+      return e ? [[key, e] as const] : [];
+    }),
+  );
+  const { bySlot, extras } = assignSlots(slots, usable, known);
+  return [
+    ...slots.flatMap((s) => {
+      const e = bySlot.get(s.key);
+      return e ? [{ slotKey: s.key, exerciseId: e.exerciseId }] : [];
+    }),
+    ...extras.map((e) => ({ slotKey: null, exerciseId: e.exerciseId })),
+  ];
 }
 
 /** Colours a template can take. */

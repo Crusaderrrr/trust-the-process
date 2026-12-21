@@ -49,4 +49,6 @@ export const FEELINGS = [
 ] as const;
 export const SET_TYPES = ['normal', 'warmup', 'drop', 'failure'] as const;
 
+export const TEMPLATE_STARTS = ['sections', 'last', 'preset'] as const;
+
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

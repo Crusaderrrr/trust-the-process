@@ -8,7 +8,7 @@ import { formatWeight } from '../../domain/sets';
 import type { ProgramTemplate } from '../../domain/programs';
 import { formatDuration } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
-import { startRun } from '../../repositories/templateRun';
+import { prepareTemplateStart, startFromTemplate } from '../../repositories/templateStart';
 import { getActiveWorkout, listHistory, startWorkout } from '../../repositories/workouts';
 import { useDays } from '../calendar/useDays';
 import { formatDate } from '../history/HistoryScreen';
@@ -62,8 +62,7 @@ export default function TodayScreen() {
   const start = async (template?: ProgramTemplate) => {
     setStarting(true);
     try {
-      const id = await startWorkout(template);
-      if (template) startRun(id, template);
+      await (template ? startFromTemplate(template) : startWorkout());
       navigate('/workout');
     } catch (e) {
       setStarting(false);
@@ -104,7 +103,13 @@ export default function TodayScreen() {
               <Button variant="filled" className="ui-glow" style={HERO} icon={<Icon name="play" className="h-6 w-6" />} onClick={() => start()}>
                 {t('today.start')}
               </Button>
-              <Button style={HERO} onClick={() => setPicking(true)}>
+              <Button
+                style={HERO}
+                onClick={() => {
+                  void prepareTemplateStart();
+                  setPicking(true);
+                }}
+              >
                 {t('today.fromTemplate')}
               </Button>
             </div>

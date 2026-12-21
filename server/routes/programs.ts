@@ -10,6 +10,8 @@ const slots = z
       key: ID,
       muscles: z.array(z.enum(MUSCLE_GROUPS)).min(1).max(MUSCLE_GROUPS.length),
       name: z.string().trim().min(1).max(40).optional(),
+      // Predefined exercise. Not checked: the client ignores an id that is not (or no longer) in the user's library.
+      exerciseId: z.number().int().positive().optional(),
     }),
   )
   .min(1)

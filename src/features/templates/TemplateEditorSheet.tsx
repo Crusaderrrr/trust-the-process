@@ -7,7 +7,10 @@ import { Chip } from '../../components/ui';
 import { MUSCLE_GROUPS } from '../../domain/exercises';
 import { BUILTIN_PROGRAMS, findTemplate, type Program, type ProgramTemplate } from '../../domain/programs';
 import { addSlot, nextColor, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from '../../domain/templates';
+import { useDbQuery } from '../../hooks/useDbQuery';
 import { useDragOrder } from '../../hooks/useDragOrder';
+import { exerciseName } from '../../repositories/exerciseNames';
+import { cachedLibrary, listExercises } from '../../repositories/exercises';
 import { deleteTemplate, saveTemplate } from '../../repositories/programs';
 import { setTemplateColor } from '../../repositories/templates';
 import { t } from '../../i18n';
@@ -33,6 +36,12 @@ export default function TemplateEditorSheet({
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
   const [error, setError] = useState('');
+
+  const library = useDbQuery(() => listExercises(), [], { key: 'template-library', initial: () => cachedLibrary(false) }) ?? [];
+  const presetName = (slot: TemplateSlot) => {
+    const e = library.find((x) => x.id === slot.exerciseId);
+    return e && exerciseName(e.name);
+  };
 
   const keys = slots.map((s) => s.key);
   const byKey = new Map(slots.map((s) => [s.key, s]));
@@ -81,8 +90,9 @@ export default function TemplateEditorSheet({
                 }`}
                 style={{ top: 0, height: ROW - 8, transform: `translateY(${offset(slot.key, i)}px)` }}
               >
-                <button className="h-full min-w-0 flex-1 truncate text-left font-medium" onClick={() => setEditingKey(slot.key)}>
-                  {names[i]}
+                <button className="h-full min-w-0 flex-1 text-left" onClick={() => setEditingKey(slot.key)}>
+                  <span className="block truncate leading-tight font-medium">{names[i]}</span>
+                  {presetName(slot) && <span className="block truncate text-xs text-neutral-400">{presetName(slot)}</span>}
                 </button>
                 <button
                   className="flex h-10 w-10 items-center justify-center text-neutral-500"
@@ -137,7 +147,8 @@ export default function TemplateEditorSheet({
         <SectionSheet
           slot={editing}
           shownName={names[keys.indexOf(editing.key)]!}
-          onSave={(muscles, label) => setSlots(updateSlot(slots, editing.key, muscles, label))}
+          library={library}
+          onSave={(muscles, label, exerciseId) => setSlots(updateSlot(slots, editing.key, muscles, label, exerciseId))}
           onClose={() => setEditingKey(null)}
         />
       )}

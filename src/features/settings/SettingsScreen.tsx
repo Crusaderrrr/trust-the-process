@@ -7,9 +7,11 @@ import Sheet from '../../components/Sheet';
 import { BackButton, Chip, GlassCard, PageHeader, Row, SectionTitle, Segmented } from '../../components/ui';
 import { today } from '../../domain/dates';
 import { formatLimit, formatRest, MAX_WORKOUT_OPTIONS, REST_OPTIONS } from '../../domain/workout';
+import { TEMPLATE_STARTS } from '../../domain/templates';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { getDefaultRest, setDefaultRest } from '../../repositories/exercises';
 import { cachedMaxWorkout, getMaxWorkout, setMaxWorkout } from '../../repositories/longWorkout';
+import { cachedTemplateStart, getTemplateStart, setTemplateStart } from '../../repositories/templateStart';
 import { exportData, importFile } from '../../repositories/dataTransfer';
 import { applyTheme, getTheme, THEMES } from '../../themes';
 import { useAuth } from '../auth/AuthGate';
@@ -23,6 +25,8 @@ export default function SettingsScreen() {
   const [restSheet, setRestSheet] = useState(false);
   const maxWorkout = useDbQuery(getMaxWorkout, [], { key: 'max-workout', initial: cachedMaxWorkout });
   const [maxSheet, setMaxSheet] = useState(false);
+  const templateStart = useDbQuery(getTemplateStart, [], { key: 'template-start', initial: cachedTemplateStart });
+  const [startSheet, setStartSheet] = useState(false);
   const { user, logout } = useAuth();
   const [inviteSheet, setInviteSheet] = useState(false);
   const [importMsg, setImportMsg] = useState('');
@@ -118,6 +122,14 @@ export default function SettingsScreen() {
               title={t('settings.maxWorkout')}
               detail={maxWorkout === undefined ? '' : formatLimit(maxWorkout)}
               onClick={() => setMaxSheet(true)}
+              chevron
+            />
+            <Row
+              icon="plan"
+              iconBg="ui-row-accent"
+              title={t('settings.templateStart')}
+              detail={templateStart === undefined ? '' : t(`templateStart.${templateStart}`)}
+              onClick={() => setStartSheet(true)}
               chevron
             />
           </div>
@@ -225,6 +237,31 @@ export default function SettingsScreen() {
               </Chip>
             ))}
           </div>
+        </Sheet>
+      )}
+
+      {startSheet && (
+        <Sheet title={t('settings.templateStartTitle')} onClose={() => setStartSheet(false)}>
+          <ul className="divide-y divide-white/[0.06] pb-2">
+            {TEMPLATE_STARTS.map((mode) => (
+              <li key={mode}>
+                <button
+                  className="flex w-full items-center gap-3 px-2 py-3 text-left"
+                  aria-pressed={mode === templateStart}
+                  onClick={async () => {
+                    await setTemplateStart(mode);
+                    setStartSheet(false);
+                  }}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{t(`templateStart.${mode}`)}</span>
+                    <span className="block text-sm text-neutral-400">{t(`templateStart.${mode}Hint`)}</span>
+                  </span>
+                  {mode === templateStart && <Icon name="check" className="h-5 w-5 shrink-0 text-green-500" />}
+                </button>
+              </li>
+            ))}
+          </ul>
         </Sheet>
       )}
 

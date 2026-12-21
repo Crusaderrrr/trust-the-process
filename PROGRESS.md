@@ -350,3 +350,9 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.23.1 — Plain background
 - [x] The aqua/lime gradient glow behind the app is gone: solid Carbon (`neutral-950`). Its Settings → Appearance → Background animation switch went with it (replaces that part of 0.14.0)
 - [ ] Check in the browser and on the phone
+
+## 0.24.0 — What a template workout starts with
+- [x] Settings → Workout → From template: empty sections (default), the exercises of the last workout with that template, or predefined exercises; stored per account (`user_settings.template_start`, migration 020) with a device copy for offline
+- [x] Template editor: a section can have a predefined exercise (`slots[].exerciseId`)
+- [x] Last workout: exercises go back to the section they were in (known on the device that logged it), else to the first section that takes their muscle; ones that fit none are added below. Archived exercises are left out. `GET /workouts/last-templates`, with a device copy
+- [ ] Check in the browser and on the phone
