@@ -346,3 +346,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] The note field of an exercise shows the latest note from an earlier workout as its placeholder (any grip; kept when a workout in between had no note); nothing is saved unless typed
 - [x] `GET /exercises/last-notes`, with a device copy for offline
 - [ ] Check in the browser and on the phone
+
+## 0.23.1 — Plain background
+- [x] The aqua/lime gradient glow behind the app is gone: solid Carbon (`neutral-950`). Its Settings → Appearance → Background animation switch went with it (replaces that part of 0.14.0)
+- [ ] Check in the browser and on the phone

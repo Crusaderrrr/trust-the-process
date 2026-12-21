@@ -440,8 +440,6 @@ export const en = {
   'settings.maxWorkout': 'Max workout length',
   'settings.maxWorkoutHint': 'A workout that runs longer asks whether you are still working out.',
   'settings.theme': 'Theme',
-  'settings.appearance': 'Appearance',
-  'settings.bgMotion': 'Background animation',
   'settings.language': 'Language',
   'settings.data': 'Data',
   'settings.about': 'About',

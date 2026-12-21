@@ -1,5 +1,5 @@
-/* Original: Carbon base, moss glass, Acid Lime accent, aqua glow; green radial and pressed-in unfilled
-   controls. The only theme for now: later ones change the accent and glow colours. */
+/* Original: Carbon base, moss glass, Acid Lime accent on a plain background; green radial and pressed-in unfilled
+   controls. The only theme for now: later ones change the accent colours. */
 
 /* The two recurring looks, defined once. */
 @utility glass-green {
@@ -11,30 +11,6 @@
 
 @layer components {
   [data-theme='original'] {
-    /* Light behind the glass: an aqua glow from the top, a softer aqua-to-lime band across the middle,
-       a faint lime one low on the left. Two fixed layers behind the content (the body never scrolls)
-       circle slowly in opposite directions. Moved by transform only, so it never repaints. Each layer
-       overhangs the screen by 10% a side (inset: -10%), so the positions below are in its own box. */
-    body::before,
-    body::after {
-      content: '';
-      position: fixed;
-      inset: -10%;
-      z-index: -1;
-      pointer-events: none;
-      animation: glow-orbit 30s ease-in-out infinite;
-    }
-    body::before {
-      background-image:
-        radial-gradient(ellipse 92% 37% at 50% 2%, rgb(45 226 196 / 0.2), transparent 70%),
-        radial-gradient(ellipse 67% 33% at 8% 92%, rgb(200 255 77 / 0.06), transparent 70%);
-    }
-    body::after {
-      background-image:
-        radial-gradient(ellipse 58% 25% at 71% 50%, rgb(45 226 196 / 0.12), transparent 70%),
-        radial-gradient(ellipse 58% 25% at 29% 57%, rgb(200 255 77 / 0.08), transparent 70%);
-      animation-direction: reverse;
-    }
     /* surfaces */
     .ui-input { @apply glass-dark; }
 
@@ -57,20 +33,6 @@
     /* navigation: blurred base, so content scrolling underneath can't hide the labels */
   }
 }
-
-/* One lap of a 4% circle (ease-in-out per quarter rounds the corners). */
-@keyframes glow-orbit {
-  0%, 100% { transform: translate(4%, 0); }
-  25% { transform: translate(0, 4%); }
-  50% { transform: translate(-4%, 0); }
-  75% { transform: translate(0, -4%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  body::before, body::after { animation: none; }
-}
-/* Settings → Background animation off. */
-[data-bg-still] body::before,
-[data-bg-still] body::after { animation: none; }
 
 /* Outside the layer: Glisse's own button shadow is unlayered CSS and would win. The main call to action
    glows in its own lime below, Glisse's rim shadows kept. */

@@ -451,8 +451,6 @@ export const ru: Record<string, string> = {
   'settings.maxWorkout': 'Макс. длительность тренировки',
   'settings.maxWorkoutHint': 'Если тренировка идёт дольше, приложение спросит, продолжаете ли вы.',
   'settings.theme': 'Тема',
-  'settings.appearance': 'Оформление',
-  'settings.bgMotion': 'Анимация фона',
   'settings.language': 'Язык',
   'settings.data': 'Данные',
   'settings.about': 'О приложении',

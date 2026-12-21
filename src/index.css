@@ -1,9 +1,8 @@
 @import 'tailwindcss';
 @import './themes/original.css';
 
-/* Palette: Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime accent (#c8ff4d), Aqua Glow
-   (#2de2c4) for light behind the glass (themes). Remapping the stock scales keeps
-   every existing `neutral-*` / `green-*` class on-palette without touching each component. */
+/* Palette: Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime accent (#c8ff4d).
+   Remapping the stock scales keeps every existing `neutral-*` / `green-*` class on-palette without touching each component. */
 @theme {
   --color-neutral-50: #f7f9f5;
   --color-neutral-100: #f3f6f1;
@@ -22,7 +21,6 @@
   --color-green-600: #a6dd2c;
   --color-green-700: #5c8a1a;
   --color-green-950: #1e2a12;
-  --color-aqua-400: #2de2c4;
 }
 
 /* The document never scrolls: on iOS the root scroller rubber-bands the whole UI (tab bar
@@ -103,7 +101,7 @@ body {
    about the top safe-area inset, so a band of bare screen shows under the tab bar. It comes and
    goes between launches. `100lvh` still reads the full screen there, and there are no browser
    bars in standalone, so it is always right. `contain: layout` makes the body the box that fixed
-   children (tab bar, rest bar, glow) are placed in, so they reach the real bottom too. Bottom
+   children (tab bar, rest bar) are placed in, so they reach the real bottom too. Bottom
    sheets and dialogs sit in the top layer and can't be moved this way. Android keeps 100dvh. */
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
