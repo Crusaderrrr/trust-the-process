@@ -356,3 +356,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Template editor: a section can have a predefined exercise (`slots[].exerciseId`)
 - [x] Last workout: exercises go back to the section they were in (known on the device that logged it), else to the first section that takes their muscle; ones that fit none are added below. Archived exercises are left out. `GET /workouts/last-templates`, with a device copy
 - [ ] Check in the browser and on the phone
+
+## 0.24.1 — One look for all bottom sheets
+- [x] Every sheet is nearly opaque, like "From template" (was: only the template ones; the rest were see-through glass)
+- [ ] Check in the browser and on the phone

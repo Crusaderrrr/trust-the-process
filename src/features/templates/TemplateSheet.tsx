@@ -39,7 +39,6 @@ export default function TemplateSheet({
       <Sheet
         title={active.name}
         onClose={onClose}
-        solid
         leading={<Button icon={<Icon name="plan" className="h-5 w-5" />} aria-label={t('programs.choose')} onClick={() => setChoosing(true)} />}
       >
         {active.templates.length === 0 ? (

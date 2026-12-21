@@ -42,7 +42,7 @@ export default function CopyTemplateSheet({
   };
 
   return (
-    <Sheet title={t('tpl.addExisting')} onClose={onClose} closed={closed} full solid>
+    <Sheet title={t('tpl.addExisting')} onClose={onClose} closed={closed} full>
       {error && <p className="mb-2 text-center text-sm text-red-400">{error}</p>}
       <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 *:shrink-0">
         {programs

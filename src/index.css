@@ -67,8 +67,8 @@ body .lg-tab-bar .lg-tab-icon > svg {
   width: 28px;
   height: 28px;
 }
-/* Sheets, menus and dialogs: the navbar's darker glass, not Glisse's lighter rgb(40 40 40 / 0.62). */
-body :is(.lg-sheet-panel, .lg-menu-surface, .lg-dialog-card).lg-glass {
+/* Menus and dialogs (sheets: see the theme): the navbar's darker glass, not Glisse's lighter rgb(40 40 40 / 0.62). */
+body :is(.lg-menu-surface, .lg-dialog-card).lg-glass {
   --lg-glass: var(--lg-field-glass);
 }
 /* White reads poorly on the lime fill. */

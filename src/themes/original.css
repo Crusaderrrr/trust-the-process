@@ -43,7 +43,7 @@
     0 10px 28px -8px color-mix(in srgb, var(--color-green-400) 55%, transparent);
 }
 
-/* A sheet that is nearly opaque (the template editor): glass shows what is behind too much to read over. */
-body .ui-sheet-solid .lg-sheet-panel.lg-glass {
+/* Bottom sheets are nearly opaque: glass shows what is behind too much to read over. */
+body .lg-sheet-panel.lg-glass {
   --lg-glass: rgb(22 29 26 / 0.97);
 }

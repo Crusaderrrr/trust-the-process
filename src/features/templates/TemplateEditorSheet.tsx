@@ -77,7 +77,7 @@ export default function TemplateEditorSheet({
 
   return (
     <>
-      <Sheet title={template ? t('tpl.edit') : t('tpl.new')} onClose={onClose} closed={closed} full solid>
+      <Sheet title={template ? t('tpl.edit') : t('tpl.new')} onClose={onClose} closed={closed} full>
         <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 *:shrink-0">
           <Input size="lg" maxLength={60} placeholder={t('tpl.name')} aria-label={t('tpl.name')} value={name} onValueChange={setName} />
 

@@ -45,7 +45,7 @@ export default function SectionSheet({
 
   return (
     <>
-    <Sheet title={t('tpl.editSection')} onClose={onClose} closed={closed} solid>
+    <Sheet title={t('tpl.editSection')} onClose={onClose} closed={closed}>
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <Input size="lg" maxLength={40} placeholder={t('tpl.sectionName')} aria-label={t('tpl.sectionName')} value={name} onValueChange={setName} />
         <p className="px-1 text-center text-sm text-neutral-400">{t('tpl.musclesHint')}</p>
