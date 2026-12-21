@@ -364,3 +364,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.25.0 — Open a workout from an exercise's chart
 - [x] Exercise page → Progress: tap or drag along the chart to select a session (replaces the tooltip); a button below shows its date and value and opens the workout, as in History
 - [ ] Check in the browser and on the phone
+
+## 0.25.1 — Settings title beside Back
+- [x] The Settings title is smaller and centred, on the same line as the Back button
+- [ ] Check in the browser and on the phone

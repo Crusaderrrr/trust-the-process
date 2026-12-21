@@ -4,7 +4,7 @@ import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import { useSidePage } from '../../components/useSidePage';
 import Sheet from '../../components/Sheet';
-import { BackButton, Chip, GlassCard, PageHeader, Row, SectionTitle, Segmented } from '../../components/ui';
+import { BackButton, Chip, GlassCard, Row, SectionTitle, Segmented } from '../../components/ui';
 import { today } from '../../domain/dates';
 import { formatLimit, formatRest, MAX_WORKOUT_OPTIONS, REST_OPTIONS } from '../../domain/workout';
 import { TEMPLATE_STARTS } from '../../domain/templates';
@@ -75,8 +75,10 @@ export default function SettingsScreen() {
   }
   return (
     <div ref={pageRef} className={`flex flex-col gap-5 ${slideIn}`}>
-      <BackButton onBack={slideOut} />
-      <PageHeader title={t('tab.settings')} />
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="flex"><BackButton onBack={slideOut} /></div>
+        <h1 className="text-[20.4px] font-semibold">{t('tab.settings')}</h1>
+      </header>
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.account')}</SectionTitle>
