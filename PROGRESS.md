@@ -368,3 +368,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.25.1 — Settings title beside Back
 - [x] The Settings title is smaller and centred, on the same line as the Back button
 - [ ] Check in the browser and on the phone
+
+## 0.25.2 — Exercise picker: headings no longer cut off
+- [x] In a sheet, the Favourites / All headings are indented to 16px, clear of the list's round corners
+- [ ] Check in the browser and on the phone

@@ -106,17 +106,25 @@ export default function ExerciseList({
     />
   );
 
+  // In a sheet the list is clipped to round corners, which cut into a heading at the very left:
+  // 12px here plus the title's own 4px clears the curve.
+  const heading = (text: string) => (
+    <div className={flat ? "pl-3" : undefined}>
+      <SectionTitle>{text}</SectionTitle>
+    </div>
+  );
+
   const lists = (
     <>
       {favorites.length > 0 && (
         <>
-          <SectionTitle>{t('exercise.favourites')}</SectionTitle>
+          {heading(t('exercise.favourites'))}
           <Card>
             <ul className="divide-y divide-white/[0.06]">
               {favorites.map(row)}
             </ul>
           </Card>
-          <SectionTitle>{t('exercise.all')}</SectionTitle>
+          {heading(t('exercise.all'))}
         </>
       )}
       <Card>
