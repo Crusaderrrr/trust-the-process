@@ -360,3 +360,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.24.1 — One look for all bottom sheets
 - [x] Every sheet is nearly opaque, like "From template" (was: only the template ones; the rest were see-through glass)
 - [ ] Check in the browser and on the phone
+
+## 0.25.0 — Open a workout from an exercise's chart
+- [x] Exercise page → Progress: tap or drag along the chart to select a session (replaces the tooltip); a button below shows its date and value and opens the workout, as in History
+- [ ] Check in the browser and on the phone

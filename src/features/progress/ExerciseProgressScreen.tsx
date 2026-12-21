@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { Button } from 'glisse';
 import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import MuscleIcon from '../../components/MuscleIcon';
-import { BackButton, Chip, GlassCard, Row, SectionTitle, Segmented } from '../../components/ui';
+import { BackButton, Chip, GlassCard, LinkButton, Row, SectionTitle, Segmented } from '../../components/ui';
 import { useEntrance } from '../../components/useEntrance';
 import { parseLocalDate, today } from '../../domain/dates';
 import { personalRecords, RANGES, rangeStart, sessionStats, type Range, type SessionStats } from '../../domain/progress';
@@ -200,7 +200,8 @@ function Exercise({ id }: { id: number }) {
                   {t('progress.empty')}
                 </div>
               ) : (
-                <Chart data={shown} metric={metric} />
+                // Keyed by what it shows: another range or grip starts with nothing selected.
+                <Chart key={`${range}|${grip}`} data={shown} metric={metric} />
               )}
               <Segmented
                 items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`range.${r}`) }))}
@@ -312,34 +313,81 @@ function PrCard({ title, value, date }: { title: string; value: string | null; d
   );
 }
 
+/** Tap or drag to select a session; the button below shows its value and opens the workout. */
 function Chart({ data, metric }: { data: SessionStats[]; metric: Metric }) {
+  // By index: one day, or one workout with two grips, can have several points.
+  const [selected, setSelected] = useState<number | null>(null);
+  const chart = useRef<HTMLDivElement>(null);
+  const point = selected === null ? undefined : data[selected];
+  const value = point?.[metric] ?? null;
+
+  /** Selects the point nearest to the pointer; the points are spread evenly from edge to edge of the plot. */
+  function pick(e: PointerEvent) {
+    const plot = chart.current?.querySelector('.recharts-cartesian-grid')?.getBoundingClientRect();
+    if (!plot || plot.width === 0) return;
+    const at = ((e.clientX - plot.left) / plot.width) * (data.length - 1);
+    let nearest: number | null = null;
+    data.forEach((d, i) => {
+      if (d[metric] === null) return; // no e1RM past 12 reps: nothing drawn there
+      if (nearest === null || Math.abs(i - at) < Math.abs(nearest - at)) nearest = i;
+    });
+    setSelected(nearest);
+  }
+
   return (
-    <ResponsiveContainer width="100%" height={180}>
-      <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-        <defs>
-          <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#bdf53f" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#bdf53f" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid stroke="#2a3530" vertical={false} />
-        <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
-        <YAxis domain={['auto', 'auto']} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
-        <Tooltip
-          contentStyle={{ background: '#121713', border: '1px solid #2a3530', borderRadius: 12 }}
-          labelFormatter={(d) => shortDate(String(d))}
-          formatter={(v) => [kg(Math.round(Number(v) * 10) / 10), METRICS[metric]]}
-        />
-        <Area
-          type="monotone"
-          dataKey={metric}
-          stroke="#bdf53f"
-          strokeWidth={2.5}
-          fill="url(#fill)"
-          dot={{ r: 3, fill: '#bdf53f' }}
-          connectNulls
-        />
-      </AreaChart>
-    </ResponsiveContainer>
+    <>
+      {/* pan-y: a horizontal drag scrubs along the line, a vertical one still scrolls the page. */}
+      <div
+        ref={chart}
+        className="touch-pan-y select-none"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pick(e);
+        }}
+        onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && pick(e)}
+      >
+        <ResponsiveContainer width="100%" height={180}>
+          <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+            <defs>
+              <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#bdf53f" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="#bdf53f" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="#2a3530" vertical={false} />
+            <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
+            <YAxis domain={['auto', 'auto']} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
+            <Area
+              type="monotone"
+              dataKey={metric}
+              stroke="#bdf53f"
+              strokeWidth={2.5}
+              fill="url(#fill)"
+              dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) =>
+                cx == null || cy == null ? (
+                  <g key={index} />
+                ) : index === selected ? (
+                  <circle key={index} cx={cx} cy={cy} r={6} fill="#fff" stroke="#bdf53f" strokeWidth={3} />
+                ) : (
+                  <circle key={index} cx={cx} cy={cy} r={3} fill="#bdf53f" />
+                )
+              }
+              connectNulls
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      {point && value !== null && (
+        <LinkButton to={`/history/${point.workoutId}`} className="w-full justify-between!">
+          <span className="min-w-0 truncate">
+            <span className="text-neutral-400">{formatDate(point.date)}</span> · {kg(Math.round(value * 10) / 10)}
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-green-500">
+            {t('common.open')}
+            <Icon name="chevronRight" className="h-5 w-5" />
+          </span>
+        </LinkButton>
+      )}
+    </>
   );
 }
