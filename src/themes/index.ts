@@ -6,9 +6,10 @@
  */
 export const THEMES = [
   // themeColor: the page colour, for the browser's own bars. scheme: Glisse's light/dark switch.
-  { id: 'original', scheme: 'dark', themeColor: '#0a0c0a' },
-  { id: 'amber', scheme: 'dark', themeColor: '#0c0906' },
-  { id: 'terracotta', scheme: 'light', themeColor: '#f3ece4' },
+  // pill: its button in Settings, in its own colours whichever theme is on (themes.test.ts checks them).
+  { id: 'original', scheme: 'dark', themeColor: '#0a0c0a', pill: { surface: '#1c2420', text: '#ffffff', accent: '#c8ff4d', onAccent: '#0a0c0a' } },
+  { id: 'amber', scheme: 'dark', themeColor: '#0c0906', pill: { surface: '#231a12', text: '#ffffff', accent: '#ffb23f', onAccent: '#0c0906' } },
+  { id: 'terracotta', scheme: 'light', themeColor: '#f3ece4', pill: { surface: '#eadfd4', text: '#2b211c', accent: '#c0502a', onAccent: '#ffffff' } },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];

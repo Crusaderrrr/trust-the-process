@@ -62,3 +62,10 @@ test('automatic template colours stay clear of every accent', () => {
     }
   }
 });
+
+test('the Settings pills wear their theme colours', () => {
+  for (const [i, { id, own }] of themes.entries()) {
+    const { surface, accent, onAccent } = THEMES[i]!.pill;
+    expect([surface, accent, onAccent], id).toEqual([own['--color-neutral-800'], own['--color-green-400'], own['--color-on-accent']]);
+  }
+});

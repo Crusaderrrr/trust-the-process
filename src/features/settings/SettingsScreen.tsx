@@ -163,17 +163,28 @@ export default function SettingsScreen() {
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.theme')}</SectionTitle>
-        <Segmented
-          size="lg"
-          items={THEMES.map((th) => ({ value: th.id, label: t(`theme.${th.id}`) }))}
-          value={theme}
-          onValueChange={(id) => {
-            const th = THEMES.find((x) => x.id === id);
-            if (!th) return;
-            applyTheme(th.id);
-            setTheme(th.id);
-          }}
-        />
+        <div className="grid grid-cols-3 gap-2">
+          {THEMES.map(({ id, pill }) => {
+            const on = id === theme;
+            return (
+              <Button
+                key={id}
+                size="lg"
+                variant="filled"
+                tint={on ? pill.accent : pill.surface}
+                style={{ color: on ? pill.onAccent : pill.text }}
+                className={on ? 'ui-glow' : undefined}
+                aria-pressed={on}
+                onClick={() => {
+                  applyTheme(id);
+                  setTheme(id);
+                }}
+              >
+                {t(`theme.${id}`)}
+              </Button>
+            );
+          })}
+        </div>
       </section>
 
       <section className="flex flex-col gap-2">
