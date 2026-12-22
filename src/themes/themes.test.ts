@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { AUTO_COLORS } from '../domain/templates';
 import { THEMES } from '.';
 
 /** `--name: value` pairs of a stylesheet (all of them: a theme file is one block). */
@@ -44,5 +45,20 @@ test('text stays readable', () => {
   ] as const;
   for (const { id, own } of themes) {
     for (const [text, back] of pairs) expect(contrast(own[text]!, own[back]!), `${id}: ${text} on ${back}`).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+/** Hue angle of a `#rrggbb` colour, in degrees. */
+function hue(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+  return ((Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI + 360) % 360;
+}
+
+test('automatic template colours stay clear of every accent', () => {
+  for (const { id, own } of themes) {
+    for (const color of AUTO_COLORS) {
+      const apart = Math.abs(hue(color) - hue(own['--color-green-400']!));
+      expect(Math.min(apart, 360 - apart), `${id}: ${color}`).toBeGreaterThanOrEqual(40);
+    }
   }
 });

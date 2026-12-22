@@ -4,6 +4,7 @@ import {
   layoutSlots,
   nextColor,
   NO_TEMPLATE_COLOR,
+  AUTO_COLORS,
   PALETTE,
   removeSlot,
   slotNames,
@@ -141,6 +142,6 @@ describe('templates', () => {
 
   it('nextColor takes the first unused colour, then cycles', () => {
     expect(nextColor([PALETTE[0], PALETTE[2]])).toBe(PALETTE[1]);
-    expect(nextColor([...PALETTE, PALETTE[0]])).toBe(PALETTE[1]);
+    expect(nextColor([...AUTO_COLORS, AUTO_COLORS[0]])).toBe(AUTO_COLORS[1]);
   });
 });

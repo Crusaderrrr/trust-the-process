@@ -155,30 +155,34 @@ export function startExercises(
   ];
 }
 
+/** Given out without asking: none is close to a theme's accent (lime, amber, terracotta), which fills the
+ * calendar cell behind them (themes.test.ts checks). */
+export const AUTO_COLORS = ['#38bdf8', '#a78bfa', '#f472b6', '#2dd4bf', '#6366f1'] as const;
 /** Colours a template can take. */
-export const PALETTE = ['#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#f87171', '#2dd4bf', '#a3e635', '#e5e5e5'] as const;
+export const PALETTE = [...AUTO_COLORS, '#f59e0b', '#f87171', '#a3e635', '#e5e5e5'] as const;
 /** Workouts that used no template: the theme's accent. Not a hex, so it can't be stored as a pick. */
 export const NO_TEMPLATE_COLOR = 'var(--color-green-500)';
 
 /** Defaults of the built-in templates (ids from ./programs). */
+const [BLUE, VIOLET, PINK, TEAL, INDIGO] = AUTO_COLORS;
 const DEFAULT_COLORS: Record<string, string> = {
-  upper: PALETTE[0],
-  lower: PALETTE[1],
-  'fb.full': PALETTE[5],
-  'ppl.push': PALETTE[0],
-  'ppl.pull': PALETTE[2],
-  'ppl.legs': PALETTE[1],
-  'split3.chest-triceps': PALETTE[0],
-  'split3.back-biceps': PALETTE[2],
-  'split3.legs-shoulders': PALETTE[1],
-  'bro.chest': PALETTE[0],
-  'bro.back': PALETTE[2],
-  'bro.shoulders': PALETTE[3],
-  'bro.legs': PALETTE[1],
-  'bro.arms': PALETTE[4],
-  'arnold.chest-back': PALETTE[0],
-  'arnold.shoulders-arms': PALETTE[3],
-  'arnold.legs': PALETTE[1],
+  upper: BLUE,
+  lower: PINK,
+  'fb.full': TEAL,
+  'ppl.push': BLUE,
+  'ppl.pull': VIOLET,
+  'ppl.legs': PINK,
+  'split3.chest-triceps': BLUE,
+  'split3.back-biceps': VIOLET,
+  'split3.legs-shoulders': PINK,
+  'bro.chest': BLUE,
+  'bro.back': VIOLET,
+  'bro.shoulders': TEAL,
+  'bro.legs': PINK,
+  'bro.arms': INDIGO,
+  'arnold.chest-back': BLUE,
+  'arnold.shoulders-arms': TEAL,
+  'arnold.legs': PINK,
 };
 
 /** The user's pick for a template, else its default. */
@@ -186,4 +190,5 @@ export const templateColor = (id: string | null | undefined, picked: Record<stri
   (id && (picked[id] ?? DEFAULT_COLORS[id])) || NO_TEMPLATE_COLOR;
 
 /** Colour for a new user template: the first one its program does not use yet, then round again. */
-export const nextColor = (used: string[]): string => PALETTE.find((c) => !used.includes(c)) ?? PALETTE[used.length % PALETTE.length]!;
+export const nextColor = (used: string[]): string =>
+  AUTO_COLORS.find((c) => !used.includes(c)) ?? AUTO_COLORS[used.length % AUTO_COLORS.length]!;

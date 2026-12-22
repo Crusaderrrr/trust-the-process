@@ -6,7 +6,7 @@ const used = (...templateIds: (string | null)[]) => templateIds.map((templateId)
 
 describe('template strip', () => {
   it('has one segment per workout that used a template, in order, skipping blank workouts', () => {
-    expect(templateStrip(used('upper', null, 'lower'))).toEqual([PALETTE[0], PALETTE[1]]);
+    expect(templateStrip(used('upper', null, 'lower'))).toEqual([PALETTE[0], PALETTE[2]]);
     expect(templateStrip(used(null))).toEqual([]);
     expect(templateStrip([])).toEqual([]);
   });
