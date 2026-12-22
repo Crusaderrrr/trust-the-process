@@ -117,14 +117,6 @@ function Exercise({ id }: { id: number }) {
       <BackButton />
       {/* Back stays put; everything under it is the entrance (useEntrance). */}
       <div ref={body} className={`flex flex-col gap-4 ${entrance}`}>
-      {about && entry ? (
-        <ExercisePoses entry={entry} />
-      ) : (
-        !catalogId &&
-        exercise.image && (
-          <img src={exercise.image} alt={exerciseName(exercise.name)} className="aspect-[3/2] w-full rounded-2xl bg-white object-cover" />
-        )
-      )}
       <div className="flex items-center gap-3">
         <MuscleIcon group={exercise.muscleGroup} size={52} />
         <div className="min-w-0 flex-1">
@@ -149,6 +141,16 @@ function Exercise({ id }: { id: number }) {
           value={tab}
           onValueChange={(v) => setTab(v as 'about' | 'progress')}
         />
+      )}
+
+      {/* Under the header and tabs, so switching tabs leaves those where they are. */}
+      {about && entry ? (
+        <ExercisePoses entry={entry} />
+      ) : (
+        !catalogId &&
+        exercise.image && (
+          <img src={exercise.image} alt={exerciseName(exercise.name)} className="aspect-[3/2] w-full rounded-2xl bg-white object-cover" />
+        )
       )}
 
       {about ? (

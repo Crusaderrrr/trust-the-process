@@ -402,3 +402,7 @@ Live URL: https://crusaderrrr.github.io/
 
 ## 0.29.2 — The Original theme is called Lime
 - [x] Label only (Лайм in Russian); its id stays `original`, so a saved choice still applies
+
+## 0.29.3 — Exercise info: name and tabs stay in place
+- [x] Muscle icon, name, favourite and About / Progress sit at the top; the pictures moved below them, so switching tabs no longer shifts them
+- [ ] Check in the browser and on the phone
