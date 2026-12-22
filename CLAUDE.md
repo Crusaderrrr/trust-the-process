@@ -1,7 +1,8 @@
 # CLAUDE.md — Trust The Process (TTP)
 
 Workout tracker (Hevy-inspired). React + TypeScript PWA talking to a Hono + Postgres server
-(`server/`), invite-only accounts, shipped as a Docker image (`Dockerfile`; `compose.yaml`). Started as an
+(`server/`), invite-only accounts, shipped as a Docker image (`Dockerfile`), hosted on Render with a
+Neon Postgres database. Started as an
 offline-only SQLite/OPFS app on GitHub Pages; that was replaced in v2 (merged to `main`
 2026-10-27). Current status lives in `PROGRESS.md` — update it when
 a task changes state. The plan to go public is `ROADMAP.md`; unscheduled feature work lives in `TODO.md`.
@@ -22,9 +23,16 @@ a task changes state. The plan to go public is `ROADMAP.md`; unscheduled feature
 - `npm run db:dev` — local Postgres (Docker, port 5433); server tests need it
 - `npm run dev:server` — API (needs `DATABASE_URL`); `npm run dev` — Vite, proxies `/api`
 - `npm test` — Vitest · `npm run build` · `npm run lint` · `npm run typecheck`
-- `docker compose up -d --build` — production stack (see `.env.example`)
+- `docker compose up -d --build` — the whole stack on one machine (see `.env.example`); not production
 
 Run `typecheck` and `test` before saying a task is done.
+
+## Production
+- Render web service `ttp` (Docker, free plan, Frankfurt) + Neon Postgres. A push to `main` deploys
+  by itself; migrations run when the server starts.
+- Secrets (`DATABASE_URL`, …) live in Render's environment settings, never in the repo.
+- The free instance sleeps after 15 minutes without requests, and its timers sleep with it (rest and
+  monthly report pushes). Render's health check is a static file, so it doesn't keep Neon awake.
 
 ## Dev account
 Test account `dev` on the running app (production DB, not admin): log in there to try new features.

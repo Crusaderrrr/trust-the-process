@@ -9,6 +9,10 @@ invite-only accounts.
   `TODO.md` — unscheduled feature work
 - `npm run db:dev` then `npm run dev:server` and `npm run dev`; `npm test`, `npm run typecheck`
 
+## Hosting
+Render (the Docker image) with a Neon Postgres database. A push to `main` deploys; migrations run on
+start. `compose.yaml` runs the same image with its own Postgres, for self-hosting.
+
 ## Exercise catalog
 Exercise data by [RepDB](https://repdb.co) (repdb.co).
 
@@ -17,7 +21,7 @@ repo. Download it from RepDB, then import it into the database once (safe to rep
 exercises to every account):
 
 - local: `npm run import:repdb -- <dataset folder>` (the folder with `exercises.json`)
-- a remote database: the same, with `DATABASE_URL` set to it
+- production (Neon): the same, with `DATABASE_URL` set to the Neon connection string
 - the Docker stack: `docker compose cp <dataset folder> app:/tmp/repdb`, then
   `docker compose exec app node dist-server/cli.js import-repdb /tmp/repdb`
 
@@ -25,9 +29,9 @@ Without the import the app works, with no exercise pictures or instructions.
 
 ## Russian library texts
 Exercise names, descriptions, instructions and tips are translated once with a [DeepL API Free](https://www.deepl.com/pro-api)
-key (500,000 characters a month; the library is about 490,000). Add `DEEPL_API_KEY=...` to the server's `.env`, redeploy,
-then, after `import-repdb`:
+key (500,000 characters a month; the library is about 490,000). After `import-repdb`, with `DEEPL_API_KEY`
+and the database's `DATABASE_URL` in your local `.env`:
 
-    docker compose exec app node dist-server/cli.js translate-repdb
+    npm run translate:repdb
 
 It is safe to run again: only new or changed entries are sent.

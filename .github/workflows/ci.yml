@@ -1,6 +1,6 @@
 name: CI
 
-# Checks main and PRs (GitHub Pages is retired; v2 is self-hosted).
+# Checks main and PRs. Deploys are Render's: it builds `main` on every push.
 on:
   push:
     branches: [main]

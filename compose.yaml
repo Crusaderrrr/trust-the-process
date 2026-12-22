@@ -1,4 +1,5 @@
-# Production: `docker compose up -d --build`. Needs a .env (see .env.example).
+# Self-hosting on one machine: `docker compose up -d --build`. Needs a .env (see .env.example).
+# Production is not this: it runs on Render with a Neon database.
 services:
   db:
     image: postgres:18-alpine
