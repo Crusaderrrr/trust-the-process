@@ -170,6 +170,8 @@ export const en = {
   'tpl.delete': 'Delete template',
   'tpl.deleteConfirm': 'Delete the template "{name}"?',
   'theme.original': 'Original',
+  'theme.amber': 'Amber',
+  'theme.terracotta': 'Terracotta',
   'title.morning': 'Morning Workout',
   'title.afternoon': 'Afternoon Workout',
   'title.evening': 'Evening Workout',

@@ -11,5 +11,6 @@
   --selected-label: var(--color-green-400);
   /* outer stop of the accent's radial fill */
   --accent-end: #9fe02e;
+  --accent-shadow: 4px 4px 8px rgba(0, 0, 0, 0.45);
   --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 255, 255, 0.12);
 }

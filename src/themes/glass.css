@@ -3,7 +3,7 @@
 
 /* The two recurring looks, defined once. */
 @utility glass-accent {
-  @apply bg-radial from-green-400 from-20% to-(--accent-end) shadow-[4px_4px_8px_rgba(0,0,0,0.45)] ring-1 ring-green-700/60 ring-inset;
+  @apply bg-radial from-green-400 from-20% to-(--accent-end) shadow-(--accent-shadow) ring-1 ring-green-700/60 ring-inset;
 }
 @utility glass-sunken {
   @apply ring-1 ring-ink/10 ring-inset shadow-(--sunken-shadow);

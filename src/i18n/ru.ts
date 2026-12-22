@@ -173,6 +173,8 @@ export const ru: Record<string, string> = {
   'tpl.delete': 'Удалить шаблон',
   'tpl.deleteConfirm': 'Удалить шаблон «{name}»?',
   'theme.original': 'Классика',
+  'theme.amber': 'Янтарь',
+  'theme.terracotta': 'Терракота',
   'title.morning': 'Утренняя тренировка',
   'title.afternoon': 'Дневная тренировка',
   'title.evening': 'Вечерняя тренировка',

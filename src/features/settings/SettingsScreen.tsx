@@ -161,8 +161,6 @@ export default function SettingsScreen() {
         <p className="px-1 text-xs text-neutral-500">{t('settings.monthlyReportHint')}</p>
       </section>
 
-      {/* Hidden while there's one theme; it comes back with the second. */}
-      {THEMES.length > 1 && (
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.theme')}</SectionTitle>
         <Segmented
@@ -177,7 +175,6 @@ export default function SettingsScreen() {
           }}
         />
       </section>
-      )}
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.language')}</SectionTitle>

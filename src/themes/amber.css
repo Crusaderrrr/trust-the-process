@@ -1,0 +1,32 @@
+/* Amber (dark): Charcoal #0C0906 page, Smoke Shade #231A12 surfaces, Molten Amber #FFB23F accent. */
+[data-theme='amber'] {
+  --color-ink: #fff;
+  --color-on-accent: #0c0906;
+  --color-neutral-50: #fcf9f5;
+  --color-neutral-100: #f8f3ec;
+  --color-neutral-200: #e6ddd3;
+  --color-neutral-300: #d3c7bb;
+  --color-neutral-400: #ac9c8d;
+  --color-neutral-500: #8a7868;
+  --color-neutral-600: #574537;
+  --color-neutral-700: #3a2c20;
+  --color-neutral-800: #231a12;
+  --color-neutral-900: #17110b;
+  --color-neutral-950: #0c0906;
+  --color-green-300: #ffd08a;
+  --color-green-400: #ffb23f;
+  --color-green-500: #ffa928;
+  --color-green-600: #e6962a;
+  --color-green-700: #8a5a14;
+  --color-green-950: #2e2110;
+
+  --card-glass: rgb(35 26 18 / 0.62);
+  --field-glass: rgb(46 35 25 / 0.5);
+  --segment-thumb: rgb(46 35 25 / 0.5);
+  --sheet-glass: rgb(27 20 14 / 0.97);
+  --flat-card: rgb(35 26 18 / 0.85);
+  --selected-label: var(--color-green-400);
+  --accent-end: #f59b1f;
+  --accent-shadow: 4px 4px 8px rgba(0, 0, 0, 0.45);
+  --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 225, 190, 0.11);
+}

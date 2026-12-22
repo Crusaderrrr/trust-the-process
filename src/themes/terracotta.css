@@ -1,0 +1,62 @@
+/* Terracotta (light): Oat Cream #F3ECE4 page, Espresso #2B211C text, Terracotta #C0502A accent. */
+[data-theme='terracotta'] {
+  color-scheme: light;
+  --color-ink: #2b211c;
+  --color-on-accent: #ffffff;
+  /* inverted: 950 is the page, 100 the text */
+  --color-neutral-50: #1f1713;
+  --color-neutral-100: #2b211c;
+  --color-neutral-200: #3a2e27;
+  --color-neutral-300: #4d3f37;
+  --color-neutral-400: #66574d;
+  --color-neutral-500: #75655a;
+  --color-neutral-600: #b5a69a;
+  --color-neutral-700: #d9ccc0;
+  --color-neutral-800: #eadfd4;
+  --color-neutral-900: #f9f4ee;
+  --color-neutral-950: #f3ece4;
+  --color-green-300: #8f3717;
+  --color-green-400: #c0502a;
+  --color-green-500: #b0451f; /* a shade darker than the fill, so it reads as text on cream */
+  --color-green-600: #a03f1e;
+  --color-green-700: #8f3717;
+  --color-green-950: #f3d9cc;
+  /* set-type, record and error text: the stock light shades can't be read on cream */
+  --color-amber-400: #92590a;
+  --color-yellow-400: #856000;
+  --color-blue-400: #1d5fc4;
+  --color-red-400: #b91c1c;
+
+  --card-glass: rgb(251 248 244 / 0.8);
+  --field-glass: rgb(255 252 248 / 0.6);
+  --segment-thumb: rgb(255 252 248 / 0.9);
+  --sheet-glass: rgb(249 244 238 / 0.97);
+  --flat-card: rgb(251 248 244 / 0.9);
+  --selected-label: var(--color-green-500);
+  --accent-end: #ad4422;
+  --accent-shadow: 2px 3px 8px rgba(110, 55, 30, 0.28);
+  --sunken-shadow: inset 2px 2px 5px rgba(90, 60, 40, 0.14), inset -2px -2px 4px rgba(255, 255, 255, 0.7);
+}
+
+/* Glisse's light mode writes in black. Its destructive red is kept as on the dark themes. */
+[data-theme='terracotta'] body {
+  --lg-foreground: #2b211c;
+  --lg-muted: rgb(43 33 28 / 0.6);
+  --lg-destructive: #ff4245;
+}
+
+/* Delete / discard glass is 86% opaque, so a light page would wash it out: the red it has over a dark one. */
+[data-theme='terracotta'] .lg-button[data-destructive]:not([data-variant='filled']) {
+  --lg-button-fill: #9b221b;
+}
+
+/* iOS draws the installed app's status bar text in white (black-translucent), so it gets a mocha strip. */
+[data-theme='terracotta'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: env(safe-area-inset-top);
+  background: #7d5847;
+  pointer-events: none;
+}

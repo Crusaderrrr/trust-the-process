@@ -49,7 +49,8 @@ Lower body templates.
 - [ ] Body weight / measurements tracking
 
 ## Themes
-- [ ] Add more themes (see `src/themes/index.ts`)
+- [x] Amber (dark) and Terracotta (light) themes (0.28.0)
+- [ ] App icon and install splash stay green in every theme
 
 ## Deload reminder
 - [ ] Setting: remind me to do a deload week every N weeks or months (the user picks the interval)
