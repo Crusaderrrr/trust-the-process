@@ -99,6 +99,21 @@ body :is(.lg-menu-surface, .lg-dialog-card).lg-glass {
 body .lg-button[data-variant='filled'] {
   color: var(--color-on-accent);
 }
+/* Settings → Theme: the active pill rests a little bigger. Glisse's press spring drives `scale`, so this
+   uses `transform`: the two multiply, and the bounce settles straight into the bigger size. */
+body .lg-button.theme-pill {
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 0.2s;
+}
+body .lg-button.theme-pill[aria-pressed='true'] {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body .lg-button.theme-pill {
+    transition: none;
+  }
+}
 /* A deeper red than Glisse's bright #ff4245 for delete / discard buttons. */
 body .lg-button[data-destructive]:not([data-tint]) {
   --lg-tint: #b3261e;

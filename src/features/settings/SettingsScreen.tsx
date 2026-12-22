@@ -163,7 +163,7 @@ export default function SettingsScreen() {
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.theme')}</SectionTitle>
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-3 py-1">
           {THEMES.map(({ id, pill }) => {
             const on = id === theme;
             return (
@@ -173,7 +173,7 @@ export default function SettingsScreen() {
                 variant="filled"
                 tint={on ? pill.accent : pill.surface}
                 style={{ color: on ? pill.onAccent : pill.text }}
-                className={on ? 'ui-glow' : undefined}
+                className={on ? 'theme-pill ui-glow' : 'theme-pill'}
                 aria-pressed={on}
                 onClick={() => {
                   applyTheme(id);

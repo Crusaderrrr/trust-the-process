@@ -410,3 +410,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.29.4 — Login page is always Mono
 - [x] The login / sign-up screen is Mono whatever theme the device has saved; the saved one comes back after logging in
 - [ ] Check in the browser and on the phone
+
+## 0.29.5 — The active theme button is bigger
+- [x] The chosen theme pill rests at 110%, springing to it as part of the tap bounce
+- [ ] Check in the browser and on the phone
