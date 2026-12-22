@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type FormEvent, type ReactNode } from 'react';
 import * as authApi from '../../api/auth';
 import { isNetworkError } from '../../api/client';
 import { Button, Input } from 'glisse';
@@ -10,6 +10,7 @@ import { forgetLastTemplates } from '../../repositories/lastTemplates';
 import { forgetPrograms } from '../../repositories/programs';
 import { forgetTemplateStart } from '../../repositories/templateStart';
 import { t } from '../../i18n';
+import { getTheme, showTheme } from '../../themes';
 
 const LAST_USER_KEY = 'ttp.lastUser';
 
@@ -103,6 +104,11 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
   const [invite, setInvite] = useState(linkInvite ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Signed out, the page is Mono; the device's own theme comes back once in.
+  useLayoutEffect(() => {
+    showTheme('mono');
+    return () => showTheme(getTheme());
+  }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

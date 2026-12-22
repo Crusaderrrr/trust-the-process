@@ -30,11 +30,16 @@ export function getTheme(): ThemeId {
   }
 }
 
-export function applyTheme(id: ThemeId) {
+/** Puts a theme on the page without choosing it: the login screen is always Mono. */
+export function showTheme(id: ThemeId) {
   const { scheme, themeColor } = THEMES.find((t) => t.id === id)!;
   document.documentElement.dataset.theme = id;
   document.body.dataset.theme = scheme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+}
+
+export function applyTheme(id: ThemeId) {
+  showTheme(id);
   try {
     localStorage.setItem(KEY, id);
   } catch {
