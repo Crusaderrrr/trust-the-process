@@ -372,3 +372,11 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.25.2 — Exercise picker: headings no longer cut off
 - [x] In a sheet, the Favourites / All headings are indented to 16px, clear of the list's round corners
 - [ ] Check in the browser and on the phone
+
+## 0.26.0 — History tab becomes Progress
+- [x] Tab renamed; the workout list is behind "Workouts" at the top (`/history`)
+- [x] One date range (presets or concrete dates) for the summary, tonnage chart and muscle distribution, each compared with the period before
+- [x] Tonnage by week, workout or month; weeks and months without training show as gaps
+- [x] Weekly streak, most used exercises (with a full list), recent records
+- [x] Muscle distribution moved here from Profile
+- [ ] Check in the browser and on the phone

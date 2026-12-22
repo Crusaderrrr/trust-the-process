@@ -17,7 +17,7 @@ const history = [
 ];
 
 test('splits into the current and previous period and counts sets per corner', () => {
-  const { current, previous } = distribution(history, '1m', '2026-11-30');
+  const { current, previous } = distribution(history, { from: '2026-11-01', to: '2026-11-30' });
   expect(current).toEqual({
     workouts: 2,
     seconds: 7200,
@@ -29,7 +29,7 @@ test('splits into the current and previous period and counts sets per corner', (
 });
 
 test('all time has no previous period', () => {
-  const { current, previous } = distribution(history, 'all', '2026-11-30');
+  const { current, previous } = distribution(history, { from: '', to: '2026-11-30' });
   expect(current).toMatchObject({ workouts: 4, sets: 22 });
   expect(previous).toBeNull();
 });

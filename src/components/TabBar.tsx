@@ -7,7 +7,7 @@ import { t } from '../i18n';
 // `also`: other routes that belong to the tab and keep it lit.
 const tabs: { to: string; label: string; icon: IconName; also?: string[] }[] = [
   { to: '/', label: t('tab.today'), icon: 'today' },
-  { to: '/history', label: t('tab.history'), icon: 'history' },
+  { to: '/progress', label: t('tab.progress'), icon: 'trending', also: ['/history'] },
   { to: '/calendar', label: t('tab.calendar'), icon: 'calendar' },
   { to: '/profile', label: t('tab.profile'), icon: 'person', also: ['/exercises', '/settings', '/programs'] },
 ];

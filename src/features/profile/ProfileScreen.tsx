@@ -9,7 +9,6 @@ import { t } from '../../i18n';
 import { listHistory } from '../../repositories/workouts';
 import { useAuth } from '../auth/AuthGate';
 import { formatDate } from '../history/HistoryScreen';
-import MuscleDistribution from './MuscleDistribution';
 import ProfileHeader from './ProfileHeader';
 
 /** The Profile tab: own data first; settings behind the gear, the exercise library and workout programs below. */
@@ -74,7 +73,6 @@ export default function ProfileScreen() {
           <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
         </Link>
       </GlassCard>
-      {history && <MuscleDistribution history={history} />}
     </div>
   );
 }

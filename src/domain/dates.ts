@@ -27,3 +27,27 @@ export function addDays(s: string, days: number): string {
 export function isoWeekday(s: string): number {
   return parseLocalDate(s).getDay() || 7;
 }
+
+/** Inclusive dates; an empty `from` means no start (it sorts before every ISO date). */
+export type Period = { from: string; to: string };
+
+/** Days from `from` to `to`, both counted. */
+export function dayCount(from: string, to: string): number {
+  // rounded: a daylight saving change makes a day 23 or 25 hours long
+  return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / 86_400_000) + 1;
+}
+
+/** `YYYY-MM` of a date. */
+export const monthOf = (s: string) => s.slice(0, 7);
+
+/** The month `n` months from a `YYYY-MM` one. */
+export function addMonths(month: string, n: number): string {
+  const d = parseLocalDate(`${month}-01`);
+  d.setMonth(d.getMonth() + n);
+  return monthOf(toLocalDate(d));
+}
+
+/** First and last day of a `YYYY-MM` month. */
+export function monthRange(month: string): Period {
+  return { from: `${month}-01`, to: addDays(`${addMonths(month, 1)}-01`, -1) };
+}

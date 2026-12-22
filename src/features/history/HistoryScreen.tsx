@@ -1,37 +1,35 @@
 import { Link } from 'react-router';
 import Icon from '../../components/Icon';
-import { GlassCard, PageHeader } from '../../components/ui';
+import { useSidePage } from '../../components/useSidePage';
+import { GlassCard, PageBar } from '../../components/ui';
 import { parseLocalDate } from '../../domain/dates';
-import { prCountByWorkout } from '../../domain/progress';
 import { formatWeight } from '../../domain/sets';
 import { formatDuration } from '../../domain/workout';
-import { useDbQuery } from '../../hooks/useDbQuery';
-import { sessionsByExercise } from '../../repositories/progress';
-import { listHistory } from '../../repositories/workouts';
-import TonnageChart from './TonnageChart';
+import { useTraining } from '../progress/useTraining';
 import { dateLocale, t, tn } from '../../i18n';
 import { exerciseName } from '../../repositories/exerciseNames';
 
 export const formatDate = (date: string) =>
   parseLocalDate(date).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
+/** Every finished workout, newest first. */
 export default function HistoryScreen() {
-  const data = useDbQuery(async () => {
-    const [items, sessions] = await Promise.all([listHistory(), sessionsByExercise()]);
-    return { items, prs: prCountByWorkout([...sessions.values()]) };
-  }, [], { key: 'history' });
+  const data = useTraining();
+  const { ref, className, slideOut } = useSidePage();
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title={t('tab.history')} subtitle={data ? tn(data.items.length, 'history.workouts') : undefined} />
-      {data?.items.length === 0 && (
+    <div ref={ref} className={`flex flex-col gap-4 ${className}`}>
+      <PageBar title={t('profile.workouts')} onBack={slideOut} />
+      {data && data.history.length > 0 && (
+        <p className="px-1 text-sm font-medium text-green-500">{tn(data.history.length, 'history.workouts')}</p>
+      )}
+      {data?.history.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-16 text-center text-neutral-500">
           <Icon name="history" className="h-12 w-12 text-neutral-700" />
           {t('history.empty')}
         </div>
       )}
-      {data && data.items.length > 0 && <TonnageChart workouts={data.items} />}
-      {data?.items.map((w) => {
+      {data?.history.map((w) => {
         const prs = data.prs.get(w.id) ?? 0;
         return (
           <GlassCard key={w.id} interactive>

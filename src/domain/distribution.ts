@@ -1,13 +1,10 @@
-import { addDays } from './dates';
+import type { Period } from './dates';
 import type { MuscleGroup } from './exercises';
+import { previousPeriod } from './progress';
 
 /** The hexagon's corners, clockwise from the top left. */
 export const AXES = ['back', 'chest', 'core', 'shoulders', 'arms', 'legs'] as const;
 export type Axis = (typeof AXES)[number];
-
-/** Days in each period; null = everything, which has nothing before it to compare with. */
-export const PERIODS = { '1m': 30, '3m': 90, '1y': 365, all: null } as const;
-export type Period = keyof typeof PERIODS;
 
 // Full body and cardio target no corner.
 const AXIS_OF: Partial<Record<MuscleGroup, Axis>> = {
@@ -32,7 +29,7 @@ export type DistributionWorkout = {
 
 export type Totals = { workouts: number; seconds: number; volume: number; sets: number; axes: Record<Axis, number> };
 
-function totals(workouts: DistributionWorkout[]): Totals {
+export function totals(workouts: DistributionWorkout[]): Totals {
   const sum: Totals = {
     workouts: workouts.length,
     seconds: 0,
@@ -52,14 +49,14 @@ function totals(workouts: DistributionWorkout[]): Totals {
   return sum;
 }
 
-/** Totals of the period ending `today`, and of the equally long one before it. */
-export function distribution(workouts: DistributionWorkout[], period: Period, today: string) {
-  const days = PERIODS[period];
-  if (days === null) return { current: totals(workouts), previous: null };
-  const from = addDays(today, 1 - days);
-  const previousFrom = addDays(from, -days);
+export const inPeriod = <T extends { date: string }>(items: T[], { from, to }: Period) =>
+  items.filter((x) => x.date >= from && x.date <= to);
+
+/** Totals of the period, and of the equally long one before it (none when it has no start). */
+export function distribution(workouts: DistributionWorkout[], period: Period) {
+  const before = previousPeriod(period);
   return {
-    current: totals(workouts.filter((w) => w.date >= from)),
-    previous: totals(workouts.filter((w) => w.date >= previousFrom && w.date < from)),
+    current: totals(inPeriod(workouts, period)),
+    previous: before && totals(inPeriod(workouts, before)),
   };
 }

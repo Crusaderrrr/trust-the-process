@@ -95,6 +95,18 @@ export function BackButton({ label = t('common.back'), onBack }: { label?: strin
   );
 }
 
+/** A sub-page's header: Back, with the title centred. */
+export function PageBar({ title, onBack }: { title: string; onBack?: () => void }) {
+  return (
+    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <div className="flex">
+        <BackButton onBack={onBack} />
+      </div>
+      <h1 className="text-[20.4px] font-semibold">{title}</h1>
+    </header>
+  );
+}
+
 export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="px-1 text-xs font-semibold tracking-wider text-neutral-500 uppercase">{children}</h2>;
 }

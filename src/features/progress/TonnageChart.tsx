@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { SegmentedControl } from "glisse";
 import {
   Bar,
   BarChart,
@@ -11,8 +10,8 @@ import {
 } from "recharts";
 import Icon from "../../components/Icon";
 import { Chip, Collapse, GlassCard, LinkButton, Segmented } from "../../components/ui";
-import { addDays, parseLocalDate, today } from "../../domain/dates";
-import { RANGES, rangeStart, tonnage, type Range } from "../../domain/progress";
+import { addDays, parseLocalDate, type Period } from "../../domain/dates";
+import { tonnage, type TonnageBy } from "../../domain/progress";
 import { formatWeight } from "../../domain/sets";
 import { findTemplate } from "../../domain/programs";
 import { PALETTE, templateColor } from "../../domain/templates";
@@ -33,13 +32,21 @@ const shortDate = (d: string) =>
 const weekRange = (d: string) =>
   `${shortDate(d)} – ${shortDate(addDays(d, 6))}`;
 
+const monthName = (d: string, style: "short" | "long") =>
+  parseLocalDate(d).toLocaleDateString(dateLocale(), { month: style, year: style === "short" ? "2-digit" : "numeric" });
+// Bar labels: a tick under the bar, and a longer one for the picked bar.
+const TICK: Record<TonnageBy, (d: string) => string> = { workout: shortDate, week: weekRange, month: (d) => monthName(d, "short") };
+const LABEL: Record<TonnageBy, (d: string) => string> = { ...TICK, month: (d) => monthName(d, "long") };
+
 // The chart's collapsing blocks: closed, they also cancel the parent's gap; the side room is for chips.
 const block = { closedClassName: "-mb-3", bodyClassName: "-mx-3 px-3" };
 
-/** Total volume (completed working sets, kg × reps) per workout or per week. */
+/** Total volume (completed working sets, kg × reps) per workout, week or month. */
 export default function TonnageChart({
   workouts,
+  period,
 }: {
+  period: Period;
   workouts: {
     id: string;
     title: string;
@@ -48,8 +55,7 @@ export default function TonnageChart({
     templateId?: string | null;
   }[];
 }) {
-  const [range, setRange] = useState<Range>("3M");
-  const [by, setBy] = useState<"workout" | "week">("week");
+  const [by, setBy] = useState<TonnageBy>("week");
   // Templates only matter per workout; a week adds up every kind of workout.
   const [templateId, setTemplateId] = useState<string | null>(null);
   const picked = useDbQuery(getTemplateColors, [], { key: "template-colors" });
@@ -62,11 +68,11 @@ export default function TonnageChart({
   // Recharts restarts the bars' grow-in whenever `data` is a new array, from wherever they are and
   // slow again, which reads as a stall mid-way. The screen re-renders right then (the device copy,
   // then the server's list, then template colours), so keep one array while the bars are the same.
-  const bars = JSON.stringify(tonnage(workouts, by, rangeStart(range, today()), selected));
+  const bars = JSON.stringify(tonnage(workouts, by, period, selected));
   const data = useMemo(() => JSON.parse(bars) as ReturnType<typeof tonnage>, [bars]);
   // The bar under the finger (tap or drag). Tied to the current view so a stale date can't reappear
-  // after switching Week/Workout, the range or the template.
-  const view = `${by}|${range}|${selected}`;
+  // after switching the grouping, the dates or the template.
+  const view = `${by}|${period.from}|${period.to}|${selected}`;
   const [active, setActive] = useState<{ view: string; date: string } | null>(
     null,
   );
@@ -93,17 +99,13 @@ export default function TonnageChart({
   return (
     <GlassCard>
       <section className="flex flex-col gap-3 p-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold">{t('chart.title')}</h2>
-          <SegmentedControl
-            items={[
-              { value: "week", label: t('chart.week') },
-              { value: "workout", label: t('chart.workout') },
-            ]}
-            value={by}
-            onValueChange={(v) => setBy(v as typeof by)}
-          />
-        </div>
+        <h2 className="font-semibold">{t('chart.title')}</h2>
+        {/* full width under the title: three Russian labels don't fit beside it */}
+        <Segmented
+          items={(["week", "workout", "month"] as const).map((v) => ({ value: v, label: t(`chart.${v}`) }))}
+          value={by}
+          onValueChange={(v) => setBy(v as TonnageBy)}
+        />
         <Collapse {...block} open={by === "workout"}>
           <div className="-mx-3 -my-3 flex gap-2 overflow-x-auto px-3 py-3">
             <Chip on={templateId === null} onClick={() => setTemplateId(null)}>
@@ -166,7 +168,7 @@ export default function TonnageChart({
                   <CartesianGrid stroke="#2a3530" vertical={false} />
                   <XAxis
                     dataKey="date"
-                    tickFormatter={by === "week" ? weekRange : shortDate}
+                    tickFormatter={TICK[by]}
                     tick={{ fill: "#74807a", fontSize: 11 }}
                     stroke="#2a3530"
                   />
@@ -203,7 +205,7 @@ export default function TonnageChart({
                     }}
                   />
                 )}
-                {by === "week" ? weekRange(point.date) : shortDate(point.date)}
+                {LABEL[by](point.date)}
                 {pointTemplate && ` · ${pointTemplate.name}`}
               </span>
               <span className="text-white">
@@ -231,11 +233,6 @@ export default function TonnageChart({
               ))}
           </div>
         )}
-        <Segmented
-          items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`range.${r}`) }))}
-          value={range}
-          onValueChange={(r) => setRange(r as Range)}
-        />
       </section>
     </GlassCard>
   );

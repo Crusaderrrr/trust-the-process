@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import Icon from './components/Icon';
 import TabBar from './components/TabBar';
 import { ConfirmHost, confirmAsync } from './components/confirm';
@@ -13,6 +13,8 @@ import { prepareTemplateStart } from './repositories/templateStart';
 import { deleteWorkout, getActiveWorkout } from './repositories/workouts';
 import TodayScreen from './features/today/TodayScreen';
 import HistoryScreen from './features/history/HistoryScreen';
+import ProgressScreen from './features/progress/ProgressScreen';
+import ExerciseUsageScreen from './features/progress/ExerciseUsageScreen';
 import { EditWorkoutScreen, WorkoutDetailScreen } from './features/history/WorkoutDetailScreen';
 import CalendarScreen from './features/calendar/CalendarScreen';
 import ProfileScreen from './features/profile/ProfileScreen';
@@ -28,6 +30,12 @@ export default function App() {
   const { pathname } = useLocation();
   // The logging screens are full-screen, like Hevy.
   const fullScreen = pathname === '/workout' || pathname.endsWith('/edit');
+  // A page opened from further down another starts at its top (the scroller is shared).
+  const main = useRef<HTMLElement>(null);
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigation === 'PUSH') main.current?.scrollTo(0, 0);
+  }, [pathname, navigation]);
   // Keep the offline copies of "Previous" and of the latest notes fresh.
   useEffect(() => {
     void refreshLastSets();
@@ -41,13 +49,15 @@ export default function App() {
   return (
     <div className={`flex h-full flex-col ${fullScreen ? '' : 'pt-[env(safe-area-inset-top)]'}`}>
       {/* Logging screens manage their own scrolling (fixed header + scrolling body). */}
-      <main className={fullScreen ? 'min-h-0 flex-1' : 'scroll-area min-h-0 flex-1 overflow-x-hidden px-4 pt-3 pb-36'}>
+      <main ref={main} className={fullScreen ? 'min-h-0 flex-1' : 'scroll-area min-h-0 flex-1 overflow-x-hidden px-4 pt-3 pb-36'}>
         {/* Keyed by route so each screen fades in: Glisse fits a card's glass (rim, refraction) a
             moment after it mounts, and the fade covers that instead of showing the glass settle. */}
         <div key={pathname} className={fullScreen ? 'contents' : 'screen-in'}>
         <Routes>
           <Route path="/" element={<TodayScreen />} />
           <Route path="/workout" element={<ActiveWorkoutScreen />} />
+          <Route path="/progress" element={<ProgressScreen />} />
+          <Route path="/progress/exercises" element={<ExerciseUsageScreen />} />
           <Route path="/history" element={<HistoryScreen />} />
           <Route path="/history/:id" element={<WorkoutDetailScreen />} />
           <Route path="/history/:id/edit" element={<EditWorkoutScreen />} />
