@@ -61,12 +61,15 @@ export default function ProgressScreen() {
       )}
       {data && compared && data.history.length > 0 && (
         <>
-          <Segmented
-            size="lg"
-            items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`range.${r}`) }))}
-            value={typeof selection === 'string' ? selection : null}
-            onValueChange={(r) => select(r as Range)}
-          />
+          {/* stays at the top while scrolling, to change the dates from any section */}
+          <div className="sticky top-0 z-10">
+            <Segmented
+              size="lg"
+              items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: t(`range.${r}`) }))}
+              value={typeof selection === 'string' ? selection : null}
+              onValueChange={(r) => select(r as Range)}
+            />
+          </div>
           <GlassCard>
             <div className="overflow-hidden">
               <Row icon="calendar" iconBg="ui-row-accent" title={periodLabel(period)} onClick={() => setPicking(true)} chevron />

@@ -386,3 +386,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] A push on the 1st (9:00–22:00 device time) opens the report; Settings → Notifications → Monthly report turns it off (migration 021)
 - [x] A phone gets it only once it has opened this version (that is when its time zone reaches the server)
 - [ ] Check in the browser and on the phone: the notification with the app open and closed
+
+## 0.27.1 — Progress: the range selector stays at the top
+- [x] 1W / 1M / 3M / 1Y / All sticks to the top once scrolled to, so the dates can be changed from any section
+- [ ] Check in the browser and on the phone
