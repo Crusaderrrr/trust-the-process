@@ -35,7 +35,7 @@ export function MostUsed({ sessions, exercises }: { sessions: Map<number, Sessio
     <section className="flex flex-col gap-2">
       <SectionTitle>{t('stats.mostUsed')}</SectionTitle>
       <GlassCard>
-        <ul className="divide-y divide-white/[0.06] overflow-hidden">
+        <ul className="divide-y divide-ink/[0.06] overflow-hidden">
           {used.slice(0, SHOWN).map((u) => {
             const exercise = exercises.get(u.exerciseId);
             return exercise && <ExerciseUseRow key={u.exerciseId} exercise={exercise} workouts={u.workouts} />;
@@ -54,7 +54,7 @@ export function RecentRecords({ sessions, exercises }: { sessions: Map<number, S
     <section className="flex flex-col gap-2">
       <SectionTitle>{t('stats.records')}</SectionTitle>
       <GlassCard>
-        <ul className="divide-y divide-white/[0.06] overflow-hidden">
+        <ul className="divide-y divide-ink/[0.06] overflow-hidden">
           {list.map((r) => {
             const exercise = exercises.get(r.exerciseId);
             return exercise && <RecordRow key={`${r.exerciseId}|${r.workoutId}`} record={r} exercise={exercise} />;

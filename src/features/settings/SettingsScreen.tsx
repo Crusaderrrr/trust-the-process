@@ -109,7 +109,7 @@ export default function SettingsScreen() {
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.workout')}</SectionTitle>
         <GlassCard>
-          <div className="divide-y divide-white/[0.06] overflow-hidden">
+          <div className="divide-y divide-ink/[0.06] overflow-hidden">
             <Row
               icon="timer"
               iconBg="ui-row-accent"
@@ -264,7 +264,7 @@ export default function SettingsScreen() {
 
       {startSheet && (
         <Sheet title={t('settings.templateStartTitle')} onClose={() => setStartSheet(false)}>
-          <ul className="divide-y divide-white/[0.06] pb-2">
+          <ul className="divide-y divide-ink/[0.06] pb-2">
             {TEMPLATE_STARTS.map((mode) => (
               <li key={mode}>
                 <button

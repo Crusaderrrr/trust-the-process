@@ -120,7 +120,7 @@ export default function ExerciseList({
         <>
           {heading(t('exercise.favourites'))}
           <Card>
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-ink/[0.06]">
               {favorites.map(row)}
             </ul>
           </Card>
@@ -128,7 +128,7 @@ export default function ExerciseList({
         </>
       )}
       <Card>
-        <ul className="divide-y divide-white/[0.06]">
+        <ul className="divide-y divide-ink/[0.06]">
           {shown.slice(0, cap).map(row)}
           {all && shown.length === 0 && (
             <li className="py-8 text-center text-neutral-500">
@@ -198,7 +198,7 @@ const ExerciseRow = memo(
       // the star), then fades out on release, or into the picked tint. On a single element, so the
       // press and the pick are one smooth change, never a bare frame between two layers.
       <li
-        className={`flex items-center gap-1 pr-2 transition-colors duration-300 ease-out has-[>button:first-child:active]:bg-white/[0.08] has-[>button:first-child:active]:duration-0 ${
+        className={`flex items-center gap-1 pr-2 transition-colors duration-300 ease-out has-[>button:first-child:active]:bg-ink/[0.08] has-[>button:first-child:active]:duration-0 ${
           picked ? "bg-green-500/15" : ""
         }`}
       >
@@ -211,7 +211,7 @@ const ExerciseRow = memo(
           <span className="relative shrink-0">
             <ExerciseThumb image={e.image} muscleGroup={e.muscleGroup} size={48} />
             {picked && (
-              <span className="pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-neutral-950">
+              <span className="pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-on-accent">
                 <Icon name="check" className="h-3 w-3" />
               </span>
             )}
@@ -239,7 +239,6 @@ const ExerciseRow = memo(
 );
 
 function FlatCard({ children }: { children: ReactNode }) {
-  // pure grey: the neutral-* scale is remapped to green-tinted greys (index.css)
   // clipped, so a highlighted (picked) first or last row keeps the rounded corners
-  return <div className="overflow-hidden rounded-3xl bg-[rgb(44_44_44/0.85)]">{children}</div>;
+  return <div className="overflow-hidden rounded-3xl bg-(--flat-card)">{children}</div>;
 }

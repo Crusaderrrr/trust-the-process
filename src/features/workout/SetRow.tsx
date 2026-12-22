@@ -69,7 +69,7 @@ export default function SetRow({
       {/* Only mounted while swiped: kept behind the row it bled through the rounded edges. */}
       {offset < 0 && (
         <button
-          className="absolute inset-y-1 right-0 flex w-20 items-center justify-center rounded-xl bg-red-600"
+          className="absolute inset-y-1 right-0 flex w-20 items-center justify-center rounded-xl bg-red-600 text-white"
           onClick={() => deleteSet(workoutId, set.id)}
           aria-label={t('card.deleteSet')}
         >
@@ -91,7 +91,7 @@ export default function SetRow({
         onTouchEnd={() => (touchX.current = null)}
       >
         {pr && (
-          <span className="pointer-events-none absolute left-0 top-0 z-10 rounded-br-lg rounded-tl-xl bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-neutral-950">
+          <span className="pointer-events-none absolute left-0 top-0 z-10 rounded-br-lg rounded-tl-xl bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-[#0a0c0a]">
             {t('pr.badge')}
           </span>
         )}

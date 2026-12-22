@@ -88,7 +88,7 @@ export function WorkoutDetailScreen() {
                     <span className={`w-5 text-center font-bold ${SET_TYPE_COLOR[s.setType]}`}>{labels[i]}</span>
                     <span className="tabular-nums">{formatSet(s, !!we.isCardio)}</span>
                     {prs[i] && (
-                      <span className="ml-auto rounded bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-neutral-950">{t('pr.badge')}</span>
+                      <span className="ml-auto rounded bg-amber-500 px-1 text-[9px] font-extrabold leading-4 text-[#0a0c0a]">{t('pr.badge')}</span>
                     )}
                   </li>
                 ))}

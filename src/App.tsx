@@ -107,7 +107,7 @@ function ActiveWorkoutBar() {
   const now = useNow();
   if (!active) return null;
   return (
-    <div className="pointer-events-auto mx-auto flex w-full max-w-md items-center rounded-2xl bg-green-500 text-neutral-950 shadow-lg shadow-black/40">
+    <div className="pointer-events-auto mx-auto flex w-full max-w-md items-center rounded-2xl bg-green-500 text-on-accent shadow-lg shadow-black/40">
       <Link to="/workout" className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-4">
         <Icon name="dumbbell" className="h-5 w-5" />
         <span className="min-w-0 flex-1">

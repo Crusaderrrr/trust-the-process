@@ -57,7 +57,7 @@ export default function NewExerciseSheet({
             {image ? (
               <ExerciseThumb image={image} muscleGroup={muscleGroup} size={56} />
             ) : (
-              <span className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-white/[0.06] text-[10px] text-neutral-400">
+              <span className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-ink/[0.06] text-[10px] text-neutral-400">
                 <Icon name="camera" className="h-6 w-6" />
                 {t('exercise.photo')}
               </span>

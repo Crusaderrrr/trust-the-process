@@ -57,7 +57,7 @@ export default function ReportsScreen() {
       )}
       {months.length > 0 && (
         <GlassCard>
-          <div className="divide-y divide-white/[0.06] overflow-hidden">
+          <div className="divide-y divide-ink/[0.06] overflow-hidden">
             {months.map((month, i) => (
               <ReportRow key={month} month={month} fresh={i === 0 && month > seenReport()} />
             ))}

@@ -94,11 +94,11 @@ export default function ProgramsScreen() {
                     />
                   </div>
                   <Collapse open={open}>
-                    <ul className="divide-y divide-white/[0.06]">
+                    <ul className="divide-y divide-ink/[0.06]">
                       {p.templates.map((tpl) => (
                         <li key={tpl.id}>
                           <button
-                            className="flex w-full flex-col items-start gap-0.5 px-4 py-3 text-left active:bg-white/[0.08]"
+                            className="flex w-full flex-col items-start gap-0.5 px-4 py-3 text-left active:bg-ink/[0.08]"
                             aria-label={t('tpl.editNamed', { name: tpl.name })}
                             onClick={() => setEditing({ program: p, template: tpl })}
                           >
@@ -112,7 +112,7 @@ export default function ProgramsScreen() {
                       ))}
                     </ul>
                     <button
-                      className="flex w-full items-center justify-center gap-2 border-t border-white/[0.06] py-3 text-sm font-medium text-green-500 active:bg-white/[0.08]"
+                      className="flex w-full items-center justify-center gap-2 border-t border-ink/[0.06] py-3 text-sm font-medium text-green-500 active:bg-ink/[0.08]"
                       onClick={() => setEditing({ program: p })}
                     >
                       <Icon name="add" className="h-5 w-5" />
@@ -120,7 +120,7 @@ export default function ProgramsScreen() {
                     </button>
                     {p.custom && (
                       <button
-                        className="flex w-full items-center justify-center gap-2 border-t border-white/[0.06] py-3 text-sm font-medium text-green-500 active:bg-white/[0.08]"
+                        className="flex w-full items-center justify-center gap-2 border-t border-ink/[0.06] py-3 text-sm font-medium text-green-500 active:bg-ink/[0.08]"
                         onClick={() => setCopyingTo(p.id)}
                       >
                         <Icon name="plan" className="h-5 w-5" />

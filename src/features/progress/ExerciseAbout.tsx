@@ -109,7 +109,7 @@ export default function ExerciseAbout({ entry }: { entry: CatalogEntry }) {
         <section className="flex flex-col gap-2">
           <SectionTitle>{t('about.related')}</SectionTitle>
           <GlassCard>
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-ink/[0.06]">
               {related.map((e) => (
                 <li key={e.id}>
                   <button className="flex w-full items-center gap-3 px-3 py-2 text-left" onClick={() => navigate(`/exercises/${e.id}`)}>

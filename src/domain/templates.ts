@@ -157,8 +157,8 @@ export function startExercises(
 
 /** Colours a template can take. */
 export const PALETTE = ['#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#f87171', '#2dd4bf', '#a3e635', '#e5e5e5'] as const;
-/** Workouts that used no template. */
-export const NO_TEMPLATE_COLOR = '#bdf53f';
+/** Workouts that used no template: the theme's accent. Not a hex, so it can't be stored as a pick. */
+export const NO_TEMPLATE_COLOR = 'var(--color-green-500)';
 
 /** Defaults of the built-in templates (ids from ./programs). */
 const DEFAULT_COLORS: Record<string, string> = {

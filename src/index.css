@@ -1,9 +1,16 @@
 @import 'tailwindcss';
+@import './themes/glass.css';
 @import './themes/original.css';
 
-/* Palette: Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime accent (#c8ff4d).
-   Remapping the stock scales keeps every existing `neutral-*` / `green-*` class on-palette without touching each component. */
-@theme {
+/* Default palette (the Original theme): Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime
+   accent (#c8ff4d). Other themes override these variables (src/themes). The stock scales are remapped, so
+   `green-*` means "accent" and `neutral-*` runs from page background (950) to main text (100), which a
+   light theme inverts. `static`: some are only read from inline styles and charts. */
+@theme static {
+  /* dividers, press highlights, outlines */
+  --color-ink: #fff;
+  /* text on accent fills */
+  --color-on-accent: #0a0c0a;
   --color-neutral-50: #f7f9f5;
   --color-neutral-100: #f3f6f1;
   --color-neutral-200: #dde3de;
@@ -38,21 +45,20 @@ body {
 }
 
 
-/* Glisse: the app is dark-only (index.html sets data-theme="dark" on body), accented with the
-   app's green. Beats Glisse's own `[data-theme='dark']` on specificity. */
-body[data-theme='dark'] {
+/* Glisse: body's data-theme is its light/dark switch (set in themes/index.ts); the colours are the
+   theme's. Beats Glisse's own `[data-theme=…]` on specificity. */
+body[data-theme] {
   --lg-fill: var(--color-green-400);
-  /* Every plain glass control (buttons, inputs, segmented tracks, the tab bar) has the navbar's
-     darker, moss-tinted glass; Glisse's default is rgb(110 110 110 / 0.35). */
-  --lg-field-glass: rgb(36 46 41 / 0.5);
-  /* Cards: Moss Shade (#1c2420) glass; Glisse's default is a neutral rgb(40 40 40 / 0.62). */
-  --lg-glass: rgb(28 36 32 / 0.62);
-  /* Selected segment: the same dark glass as the navbar (its label goes green below). */
-  --lg-segment-thumb: rgb(36 46 41 / 0.5);
+  /* Every plain glass control (buttons, inputs, segmented tracks, the tab bar) */
+  --lg-field-glass: var(--field-glass);
+  /* Cards */
+  --lg-glass: var(--card-glass);
+  /* Selected segment (its label takes the accent below) */
+  --lg-segment-thumb: var(--segment-thumb);
 }
-/* Glisse colours every segment label alike; only the selected one is green, as in the navbar. */
+/* Glisse colours every segment label alike; only the selected one is accented, as in the navbar. */
 body .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {
-  color: var(--color-green-400);
+  color: var(--selected-label);
 }
 /* A slightly bigger navbar than Glisse's (72 × 52px tabs, 26px icons, 10px labels). 4 × 80px still
    fits a 360px-wide phone. */
@@ -71,9 +77,9 @@ body .lg-tab-bar .lg-tab-icon > svg {
 body :is(.lg-menu-surface, .lg-dialog-card).lg-glass {
   --lg-glass: var(--lg-field-glass);
 }
-/* White reads poorly on the lime fill. */
+/* Glisse's label is always white, which reads poorly on a bright fill. */
 body .lg-button[data-variant='filled'] {
-  color: #0a0a0a;
+  color: var(--color-on-accent);
 }
 /* A deeper red than Glisse's bright #ff4245 for delete / discard buttons. */
 body .lg-button[data-destructive]:not([data-tint]) {

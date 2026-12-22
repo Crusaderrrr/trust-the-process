@@ -19,7 +19,7 @@ export default function ExerciseUsageScreen() {
       <PageBar title={t('stats.mostUsed')} onBack={slideOut} />
       {data && exercises && (
         <GlassCard>
-          <ul className="divide-y divide-white/[0.06] overflow-hidden">
+          <ul className="divide-y divide-ink/[0.06] overflow-hidden">
             {used.map((u) => {
               const exercise = exercises.get(u.exerciseId);
               return exercise && <ExerciseUseRow key={u.exerciseId} exercise={exercise} workouts={u.workouts} />;

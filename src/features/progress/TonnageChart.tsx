@@ -135,7 +135,7 @@ export default function TonnageChart({
                 <button
                   key={c}
                   aria-label={t('chart.useColour', { c })}
-                  className={`h-6 w-6 rounded-full ${templateColor(templateId, picked) === c ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""}`}
+                  className={`h-6 w-6 rounded-full ${templateColor(templateId, picked) === c ? "ring-2 ring-ink ring-offset-2 ring-offset-neutral-900" : ""}`}
                   style={{ background: c }}
                   onClick={() => setTemplateColor(templateId, c)}
                 />
@@ -165,16 +165,16 @@ export default function TonnageChart({
                   data={data}
                   margin={{ top: 8, right: 8, bottom: 0, left: -10 }}
                 >
-                  <CartesianGrid stroke="#2a3530" vertical={false} />
+                  <CartesianGrid stroke="var(--color-neutral-700)" vertical={false} />
                   <XAxis
                     dataKey="date"
                     tickFormatter={TICK[by]}
-                    tick={{ fill: "#74807a", fontSize: 11 }}
-                    stroke="#2a3530"
+                    tick={{ fill: "var(--color-neutral-500)", fontSize: 11 }}
+                    stroke="var(--color-neutral-700)"
                   />
                   <YAxis
-                    tick={{ fill: "#74807a", fontSize: 11 }}
-                    stroke="#2a3530"
+                    tick={{ fill: "var(--color-neutral-500)", fontSize: 11 }}
+                    stroke="var(--color-neutral-700)"
                   />
                   <Bar dataKey="volume" radius={[4, 4, 0, 0]}>
                     {data.map((d) => (
@@ -208,7 +208,7 @@ export default function TonnageChart({
                 {LABEL[by](point.date)}
                 {pointTemplate && ` · ${pointTemplate.name}`}
               </span>
-              <span className="text-white">
+              <span className="text-neutral-100">
                 <span className="text-2xl font-semibold tabular-nums">
                   {formatWeight(point.volume)}
                 </span>{" "}

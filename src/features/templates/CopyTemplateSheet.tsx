@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Sheet from '../../components/Sheet';
 import { GlassCard } from '../../components/ui';
 import type { Program, ProgramTemplate } from '../../domain/programs';
-import { slotNames, templateColor } from '../../domain/templates';
+import { NO_TEMPLATE_COLOR, slotNames, templateColor } from '../../domain/templates';
 import { saveTemplate } from '../../repositories/programs';
 import { setTemplateColor } from '../../repositories/templates';
 import { t } from '../../i18n';
@@ -31,7 +31,11 @@ export default function CopyTemplateSheet({
     setSaving(true); // a second tap would add it twice
     const id = crypto.randomUUID();
     saveTemplate({ id, programId: program.id, name: source.name, slots: source.slots })
-      .then(() => setTemplateColor(id, templateColor(source.id, colors)))
+      .then(() => {
+        // Without a colour of its own, the copy follows the theme too.
+        const color = templateColor(source.id, colors);
+        if (color !== NO_TEMPLATE_COLOR) return setTemplateColor(id, color);
+      })
       .then(
         () => setClosed(true),
         () => {
@@ -51,7 +55,7 @@ export default function CopyTemplateSheet({
             <section key={p.id}>
               <h3 className="mb-1 px-1 text-sm font-medium text-neutral-400">{p.name}</h3>
               <GlassCard>
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-ink/[0.06]">
                   {p.templates.map((tpl) => (
                     <li key={tpl.id}>
                       <button className="flex w-full flex-col items-start gap-0.5 px-4 py-3 text-left" disabled={saving} onClick={() => add(tpl)}>

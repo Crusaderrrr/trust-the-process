@@ -11,7 +11,7 @@ import { formatDate } from '../history/HistoryScreen';
 export default function RecordRow({ record, exercise }: { record: ExerciseRecord; exercise: Exercise }) {
   return (
     <li>
-      <Link to={`/history/${record.workoutId}`} className="flex items-center gap-3 px-3 py-2.5 active:bg-white/[0.08]">
+      <Link to={`/history/${record.workoutId}`} className="flex items-center gap-3 px-3 py-2.5 active:bg-ink/[0.08]">
         <ExerciseThumb image={exercise.image} muscleGroup={exercise.muscleGroup} size={44} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{exerciseName(exercise.name)}</span>

@@ -21,7 +21,7 @@ export default function MuscleDistribution({ current, previous }: { current: Tot
       <GlassCard className="p-2">
         <ResponsiveContainer width="100%" height={260}>
           <RadarChart data={data} startAngle={120} endAngle={-240} outerRadius="72%">
-            <PolarGrid stroke="rgba(255,255,255,0.1)" />
+            <PolarGrid stroke="var(--color-ink)" strokeOpacity={0.1} />
             <PolarAngleAxis dataKey="label" tick={{ fill: 'var(--color-neutral-400)', fontSize: 12 }} />
             <PolarRadiusAxis domain={[0, max]} tickCount={6} tick={false} axisLine={false} />
             {previous && <Radar dataKey="previous" stroke={PREVIOUS} strokeWidth={2} fill={PREVIOUS} fillOpacity={0.2} />}

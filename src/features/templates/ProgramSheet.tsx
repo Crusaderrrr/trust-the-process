@@ -42,7 +42,7 @@ export default function ProgramSheet({ programs, activeId, onClose }: { programs
   return (
     <Sheet title={t('programs.title')} onClose={onClose} closed={closed}>
       <GlassCard>
-        <ul className="divide-y divide-white/[0.06]">
+        <ul className="divide-y divide-ink/[0.06]">
           {programs.map((p) => (
             <li key={p.id} className="flex items-center pr-2">
               <button className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left" aria-pressed={p.id === activeId} onClick={() => pick(p.id)}>

@@ -1,0 +1,47 @@
+/* The glass look, shared by every theme: pressed-in unfilled controls and accent-filled marks. Themes
+   (<id>.css) only set the variables used here. */
+
+/* The two recurring looks, defined once. */
+@utility glass-accent {
+  @apply bg-radial from-green-400 from-20% to-(--accent-end) shadow-[4px_4px_8px_rgba(0,0,0,0.45)] ring-1 ring-green-700/60 ring-inset;
+}
+@utility glass-sunken {
+  @apply ring-1 ring-ink/10 ring-inset shadow-(--sunken-shadow);
+}
+
+@layer components {
+  html[data-theme] {
+    /* surfaces */
+    .ui-input { @apply glass-sunken; }
+
+    /* Today: start-workout block (a plain card for now) */
+    .ui-hero {}
+
+    /* status circles, calendar days, settings row icons */
+    .ui-mark-done { @apply glass-accent text-on-accent; }
+    .ui-mark-idle { @apply glass-sunken text-neutral-400; }
+    .ui-day-done { @apply glass-accent text-on-accent; }
+    .ui-day-idle { @apply glass-sunken text-neutral-400; }
+    .ui-mood { @apply shadow-[2px_2px_3px_rgba(0,0,0,0.6)]; }
+    /* template strip at the bottom of a day cell (colour inline, per template) */
+    .ui-day-strip { @apply shadow-[1px_1px_2px_rgba(0,0,0,0.6)]; }
+    .ui-row-accent { @apply glass-accent text-on-accent; }
+    .ui-row-muted { @apply glass-sunken text-neutral-400; }
+    /* the open program: a light wash of the accent */
+    .ui-selected { background-color: color-mix(in srgb, var(--color-green-400) 28%, transparent); }
+  }
+}
+
+/* Outside the layer: Glisse's own button shadow is unlayered CSS and would win. The main call to action
+   glows in the accent below, Glisse's rim shadows kept. */
+html[data-theme] .ui-glow.lg-button.lg-glass[data-rim] {
+  box-shadow:
+    inset 0 4px 10px var(--lg-field-inner),
+    0 0 0 0.5px var(--lg-field-outline),
+    0 10px 28px -8px color-mix(in srgb, var(--color-green-400) 55%, transparent);
+}
+
+/* Bottom sheets are nearly opaque: glass shows what is behind too much to read over. */
+body .lg-sheet-panel.lg-glass {
+  --lg-glass: var(--sheet-glass);
+}

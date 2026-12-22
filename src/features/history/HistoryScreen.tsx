@@ -54,7 +54,7 @@ export default function HistoryScreen() {
                   </span>
                 )}
               </div>
-              <ul className="flex flex-col gap-1 border-t border-white/[0.06] pt-3 text-sm text-neutral-400">
+              <ul className="flex flex-col gap-1 border-t border-ink/[0.06] pt-3 text-sm text-neutral-400">
                 {w.exercises.slice(0, 5).map((e, i) => (
                   <li key={i} className="truncate">
                     <span className="font-medium text-neutral-200">{e.sets} ×</span> {exerciseName(e.name)}

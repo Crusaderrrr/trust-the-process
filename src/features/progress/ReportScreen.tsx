@@ -50,9 +50,9 @@ export default function ReportScreen() {
             <GlassCard className="p-2">
               <ResponsiveContainer width="100%" height={160}>
                 <BarChart data={report.weeks} margin={{ top: 8, right: 8, bottom: 0, left: -10 }}>
-                  <CartesianGrid stroke="#2a3530" vertical={false} />
-                  <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
-                  <YAxis tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
+                  <CartesianGrid stroke="var(--color-neutral-700)" vertical={false} />
+                  <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: 'var(--color-neutral-500)', fontSize: 11 }} stroke="var(--color-neutral-700)" />
+                  <YAxis tick={{ fill: 'var(--color-neutral-500)', fontSize: 11 }} stroke="var(--color-neutral-700)" />
                   <Bar dataKey="volume" radius={[4, 4, 0, 0]} fill="var(--color-green-500)" />
                 </BarChart>
               </ResponsiveContainer>
@@ -79,7 +79,7 @@ export default function ReportScreen() {
             <section className="flex flex-col gap-2">
               <SectionTitle>{t('report.records')}</SectionTitle>
               <GlassCard>
-                <ul className="divide-y divide-white/[0.06] overflow-hidden">
+                <ul className="divide-y divide-ink/[0.06] overflow-hidden">
                   {report.records.map((r) => {
                     const exercise = exercises.get(r.exerciseId);
                     return exercise && <RecordRow key={r.exerciseId} record={r} exercise={exercise} />;
@@ -93,7 +93,7 @@ export default function ReportScreen() {
             <section className="flex flex-col gap-2">
               <SectionTitle>{t('stats.mostUsed')}</SectionTitle>
               <GlassCard>
-                <ul className="divide-y divide-white/[0.06] overflow-hidden">
+                <ul className="divide-y divide-ink/[0.06] overflow-hidden">
                   {report.top.map((u) => {
                     const exercise = exercises.get(u.exerciseId);
                     return exercise && <ExerciseUseRow key={u.exerciseId} exercise={exercise} workouts={u.workouts} />;

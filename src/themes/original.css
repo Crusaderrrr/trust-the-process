@@ -1,49 +1,15 @@
-/* Original: Carbon base, moss glass, Acid Lime accent on a plain background; green radial and pressed-in unfilled
-   controls. The only theme for now: later ones change the accent colours. */
-
-/* The two recurring looks, defined once. */
-@utility glass-green {
-  @apply bg-radial from-green-400 from-20% to-[#9fe02e] shadow-[4px_4px_8px_rgba(0,0,0,0.45)] ring-1 ring-green-700/60 ring-inset;
-}
-@utility glass-dark {
-  @apply ring-1 ring-white/10 ring-inset shadow-[inset_4px_4px_8px_rgba(0,0,0,0.6),inset_-2px_-2px_4px_rgba(255,255,255,0.12)];
-}
-
-@layer components {
-  [data-theme='original'] {
-    /* surfaces */
-    .ui-input { @apply glass-dark; }
-
-    /* Today: start-workout block (a plain card in this theme) */
-    .ui-hero {}
-
-    /* status circles, calendar days, settings row icons */
-    .ui-mark-done { @apply glass-green text-neutral-950; }
-    .ui-mark-idle { @apply glass-dark text-neutral-400; }
-    .ui-day-done { @apply glass-green text-neutral-950; }
-    .ui-day-idle { @apply glass-dark text-neutral-400; }
-    .ui-mood { @apply shadow-[2px_2px_3px_rgba(0,0,0,0.6)]; }
-    /* template strip at the bottom of a day cell (colour inline, per template) */
-    .ui-day-strip { @apply shadow-[1px_1px_2px_rgba(0,0,0,0.6)]; }
-    .ui-row-accent { @apply glass-green text-neutral-950; }
-    .ui-row-muted { @apply glass-dark text-neutral-400; }
-    /* the open program: a light wash of the accent */
-    .ui-selected { background-color: color-mix(in srgb, var(--color-green-400) 28%, transparent); }
-
-    /* navigation: blurred base, so content scrolling underneath can't hide the labels */
-  }
-}
-
-/* Outside the layer: Glisse's own button shadow is unlayered CSS and would win. The main call to action
-   glows in its own lime below, Glisse's rim shadows kept. */
-[data-theme='original'] .ui-glow.lg-button.lg-glass[data-rim] {
-  box-shadow:
-    inset 0 4px 10px var(--lg-field-inner),
-    0 0 0 0.5px var(--lg-field-outline),
-    0 10px 28px -8px color-mix(in srgb, var(--color-green-400) 55%, transparent);
-}
-
-/* Bottom sheets are nearly opaque: glass shows what is behind too much to read over. */
-body .lg-sheet-panel.lg-glass {
-  --lg-glass: rgb(22 29 26 / 0.97);
+/* Original: Carbon base, moss glass, Acid Lime accent on a plain background. Its palette is the default
+   one in index.css. */
+[data-theme='original'] {
+  --card-glass: rgb(28 36 32 / 0.62);
+  /* the navbar's darker, moss-tinted glass; Glisse's default is rgb(110 110 110 / 0.35) */
+  --field-glass: rgb(36 46 41 / 0.5);
+  --segment-thumb: rgb(36 46 41 / 0.5);
+  --sheet-glass: rgb(22 29 26 / 0.97);
+  /* the exercise list's card: pure grey */
+  --flat-card: rgb(44 44 44 / 0.85);
+  --selected-label: var(--color-green-400);
+  /* outer stop of the accent's radial fill */
+  --accent-end: #9fe02e;
+  --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 255, 255, 0.12);
 }

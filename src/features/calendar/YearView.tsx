@@ -28,7 +28,7 @@ export default function YearView({ year, onPickMonth }: { year: number; onPickMo
                 key={date ?? `pad${i}`}
                 className={`aspect-square rounded-[4px] ${
                   date === null ? '' : CELL[status.get(date) ?? 'rest']
-                } ${date === now ? 'outline outline-1 outline-white' : ''}`}
+                } ${date === now ? 'outline outline-1 outline-ink' : ''}`}
               />
             ))}
           </span>

@@ -137,7 +137,7 @@ export function Stat({ icon, label, value }: { icon?: IconName; label: string; v
 /** iOS-style grouped list row. */
 export function Row({
   icon,
-  iconBg = 'bg-neutral-700 text-white',
+  iconBg = 'bg-neutral-700 text-neutral-100',
   title,
   detail,
   onClick,

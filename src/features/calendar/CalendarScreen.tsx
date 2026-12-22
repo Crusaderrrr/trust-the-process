@@ -134,7 +134,7 @@ export default function CalendarScreen() {
                       key={date}
                       className={`relative aspect-square rounded-xl text-sm font-medium ${
                         d ? (d.status === 'done' ? 'ui-day-done' : 'ui-day-idle') : ''
-                      } ${date === day ? 'font-bold outline-2 outline-offset-1 outline-white' : ''}`}
+                      } ${date === day ? 'font-bold outline-2 outline-offset-1 outline-ink' : ''}`}
                       // One logged workout: open it directly. Several: the sheet lets you pick.
                       onClick={() =>
                         d?.workouts.length === 1 ? navigate(`/history/${d.workouts[0]!.id}`) : setOpen(date)
@@ -175,7 +175,7 @@ export default function CalendarScreen() {
               <div className="text-xs text-neutral-400">{t('status.done')}</div>
             </div>
             {legend.length > 0 && (
-              <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-white/[0.06] px-4 py-3 text-sm text-neutral-300">
+              <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-ink/[0.06] px-4 py-3 text-sm text-neutral-300">
                 {legend.map((tpl) => (
                   <li key={tpl.id} className="flex items-center gap-2">
                     <span className="ui-day-strip h-1 w-4 shrink-0 rounded-full" style={{ background: templateColor(tpl.id, colors) }} />

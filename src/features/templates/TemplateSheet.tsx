@@ -45,7 +45,7 @@ export default function TemplateSheet({
           <p className="py-6 text-center text-sm text-neutral-500">{t('programs.empty')}</p>
         ) : (
           <GlassCard>
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-ink/[0.06]">
               {active.templates.map((tpl) => (
                 <li key={tpl.id} className="flex items-center">
                   <button className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-3 pl-4 text-left" onClick={() => onStart(tpl)}>

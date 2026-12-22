@@ -131,7 +131,7 @@ export default function TodayScreen() {
                 </span>
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${d.status === 'done' ? 'ui-mark-done' : 'ui-mark-idle'} ${
-                    d.date === day ? 'outline-2 outline-offset-2 outline-white' : ''
+                    d.date === day ? 'outline-2 outline-offset-2 outline-ink' : ''
                   }`}
                 >
                   {Number(d.date.slice(8))}

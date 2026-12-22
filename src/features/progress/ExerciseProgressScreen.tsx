@@ -135,7 +135,7 @@ function Exercise({ id }: { id: number }) {
           </p>
         </div>
         <Button
-          tint={exercise.favorite ? '#fbbf24' : undefined}
+          tint={exercise.favorite ? 'var(--color-amber-400)' : undefined}
           icon={<Icon name={exercise.favorite ? 'star' : 'starOutline'} className="h-6 w-6" />}
           onClick={() => setFavorite(id, !exercise.favorite)}
           aria-label={exercise.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
@@ -187,7 +187,7 @@ function Exercise({ id }: { id: number }) {
                 {(Object.keys(METRICS) as Metric[]).map((m) => (
                   <button
                     key={m}
-                    className={`flex-1 rounded-lg py-1.5 text-sm font-medium ${m === metric ? 'bg-neutral-700 text-white' : 'text-neutral-400'}`}
+                    className={`flex-1 rounded-lg py-1.5 text-sm font-medium ${m === metric ? 'bg-neutral-700 text-neutral-100' : 'text-neutral-400'}`}
                     onClick={() => setMetric(m)}
                   >
                     {METRICS[m]}
@@ -251,7 +251,7 @@ function Exercise({ id }: { id: number }) {
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('progress.settings')}</SectionTitle>
         <GlassCard>
-          <div className="divide-y divide-white/[0.06] overflow-hidden">
+          <div className="divide-y divide-ink/[0.06] overflow-hidden">
             {!!exercise.isCustom && id > 0 && (
               <Row icon="edit" iconBg="ui-row-accent" title={t('exercise.rename')} onClick={() => setRenaming(true)} chevron />
             )}
@@ -350,26 +350,26 @@ function Chart({ data, metric }: { data: SessionStats[]; metric: Metric }) {
           <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
             <defs>
               <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#bdf53f" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="#bdf53f" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--color-green-500)" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="var(--color-green-500)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="#2a3530" vertical={false} />
-            <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
-            <YAxis domain={['auto', 'auto']} tick={{ fill: '#74807a', fontSize: 11 }} stroke="#2a3530" />
+            <CartesianGrid stroke="var(--color-neutral-700)" vertical={false} />
+            <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: 'var(--color-neutral-500)', fontSize: 11 }} stroke="var(--color-neutral-700)" />
+            <YAxis domain={['auto', 'auto']} tick={{ fill: 'var(--color-neutral-500)', fontSize: 11 }} stroke="var(--color-neutral-700)" />
             <Area
               type="monotone"
               dataKey={metric}
-              stroke="#bdf53f"
+              stroke="var(--color-green-500)"
               strokeWidth={2.5}
               fill="url(#fill)"
               dot={({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) =>
                 cx == null || cy == null ? (
                   <g key={index} />
                 ) : index === selected ? (
-                  <circle key={index} cx={cx} cy={cy} r={6} fill="#fff" stroke="#bdf53f" strokeWidth={3} />
+                  <circle key={index} cx={cx} cy={cy} r={6} fill="#fff" stroke="var(--color-green-500)" strokeWidth={3} />
                 ) : (
-                  <circle key={index} cx={cx} cy={cy} r={3} fill="#bdf53f" />
+                  <circle key={index} cx={cx} cy={cy} r={3} fill="var(--color-green-500)" />
                 )
               }
               connectNulls
