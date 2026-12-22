@@ -16,6 +16,7 @@ Live URL: https://crusaderrrr.github.io/
 - 2026-12-22 — Themes (0.28.0): Settings → Theme offers Original, Amber (dark) and Terracotta (light). Delete / discard, ratings, template colours and PR gold are the same in all three. Awaiting owner review on device.
 - 2026-12-22 — Theme corrections (0.28.1): the theme is picked with pills in each theme's own colours; a template's colour is picked in its editor, no longer on the tonnage chart; automatic template colours are blue, violet, pink, teal and indigo, clear of every accent, and calendar strips have a dark edge. Awaiting owner review on device.
 - 2026-12-22 — Terracotta (0.28.2): the mocha status-bar strip is gone; the page colour runs to the top of the screen, as the owner asked.
+- 2026-12-22 — Four more themes (0.29.0): Midnight, Snow (light), Mono and Plum. Themes redraw the automatic template colours where one would blend into the accent; the monthly report switch follows the accent (Original keeps iOS green). Awaiting owner review on device.
 
 ## Phase 0 — Skeleton + persistence gate ✅ 📱
 - [x] Repo, Pages via GitHub Actions, Vite/React/TS/Tailwind, HashRouter, tab bar

@@ -1,0 +1,38 @@
+/* Mono (dark): true black page, white accent. */
+[data-theme='mono'] {
+  --color-ink: #fff;
+  --color-on-accent: #000000;
+  --color-neutral-50: #ffffff;
+  --color-neutral-100: #e8e8e8;
+  --color-neutral-200: #d6d6d6;
+  --color-neutral-300: #c4c4c4;
+  --color-neutral-400: #9a9a9a;
+  --color-neutral-500: #777777;
+  --color-neutral-600: #4a4a4a;
+  --color-neutral-700: #2b2b2b;
+  --color-neutral-800: #141414;
+  --color-neutral-900: #0c0c0c;
+  --color-neutral-950: #000000;
+  --color-green-300: #ffffff;
+  --color-green-400: #f2f2f2;
+  --color-green-500: #ffffff;
+  --color-green-600: #d4d4d4;
+  --color-green-700: #737373;
+  --color-green-950: #262626;
+  --card-glass: rgb(20 20 20 / 0.72);
+  --field-glass: rgb(42 42 42 / 0.55);
+  --segment-thumb: rgb(255 255 255 / 0.18);
+  --sheet-glass: rgb(14 14 14 / 0.97);
+  --flat-card: rgb(20 20 20 / 0.9);
+  --selected-label: var(--color-green-400);
+  --accent-end: #d4d4d4;
+  --accent-shadow: 4px 4px 8px rgba(0, 0, 0, 0.45);
+  --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 255, 255, 0.11);
+  --switch-on: #737373;
+}
+
+/* A white label can't say "selected" among white labels, so a selected chip is filled. */
+[data-theme='mono'] .lg-button[aria-pressed='true'][data-tint]:not([data-variant='filled']) {
+  background-color: var(--color-green-400);
+  color: var(--color-on-accent);
+}

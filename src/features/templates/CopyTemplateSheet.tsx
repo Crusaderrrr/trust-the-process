@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Sheet from '../../components/Sheet';
 import { GlassCard } from '../../components/ui';
 import type { Program, ProgramTemplate } from '../../domain/programs';
-import { NO_TEMPLATE_COLOR, slotNames, templateColor } from '../../domain/templates';
+import { NO_TEMPLATE_COLOR, slotNames, templateColor, templateHex } from '../../domain/templates';
 import { saveTemplate } from '../../repositories/programs';
 import { setTemplateColor } from '../../repositories/templates';
 import { t } from '../../i18n';
@@ -33,7 +33,7 @@ export default function CopyTemplateSheet({
     saveTemplate({ id, programId: program.id, name: source.name, slots: source.slots })
       .then(() => {
         // Without a colour of its own, the copy follows the theme too.
-        const color = templateColor(source.id, colors);
+        const color = templateHex(source.id, colors);
         if (color !== NO_TEMPLATE_COLOR) return setTemplateColor(id, color);
       })
       .then(

@@ -1,0 +1,42 @@
+/* Snow (light): cool white page, cobalt accent. Neutrals are inverted: 950 is the page, 100 the text. */
+[data-theme='snow'] {
+  color-scheme: light;
+  --color-ink: #141b2b;
+  --color-on-accent: #ffffff;
+  --color-neutral-50: #0b101b;
+  --color-neutral-100: #141b2b;
+  --color-neutral-200: #232c40;
+  --color-neutral-300: #343e54;
+  --color-neutral-400: #4b5568;
+  --color-neutral-500: #5f697d;
+  --color-neutral-600: #a9b2c3;
+  --color-neutral-700: #d3d9e4;
+  --color-neutral-800: #e6eaf2;
+  --color-neutral-900: #ffffff;
+  --color-neutral-950: #f4f6fa;
+  --color-green-300: #17389c;
+  --color-green-400: #2457e6;
+  --color-green-500: #2457e6;
+  --color-green-600: #1d46c4;
+  --color-green-700: #17389c;
+  --color-green-950: #dbe5fd;
+  --color-amber-400: #92590a;
+  --color-yellow-400: #856000;
+  --color-blue-400: #1d5fc4;
+  --color-red-400: #b91c1c;
+  --card-glass: rgb(255 255 255 / 0.82);
+  --field-glass: rgb(255 255 255 / 0.65);
+  --segment-thumb: rgb(255 255 255 / 0.92);
+  --sheet-glass: rgb(250 251 253 / 0.97);
+  --flat-card: rgb(255 255 255 / 0.92);
+  --selected-label: var(--color-green-500);
+  --accent-end: #1d46c4;
+  --accent-shadow: 2px 3px 8px rgba(30, 50, 110, 0.26);
+  --sunken-shadow: inset 2px 2px 5px rgba(40, 55, 95, 0.13), inset -2px -2px 4px rgba(255, 255, 255, 0.7);
+  --switch-on: var(--color-green-400);
+  --template-1: #ea580c;
+  --template-2: #9333ea;
+  --template-3: #db2777;
+  --template-4: #15803d;
+  --template-5: #ca8a04;
+}

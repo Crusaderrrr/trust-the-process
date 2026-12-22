@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { datesBetween, monthGrid, templateStrip, usedTemplates } from './calendar';
-import { NO_TEMPLATE_COLOR, PALETTE } from './templates';
+import { NO_TEMPLATE_COLOR, PALETTE, shownColor } from './templates';
 
 const used = (...templateIds: (string | null)[]) => templateIds.map((templateId) => ({ templateId }));
 
 describe('template strip', () => {
   it('has one segment per workout that used a template, in order, skipping blank workouts', () => {
-    expect(templateStrip(used('upper', null, 'lower'))).toEqual([PALETTE[0], PALETTE[2]]);
+    expect(templateStrip(used('upper', null, 'lower'))).toEqual([shownColor(PALETTE[0]), shownColor(PALETTE[2])]);
     expect(templateStrip(used(null))).toEqual([]);
     expect(templateStrip([])).toEqual([]);
   });
@@ -16,7 +16,7 @@ describe('template strip', () => {
   });
 
   it('uses the colour the user picked for a template', () => {
-    expect(templateStrip(used('upper'), { upper: PALETTE[7] })).toEqual([PALETTE[7]]);
+    expect(templateStrip(used('upper'), { upper: PALETTE[7] })).toEqual([shownColor(PALETTE[7])]);
   });
 
   it('falls back to the no-template colour for a template it does not know', () => {

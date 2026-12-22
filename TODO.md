@@ -50,6 +50,7 @@ Lower body templates.
 
 ## Themes
 - [x] Amber (dark) and Terracotta (light) themes (0.28.0)
+- [x] Midnight, Snow, Mono and Plum themes (0.29.0)
 - [ ] App icon and install splash stay green in every theme
 
 ## Deload reminder

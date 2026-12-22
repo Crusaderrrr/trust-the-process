@@ -3,6 +3,10 @@
 @import './themes/original.css';
 @import './themes/amber.css';
 @import './themes/terracotta.css';
+@import './themes/midnight.css';
+@import './themes/snow.css';
+@import './themes/mono.css';
+@import './themes/plum.css';
 
 /* Default palette (the Original theme): Carbon base (#0a0c0a), Moss Shade surfaces (#1c2420), Acid Lime
    accent (#c8ff4d). Other themes override these variables (src/themes). The stock scales are remapped, so
@@ -57,6 +61,18 @@ body[data-theme] {
   --lg-glass: var(--card-glass);
   /* Selected segment (its label takes the accent below) */
   --lg-segment-thumb: var(--segment-thumb);
+  --lg-on: var(--switch-on);
+}
+/* Light themes: Glisse writes in black there; use the theme's text colour. Its destructive red is kept as
+   on the dark themes. */
+body[data-theme='light'] {
+  --lg-foreground: var(--color-neutral-100);
+  --lg-muted: color-mix(in srgb, var(--color-neutral-100) 60%, transparent);
+  --lg-destructive: #ff4245;
+}
+/* Delete / discard glass is 86% opaque, so a light page would wash it out: the red it has over a dark one. */
+body[data-theme='light'] .lg-button[data-destructive]:not([data-variant='filled']) {
+  --lg-button-fill: #9b221b;
 }
 /* Glisse colours every segment label alike; only the selected one is accented, as in the navbar. */
 body .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {

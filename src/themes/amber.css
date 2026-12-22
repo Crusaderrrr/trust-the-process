@@ -28,5 +28,6 @@
   --selected-label: var(--color-green-400);
   --accent-end: #f59b1f;
   --accent-shadow: 4px 4px 8px rgba(0, 0, 0, 0.45);
+  --switch-on: var(--color-green-400);
   --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 225, 190, 0.11);
 }

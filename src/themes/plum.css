@@ -1,0 +1,37 @@
+/* Plum (dark): deep purple page, lavender accent. */
+[data-theme='plum'] {
+  --color-ink: #fff;
+  --color-on-accent: #140a24;
+  --color-neutral-50: #faf8fd;
+  --color-neutral-100: #f2eef9;
+  --color-neutral-200: #e0d9ec;
+  --color-neutral-300: #ccc3dd;
+  --color-neutral-400: #a497bb;
+  --color-neutral-500: #7f7298;
+  --color-neutral-600: #4c4064;
+  --color-neutral-700: #332848;
+  --color-neutral-800: #1e1629;
+  --color-neutral-900: #171021;
+  --color-neutral-950: #100b18;
+  --color-green-300: #d9c6fb;
+  --color-green-400: #b794f6;
+  --color-green-500: #bfa0f7;
+  --color-green-600: #a57ef0;
+  --color-green-700: #6a4ca8;
+  --color-green-950: #261a3d;
+  --card-glass: rgb(30 22 41 / 0.62);
+  --field-glass: rgb(46 35 63 / 0.5);
+  --segment-thumb: rgb(46 35 63 / 0.5);
+  --sheet-glass: rgb(23 16 33 / 0.97);
+  --flat-card: rgb(30 22 41 / 0.85);
+  --selected-label: var(--color-green-400);
+  --accent-end: #a57ef0;
+  --accent-shadow: 4px 4px 8px rgba(0, 0, 0, 0.45);
+  --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 255, 255, 0.11);
+  --switch-on: var(--color-green-400);
+  --template-1: #38bdf8;
+  --template-2: #fb923c;
+  --template-3: #f472b6;
+  --template-4: #2dd4bf;
+  --template-5: #4ade80;
+}

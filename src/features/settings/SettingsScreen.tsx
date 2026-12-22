@@ -163,7 +163,7 @@ export default function SettingsScreen() {
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('settings.theme')}</SectionTitle>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {THEMES.map(({ id, pill }) => {
             const on = id === theme;
             return (

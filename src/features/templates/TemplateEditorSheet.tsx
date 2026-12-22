@@ -6,7 +6,7 @@ import Sheet from '../../components/Sheet';
 import { Chip } from '../../components/ui';
 import { MUSCLE_GROUPS } from '../../domain/exercises';
 import { BUILTIN_PROGRAMS, findTemplate, type Program, type ProgramTemplate } from '../../domain/programs';
-import { addSlot, nextColor, PALETTE, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from '../../domain/templates';
+import { addSlot, nextColor, PALETTE, removeSlot, shownColor, slotNames, templateHex, updateSlot, type TemplateSlot } from '../../domain/templates';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { useDragOrder } from '../../hooks/useDragOrder';
 import { exerciseName } from '../../repositories/exerciseNames';
@@ -38,7 +38,7 @@ export default function TemplateEditorSheet({
   const [error, setError] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   // A new template starts on the first colour its program doesn't use yet.
-  const color = picked ?? (template ? templateColor(template.id, colors) : nextColor(program.templates.map((tpl) => templateColor(tpl.id, colors))));
+  const color = picked ?? (template ? templateHex(template.id, colors) : nextColor(program.templates.map((tpl) => templateHex(tpl.id, colors))));
 
   const library = useDbQuery(() => listExercises(), [], { key: 'template-library', initial: () => cachedLibrary(false) }) ?? [];
   const presetName = (slot: TemplateSlot) => {
@@ -94,7 +94,7 @@ export default function TemplateEditorSheet({
                 aria-label={t('tpl.useColour', { c })}
                 aria-pressed={color === c}
                 className={`h-7 w-7 rounded-full ${color === c ? 'ring-2 ring-ink ring-offset-2 ring-offset-neutral-900' : ''}`}
-                style={{ background: c }}
+                style={{ background: shownColor(c) }}
                 onClick={() => setPicked(c)}
               />
             ))}

@@ -56,8 +56,12 @@ function hue(hex: string) {
 
 test('automatic template colours stay clear of every accent', () => {
   for (const { id, own } of themes) {
-    for (const color of AUTO_COLORS) {
-      const apart = Math.abs(hue(color) - hue(own['--color-green-400']!));
+    const accent = own['--color-green-400']!;
+    const drawn = AUTO_COLORS.map((color, i) => own[`--template-${i + 1}`] ?? color);
+    expect(new Set(drawn).size, id).toBe(drawn.length);
+    if (/^#(..)\1\1$/.test(accent)) continue; // a grey accent has no hue to clash with
+    for (const color of drawn) {
+      const apart = Math.abs(hue(color) - hue(accent));
       expect(Math.min(apart, 360 - apart), `${id}: ${color}`).toBeGreaterThanOrEqual(40);
     }
   }

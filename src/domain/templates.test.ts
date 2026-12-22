@@ -9,7 +9,9 @@ import {
   removeSlot,
   slotNames,
   startExercises,
+  shownColor,
   templateColor,
+  templateHex,
   unmatchedExercises,
   updateSlot,
   type TemplateSlot,
@@ -134,7 +136,8 @@ describe('templates', () => {
   });
 
   it('colours: user pick, then default per template, then the no-template colour', () => {
-    expect(templateColor('upper')).toBe(PALETTE[0]);
+    expect(templateColor('upper')).toBe(shownColor(PALETTE[0]));
+    expect(templateHex('upper')).toBe(PALETTE[0]);
     expect(templateColor('lower', { lower: '#ffffff' })).toBe('#ffffff');
     expect(templateColor(null)).toBe(NO_TEMPLATE_COLOR);
     expect(templateColor('custom-1')).toBe(NO_TEMPLATE_COLOR);
@@ -144,4 +147,10 @@ describe('templates', () => {
     expect(nextColor([PALETTE[0], PALETTE[2]])).toBe(PALETTE[1]);
     expect(nextColor([...AUTO_COLORS, AUTO_COLORS[0]])).toBe(AUTO_COLORS[1]);
   });
+});
+
+it('only the automatic colours are redrawn by themes', () => {
+  expect(shownColor(AUTO_COLORS[1])).toBe(`var(--template-2, ${AUTO_COLORS[1]})`);
+  expect(shownColor('#e5e5e5')).toBe('#e5e5e5');
+  expect(shownColor(NO_TEMPLATE_COLOR)).toBe(NO_TEMPLATE_COLOR);
 });

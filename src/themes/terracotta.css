@@ -35,17 +35,6 @@
   --selected-label: var(--color-green-500);
   --accent-end: #ad4422;
   --accent-shadow: 2px 3px 8px rgba(110, 55, 30, 0.28);
+  --switch-on: var(--color-green-400);
   --sunken-shadow: inset 2px 2px 5px rgba(90, 60, 40, 0.14), inset -2px -2px 4px rgba(255, 255, 255, 0.7);
-}
-
-/* Glisse's light mode writes in black. Its destructive red is kept as on the dark themes. */
-[data-theme='terracotta'] body {
-  --lg-foreground: #2b211c;
-  --lg-muted: rgb(43 33 28 / 0.6);
-  --lg-destructive: #ff4245;
-}
-
-/* Delete / discard glass is 86% opaque, so a light page would wash it out: the red it has over a dark one. */
-[data-theme='terracotta'] .lg-button[data-destructive]:not([data-variant='filled']) {
-  --lg-button-fill: #9b221b;
 }

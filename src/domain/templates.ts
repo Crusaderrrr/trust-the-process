@@ -155,8 +155,9 @@ export function startExercises(
   ];
 }
 
-/** Given out without asking: none is close to a theme's accent (lime, amber, terracotta), which fills the
- * calendar cell behind them (themes.test.ts checks). */
+/** Given out without asking. These are the stored values; a theme whose accent is close to one of them
+ * draws its own version instead (`shownColor`), so none blends into an accent-filled calendar cell
+ * (themes.test.ts checks). */
 export const AUTO_COLORS = ['#38bdf8', '#a78bfa', '#f472b6', '#2dd4bf', '#6366f1'] as const;
 /** Colours a template can take. */
 export const PALETTE = [...AUTO_COLORS, '#f59e0b', '#f87171', '#a3e635', '#e5e5e5'] as const;
@@ -185,9 +186,19 @@ const DEFAULT_COLORS: Record<string, string> = {
   'arnold.legs': PINK,
 };
 
-/** The user's pick for a template, else its default. */
-export const templateColor = (id: string | null | undefined, picked: Record<string, string> = {}): string =>
+/** A stored colour as the theme on screen draws it. */
+export const shownColor = (color: string): string => {
+  const slot = (AUTO_COLORS as readonly string[]).indexOf(color);
+  return slot < 0 ? color : `var(--template-${slot + 1}, ${color})`;
+};
+
+/** The user's pick for a template, else its default, as stored. */
+export const templateHex = (id: string | null | undefined, picked: Record<string, string> = {}): string =>
   (id && (picked[id] ?? DEFAULT_COLORS[id])) || NO_TEMPLATE_COLOR;
+
+/** The same, to draw with. */
+export const templateColor = (id: string | null | undefined, picked: Record<string, string> = {}): string =>
+  shownColor(templateHex(id, picked));
 
 /** Colour for a new user template: the first one its program does not use yet, then round again. */
 export const nextColor = (used: string[]): string =>

@@ -1,0 +1,37 @@
+/* Midnight (dark): navy page, ice blue accent. */
+[data-theme='midnight'] {
+  --color-ink: #fff;
+  --color-on-accent: #06101f;
+  --color-neutral-50: #f7f9fd;
+  --color-neutral-100: #eef2fa;
+  --color-neutral-200: #d9e0ee;
+  --color-neutral-300: #c3cce0;
+  --color-neutral-400: #97a3bd;
+  --color-neutral-500: #6f7b96;
+  --color-neutral-600: #3f4a66;
+  --color-neutral-700: #26304a;
+  --color-neutral-800: #161e33;
+  --color-neutral-900: #10172a;
+  --color-neutral-950: #0b1020;
+  --color-green-300: #a9d6ff;
+  --color-green-400: #5ab2ff;
+  --color-green-500: #6cbbff;
+  --color-green-600: #3d9bf0;
+  --color-green-700: #2a6496;
+  --color-green-950: #13283f;
+  --card-glass: rgb(22 30 51 / 0.62);
+  --field-glass: rgb(33 44 72 / 0.5);
+  --segment-thumb: rgb(33 44 72 / 0.5);
+  --sheet-glass: rgb(16 23 42 / 0.97);
+  --flat-card: rgb(22 30 51 / 0.85);
+  --selected-label: var(--color-green-400);
+  --accent-end: #3d9bf0;
+  --accent-shadow: 4px 4px 8px rgba(0, 0, 0, 0.45);
+  --sunken-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.6), inset -2px -2px 4px rgba(255, 255, 255, 0.11);
+  --switch-on: var(--color-green-400);
+  --template-1: #fb923c;
+  --template-2: #c084fc;
+  --template-3: #f472b6;
+  --template-4: #4ade80;
+  --template-5: #fde047;
+}

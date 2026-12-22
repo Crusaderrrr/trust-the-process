@@ -63,11 +63,11 @@ Test account `dev` on the running app (production DB, not admin): log in there t
 - Prefer clarity over cleverness; explain non-obvious decisions in a short comment.
 
 ## Themes
-- Three themes: `original` (Carbon / Moss Shade / Acid Lime), `amber` (dark), `terracotta` (light). Each is a
+- Seven themes: `original`, `amber`, `terracotta` (light), `midnight`, `snow` (light), `mono`, `plum`. Each is a
   set of CSS variables in `src/themes/<id>.css`; the looks that use them are in `themes/glass.css` (`.ui-*`
   classes) and `index.css`, never in components. New theme: see `themes/index.ts`.
-- Automatic template colours (`AUTO_COLORS`) keep clear of every theme's accent; a template's colour is picked in
-  its editor (Profile → Workout programs).
+- Template colours are stored as hex; a theme may redraw the five automatic ones (`--template-1…5`) to keep
+  them clear of its accent. A template's colour is picked in its editor (Profile → Workout programs).
 - No literal colours in components: `green-*` is the accent, `neutral-*` runs page (950) to text (100) and is
   inverted in a light theme, `ink` is for dividers / presses / outlines, `on-accent` for text on the accent.
   Colours with a fixed meaning (delete red, ratings, template colours, PR gold) stay the same in every theme.
