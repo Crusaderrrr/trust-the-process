@@ -6,7 +6,7 @@ import Sheet from '../../components/Sheet';
 import { Chip } from '../../components/ui';
 import { MUSCLE_GROUPS } from '../../domain/exercises';
 import { BUILTIN_PROGRAMS, findTemplate, type Program, type ProgramTemplate } from '../../domain/programs';
-import { addSlot, nextColor, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from '../../domain/templates';
+import { addSlot, nextColor, PALETTE, removeSlot, slotNames, templateColor, updateSlot, type TemplateSlot } from '../../domain/templates';
 import { useDbQuery } from '../../hooks/useDbQuery';
 import { useDragOrder } from '../../hooks/useDragOrder';
 import { exerciseName } from '../../repositories/exerciseNames';
@@ -36,6 +36,9 @@ export default function TemplateEditorSheet({
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
   const [error, setError] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  // A new template starts on the first colour its program doesn't use yet.
+  const color = picked ?? (template ? templateColor(template.id, colors) : nextColor(program.templates.map((tpl) => templateColor(tpl.id, colors))));
 
   const library = useDbQuery(() => listExercises(), [], { key: 'template-library', initial: () => cachedLibrary(false) }) ?? [];
   const presetName = (slot: TemplateSlot) => {
@@ -59,11 +62,14 @@ export default function TemplateEditorSheet({
   const save = () =>
     run(async () => {
       const id = template?.id ?? crypto.randomUUID();
-      // A built-in keeps following the UI language unless it was really renamed.
-      const builtInName = template?.builtIn ? findTemplate(BUILTIN_PROGRAMS, id)!.name : undefined;
-      const typed = name.trim();
-      await saveTemplate({ id, programId: program.id, name: typed === builtInName ? '' : typed, slots });
-      if (!template) await setTemplateColor(id, nextColor(program.templates.map((tpl) => templateColor(tpl.id, colors))));
+      // Only the colour changed: saving the template too would mark a built-in as customized.
+      if (!unchanged) {
+        // A built-in keeps following the UI language unless it was really renamed.
+        const builtInName = template?.builtIn ? findTemplate(BUILTIN_PROGRAMS, id)!.name : undefined;
+        const typed = name.trim();
+        await saveTemplate({ id, programId: program.id, name: typed === builtInName ? '' : typed, slots });
+      }
+      if (!template || picked) await setTemplateColor(id, color);
     });
 
   const unchanged = template && name === template.name && JSON.stringify(slots) === JSON.stringify(template.slots);
@@ -80,6 +86,19 @@ export default function TemplateEditorSheet({
       <Sheet title={template ? t('tpl.edit') : t('tpl.new')} onClose={onClose} closed={closed} full>
         <div className="scroll-area flex min-h-0 flex-1 flex-col gap-3 *:shrink-0">
           <Input size="lg" maxLength={60} placeholder={t('tpl.name')} aria-label={t('tpl.name')} value={name} onValueChange={setName} />
+
+          <div role="group" aria-label={t('tpl.colour')} className="flex flex-wrap justify-center gap-3 py-1">
+            {PALETTE.map((c) => (
+              <button
+                key={c}
+                aria-label={t('tpl.useColour', { c })}
+                aria-pressed={color === c}
+                className={`h-7 w-7 rounded-full ${color === c ? 'ring-2 ring-ink ring-offset-2 ring-offset-neutral-900' : ''}`}
+                style={{ background: c }}
+                onClick={() => setPicked(c)}
+              />
+            ))}
+          </div>
 
           <ul ref={list} className="relative" style={{ height: slots.length * ROW }}>
             {slots.map((slot, i) => (
@@ -139,7 +158,7 @@ export default function TemplateEditorSheet({
 
         {error && <p className="mt-2 text-center text-sm text-red-400">{error}</p>}
         {slots.length === 0 && <p className="mt-2 text-center text-sm text-neutral-500">{t('tpl.noSections')}</p>}
-        <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!valid} onClick={unchanged ? () => setClosed(true) : save}>
+        <Button size="lg" variant="filled" className="mt-3 w-full shrink-0" disabled={!valid} onClick={unchanged && !picked ? () => setClosed(true) : save}>
           {t('common.save')}
         </Button>
       </Sheet>

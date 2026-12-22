@@ -14,13 +14,10 @@ import { addDays, parseLocalDate, type Period } from "../../domain/dates";
 import { tonnage, type TonnageBy } from "../../domain/progress";
 import { formatWeight } from "../../domain/sets";
 import { findTemplate } from "../../domain/programs";
-import { PALETTE, templateColor } from "../../domain/templates";
+import { templateColor } from "../../domain/templates";
 import { useDbQuery } from "../../hooks/useDbQuery";
 import { getPrograms, programsOnDevice } from "../../repositories/programs";
-import {
-  getTemplateColors,
-  setTemplateColor,
-} from "../../repositories/templates";
+import { getTemplateColors } from "../../repositories/templates";
 import { dateLocale, t } from "../../i18n";
 
 const shortDate = (d: string) =>
@@ -124,22 +121,6 @@ export default function TonnageChart({
                 {tpl.name}
               </Chip>
             ))}
-          </div>
-        </Collapse>
-        <Collapse {...block} open={!!selected}>
-          {/* Reads templateId, not `selected`, so the row keeps its content while it fades out. */}
-          <div className="flex items-center gap-2 py-1 text-xs text-neutral-400">
-            {t('chart.colour')}
-            {templateId &&
-              PALETTE.map((c) => (
-                <button
-                  key={c}
-                  aria-label={t('chart.useColour', { c })}
-                  className={`h-6 w-6 rounded-full ${templateColor(templateId, picked) === c ? "ring-2 ring-ink ring-offset-2 ring-offset-neutral-900" : ""}`}
-                  style={{ background: c }}
-                  onClick={() => setTemplateColor(templateId, c)}
-                />
-              ))}
           </div>
         </Collapse>
         <div className="relative">
