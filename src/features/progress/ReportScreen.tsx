@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
+import { Button } from 'glisse';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import Icon from '../../components/Icon';
 import { useSidePage } from '../../components/useSidePage';
@@ -103,6 +104,11 @@ export default function ReportScreen() {
           )}
 
           <MuscleDistribution current={report.current} previous={report.previous} />
+
+          {/* prints the screen as it is for now; the page layout follows once the dialog works on iPhone */}
+          <Button size="lg" icon={<Icon name="download" className="h-5 w-5 text-green-500" />} onClick={() => window.print()}>
+            {t('report.pdf')}
+          </Button>
         </>
       )}
     </div>

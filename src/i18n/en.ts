@@ -69,6 +69,7 @@ export const en = {
   'report.weeks': 'Tonnage by week',
   'report.best': 'Best workout',
   'report.records': 'Records',
+  'report.pdf': 'Save as PDF',
 
   // Names of built-in values
   'muscle.chest': 'Chest',

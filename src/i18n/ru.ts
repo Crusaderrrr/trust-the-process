@@ -72,6 +72,7 @@ export const ru: Record<string, string> = {
   'report.weeks': 'Тоннаж по неделям',
   'report.best': 'Лучшая тренировка',
   'report.records': 'Рекорды',
+  'report.pdf': 'Сохранить PDF',
 
   // Names of built-in values
   'muscle.chest': 'Грудь',
