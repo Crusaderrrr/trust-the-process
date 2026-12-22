@@ -49,14 +49,3 @@
 [data-theme='terracotta'] .lg-button[data-destructive]:not([data-variant='filled']) {
   --lg-button-fill: #9b221b;
 }
-
-/* iOS draws the installed app's status bar text in white (black-translucent), so it gets a mocha strip. */
-[data-theme='terracotta'] body::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 50;
-  height: env(safe-area-inset-top);
-  background: #7d5847;
-  pointer-events: none;
-}
