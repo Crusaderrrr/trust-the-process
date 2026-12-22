@@ -5,8 +5,8 @@ starts only after it passes. Nothing public happens before the security gate in 
 `TODO.md` keeps the unscheduled feature work; this file is the plan.
 
 ## Where we are (2026-11-03)
-- React + TS PWA + Hono/Node + Postgres, Docker Compose, meant for the owner's laptop behind
-  Tailscale Funnel.
+- React + TS PWA + Hono/Node + Postgres. Hosted on Render (free plan) with a Neon database since
+  November 2026.
 - Invite-only accounts (argon2id, hashed session tokens in cookies, rate limits, CSP, CSRF
   guard), per-user data, rest-timer Web Push, local-first saving of an open workout.
 - Features: logging (set types, Previous, rest timer), history + edit, weekly plan + calendar,
@@ -26,7 +26,7 @@ starts only after it passes. Nothing public happens before the security gate in 
 |---|---|---|
 | D1 | Which country you'll operate from (privacy law, taxes, who can receive store payouts) | — need your answer |
 | D2 | App name + domain. "Trust The Process" may be hard to trademark/find in stores | Check stores and trademarks, buy the domain early |
-| D3 | Host | Fly.io + managed Postgres (backups + point-in-time restore) |
+| D3 | Host | Render + Neon for now; paid plans (no sleeping, longer restore history) before launch |
 | D4 | iOS first or both at once | Both: Capacitor makes Android cheap; iOS first if time is short |
 | D5 | Email provider (sign-up check, password reset) | Resend or Postmark (new dependency, needs your OK) |
 | D6 | Error monitoring | Sentry free tier (new dependency, needs your OK) |
@@ -65,7 +65,7 @@ Only what makes someone switch from Hevy/Strong:
   tested against real export files; re-importing replaces the data instead of duplicating it.
 - **More exercises** (done in 0.7.0 with the RepDB catalog): what is left is better search.
 - **Routines (basic)**: Hevy users expect them, and the import should bring theirs over.
-  Periodization comes after launch (see `TODO.md`).
+  Periodization comes after launch.
 - Onboarding: first-run flow (units are kg, set up a plan, import from another app).
 - **Exit:** a real Hevy export and a real Strong export import correctly.
 
