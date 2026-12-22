@@ -51,7 +51,7 @@ Lower body templates.
 ## Themes
 - [x] Amber (dark) and Terracotta (light) themes (0.28.0)
 - [x] Midnight, Snow, Mono and Plum themes (0.29.0)
-- [ ] App icon and install splash stay green in every theme
+- [ ] App icon and install splash stay black and white (the Mono logo) in every theme
 
 ## Deload reminder
 - [ ] Setting: remind me to do a deload week every N weeks or months (the user picks the interval)

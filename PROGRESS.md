@@ -394,3 +394,8 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.27.1 — Progress: the range selector stays at the top
 - [x] 1W / 1M / 3M / 1Y / All sticks to the top once scrolled to, so the dates can be changed from any section
 - [ ] Check in the browser and on the phone
+
+## 0.29.1 — Mono by default, black-and-white logo
+- [x] A device with no saved theme starts in Mono; one that has run the app before keeps the theme it has
+- [x] New white-on-black logo for the favicon, app icons, login screen and splash (`ttp-logo.png`, 512 px)
+- [ ] Check in the browser and on the phone (an installed app needs re-adding to show the new icon)
