@@ -1,23 +1,27 @@
 import { GlassCard } from '../../components/ui';
-import { distribution, inPeriod } from '../../domain/distribution';
-import { previousPeriod } from '../../domain/progress';
+import type { Totals } from '../../domain/distribution';
 import { formatWeight } from '../../domain/sets';
 import { formatDuration } from '../../domain/workout';
-import type { Period } from '../../domain/dates';
 import { t } from '../../i18n';
-import type { HistoryItem } from '../../repositories/workouts';
 import Change from './Change';
 
-/** The period's totals, each against the equally long period before. */
-export default function Summary({ history, prs, period }: { history: HistoryItem[]; prs: Map<string, number>; period: Period }) {
-  const { current, previous } = distribution(history, period);
-  const before = previousPeriod(period);
-  const prsIn = (p: Period) => inPeriod(history, p).reduce((sum, w) => sum + (prs.get(w.id) ?? 0), 0);
+/** A period's totals, each against the period before (none: `previous` is null). */
+export default function Summary({
+  current,
+  previous,
+  prs,
+  previousPrs,
+}: {
+  current: Totals;
+  previous: Totals | null;
+  prs: number;
+  previousPrs: number;
+}) {
   const stats = [
     { label: t('profile.workouts'), value: current.workouts, was: previous?.workouts, format: String },
     { label: t('stat.duration'), value: current.seconds, was: previous?.seconds, format: formatDuration },
     { label: t('stat.volume'), value: current.volume, was: previous?.volume, format: (v: number) => t('unit.kgValue', { v: formatWeight(v) }) },
-    { label: t('stat.prs'), value: prsIn(period), was: before ? prsIn(before) : undefined, format: String },
+    { label: t('stat.prs'), value: prs, was: previous ? previousPrs : undefined, format: String },
   ];
 
   return (

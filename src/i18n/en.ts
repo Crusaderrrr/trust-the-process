@@ -62,6 +62,13 @@ export const en = {
   'stats.mostUsed': 'Most used',
   'stats.allExercises': 'All exercises',
   'stats.records': 'Recent records',
+  'report.title': 'Monthly reports',
+  'report.all': 'All reports',
+  'report.new': 'New',
+  'report.empty': 'The first report appears once a month with a workout is over.',
+  'report.weeks': 'Tonnage by week',
+  'report.best': 'Best workout',
+  'report.records': 'Records',
 
   // Names of built-in values
   'muscle.chest': 'Chest',
@@ -454,6 +461,9 @@ export const en = {
   'settings.maxWorkoutHint': 'A workout that runs longer asks whether you are still working out.',
   'settings.templateStart': 'From template',
   'settings.templateStartTitle': 'Start from a template with',
+  'settings.notifications': 'Notifications',
+  'settings.monthlyReport': 'Monthly report',
+  'settings.monthlyReportHint': 'On the 1st of a month, a notification that last month’s report is ready.',
   'templateStart.sections': 'Empty sections',
   'templateStart.sectionsHint': 'Pick an exercise for each section during the workout.',
   'templateStart.last': 'Last workout',

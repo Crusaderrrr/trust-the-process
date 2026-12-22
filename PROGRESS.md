@@ -380,3 +380,9 @@ Live URL: https://crusaderrrr.github.io/
 - [x] Weekly streak, most used exercises (with a full list), recent records
 - [x] Muscle distribution moved here from Profile
 - [ ] Check in the browser and on the phone
+
+## 0.27.0 — Monthly reports
+- [x] A report for each finished month with a workout: totals against the month before, tonnage by week, best workout, records, most used, muscle distribution; built on the device from the history
+- [x] A push on the 1st (9:00–22:00 device time) opens the report; Settings → Notifications → Monthly report turns it off (migration 021)
+- [x] A phone gets it only once it has opened this version (that is when its time zone reaches the server)
+- [ ] Check in the browser and on the phone: the notification with the app open and closed

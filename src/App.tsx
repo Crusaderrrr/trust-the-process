@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 import Icon from './components/Icon';
 import TabBar from './components/TabBar';
 import { ConfirmHost, confirmAsync } from './components/confirm';
@@ -11,10 +11,13 @@ import { refreshLastNotes } from './repositories/lastNotes';
 import { refreshLastSets } from './repositories/lastSets';
 import { prepareTemplateStart } from './repositories/templateStart';
 import { deleteWorkout, getActiveWorkout } from './repositories/workouts';
+import { syncPushIfAllowed } from './features/workout/notify';
 import TodayScreen from './features/today/TodayScreen';
 import HistoryScreen from './features/history/HistoryScreen';
 import ProgressScreen from './features/progress/ProgressScreen';
 import ExerciseUsageScreen from './features/progress/ExerciseUsageScreen';
+import ReportScreen from './features/progress/ReportScreen';
+import ReportsScreen from './features/progress/ReportsScreen';
 import { EditWorkoutScreen, WorkoutDetailScreen } from './features/history/WorkoutDetailScreen';
 import CalendarScreen from './features/calendar/CalendarScreen';
 import ProfileScreen from './features/profile/ProfileScreen';
@@ -41,7 +44,18 @@ export default function App() {
     void refreshLastSets();
     void refreshLastNotes();
     void prepareTemplateStart();
+    syncPushIfAllowed();
   }, []);
+  // A tap on a notification while the app is open: the service worker says where to go.
+  const navigate = useNavigate();
+  useEffect(() => {
+    const open = (e: MessageEvent) => {
+      const data = e.data as { type?: string; path?: string } | null;
+      if (data?.type === 'ttp-open' && data.path) navigate(data.path);
+    };
+    navigator.serviceWorker?.addEventListener('message', open);
+    return () => navigator.serviceWorker?.removeEventListener('message', open);
+  }, [navigate]);
   // Translated exercise names: shown from the device copy, re-rendered once the server's arrive.
   const [, setNamesLoaded] = useState(false);
   useEffect(() => void loadExerciseNames().then(setNamesLoaded), []);
@@ -58,6 +72,8 @@ export default function App() {
           <Route path="/workout" element={<ActiveWorkoutScreen />} />
           <Route path="/progress" element={<ProgressScreen />} />
           <Route path="/progress/exercises" element={<ExerciseUsageScreen />} />
+          <Route path="/progress/reports" element={<ReportsScreen />} />
+          <Route path="/progress/reports/:month" element={<ReportScreen />} />
           <Route path="/history" element={<HistoryScreen />} />
           <Route path="/history/:id" element={<WorkoutDetailScreen />} />
           <Route path="/history/:id/edit" element={<EditWorkoutScreen />} />

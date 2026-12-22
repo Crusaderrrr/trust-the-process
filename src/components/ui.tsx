@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button, Glass, SegmentedControl, type ButtonProps, type GlassProps, type SegmentedControlProps } from 'glisse';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import Icon, { type IconName } from './Icon';
 import { t } from '../i18n';
 
@@ -86,21 +86,32 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function BackButton({ label = t('common.back'), onBack }: { label?: string; onBack?: () => void }) {
+export function BackButton({
+  label = t('common.back'),
+  onBack,
+  fallback = '/',
+}: {
+  label?: string;
+  onBack?: () => void;
+  /** Where to go when this is the first page, as when a notification opened the app on it. */
+  fallback?: string;
+}) {
   const navigate = useNavigate();
+  const first = useLocation().key === 'default';
+  const back = () => (first ? navigate(fallback, { replace: true }) : navigate(-1));
   return (
-    <Button className="self-start" icon={<Icon name="back" className="h-5 w-5" />} onClick={() => (onBack?.(), navigate(-1))}>
+    <Button className="self-start" icon={<Icon name="back" className="h-5 w-5" />} onClick={() => (onBack?.(), back())}>
       {label}
     </Button>
   );
 }
 
 /** A sub-page's header: Back, with the title centred. */
-export function PageBar({ title, onBack }: { title: string; onBack?: () => void }) {
+export function PageBar({ title, onBack, fallback }: { title: string; onBack?: () => void; fallback?: string }) {
   return (
     <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
       <div className="flex">
-        <BackButton onBack={onBack} />
+        <BackButton onBack={onBack} fallback={fallback} />
       </div>
       <h1 className="text-[20.4px] font-semibold">{title}</h1>
     </header>

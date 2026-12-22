@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button } from 'glisse';
+import { Button, Switch } from 'glisse';
 import { confirmAsync } from '../../components/confirm';
 import Icon from '../../components/Icon';
 import { useSidePage } from '../../components/useSidePage';
@@ -13,6 +13,8 @@ import { getDefaultRest, setDefaultRest } from '../../repositories/exercises';
 import { cachedMaxWorkout, getMaxWorkout, setMaxWorkout } from '../../repositories/longWorkout';
 import { cachedTemplateStart, getTemplateStart, setTemplateStart } from '../../repositories/templateStart';
 import { exportData, importFile } from '../../repositories/dataTransfer';
+import { getMonthlyReport, setMonthlyReport } from '../../repositories/monthlyReport';
+import { requestNotificationPermission } from '../workout/notify';
 import { applyTheme, getTheme, THEMES } from '../../themes';
 import { useAuth } from '../auth/AuthGate';
 import InviteSheet from './InviteSheet';
@@ -27,6 +29,7 @@ export default function SettingsScreen() {
   const [maxSheet, setMaxSheet] = useState(false);
   const templateStart = useDbQuery(getTemplateStart, [], { key: 'template-start', initial: cachedTemplateStart });
   const [startSheet, setStartSheet] = useState(false);
+  const monthlyReport = useDbQuery(getMonthlyReport, [], { key: 'monthly-report' });
   const { user, logout } = useAuth();
   const [inviteSheet, setInviteSheet] = useState(false);
   const [importMsg, setImportMsg] = useState('');
@@ -136,6 +139,26 @@ export default function SettingsScreen() {
         <p className="px-1 text-xs text-neutral-500">
           {t('settings.defaultRestHint')} {t('settings.maxWorkoutHint')}
         </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <SectionTitle>{t('settings.notifications')}</SectionTitle>
+        <GlassCard>
+          <div className="overflow-hidden">
+            <Row icon="trending" iconBg="ui-row-accent" title={t('settings.monthlyReport')}>
+              <Switch
+                aria-label={t('settings.monthlyReport')}
+                checked={monthlyReport ?? false}
+                disabled={monthlyReport === undefined}
+                onCheckedChange={(on) => {
+                  if (on) requestNotificationPermission(); // needs this tap
+                  void setMonthlyReport(on).catch(console.error);
+                }}
+              />
+            </Row>
+          </div>
+        </GlassCard>
+        <p className="px-1 text-xs text-neutral-500">{t('settings.monthlyReportHint')}</p>
       </section>
 
       {/* Hidden while there's one theme; it comes back with the second. */}

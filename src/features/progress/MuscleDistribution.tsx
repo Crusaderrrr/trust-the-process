@@ -1,16 +1,13 @@
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 import { GlassCard, SectionTitle } from '../../components/ui';
-import type { Period } from '../../domain/dates';
-import { AXES, distribution } from '../../domain/distribution';
+import { AXES, type Totals } from '../../domain/distribution';
 import { t } from '../../i18n';
-import type { HistoryItem } from '../../repositories/workouts';
 
 const CURRENT = 'var(--color-green-500)';
 const PREVIOUS = 'var(--color-neutral-500)';
 
-/** Sets per muscle group as a hexagon, the period over the equally long one before. */
-export default function MuscleDistribution({ history, period }: { history: HistoryItem[]; period: Period }) {
-  const { current, previous } = distribution(history, period);
+/** Sets per muscle group as a hexagon, a period over the one before. */
+export default function MuscleDistribution({ current, previous }: { current: Totals; previous: Totals | null }) {
   const data = AXES.map((axis) => ({
     label: t(axis === 'arms' ? 'dist.arms' : `muscle.${axis}`),
     current: current.axes[axis],

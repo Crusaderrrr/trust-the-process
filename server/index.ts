@@ -13,6 +13,10 @@ if (applied.length) console.log(`migrations applied: ${applied.join(', ')}`);
 
 const push = createPush(sql);
 await push.rehydrate();
+// The monthly report: checked often, sent once (see sendReports).
+const reports = () => void push.sendReports().catch((e: unknown) => console.error('monthly report push failed', e));
+reports();
+setInterval(reports, 15 * 60_000).unref();
 
 const port = Number(process.env.PORT ?? 3000);
 const staticDir = path.resolve(process.env.STATIC_DIR ?? 'dist');

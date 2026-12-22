@@ -122,3 +122,61 @@ describe('rest-timer push', () => {
     expect(await createPush(sql, send).publicKey()).toBe(key);
   });
 });
+
+describe('monthly report push', () => {
+  // 2027-01-01 06:30 UTC: 09:30 in Moscow, 06:30 in London, still 31 December in New York
+  const MORNING = new Date('2027-01-01T06:30:00Z');
+  const trained = async (date: string) => {
+    await sql`INSERT INTO workout (id, user_id, title, date, started_at, finished_at)
+              VALUES (${randomUUID()}, ${uid}, 'W', ${date}, now(), now())`;
+  };
+  beforeEach(async () => {
+    await sql`UPDATE push_subscription SET tz = 'Europe/Moscow'`;
+  });
+
+  it('is sent once, on the 1st, in the daytime of the device', async () => {
+    await trained('2026-12-15');
+    await push.sendReports(new Date('2027-01-01T05:30:00Z')); // 08:30: too early
+    await push.sendReports(new Date('2027-01-02T09:00:00Z')); // the 2nd
+    expect(sent).toHaveLength(0);
+    await push.sendReports(MORNING);
+    await push.sendReports(MORNING);
+    expect(sent).toHaveLength(1);
+    expect(JSON.parse(sent[0]!.payload)).toMatchObject({
+      body: 'Your December report is ready. See how you did.',
+      path: '/progress/reports/2026-12',
+    });
+  });
+
+  it("goes by each device's own time zone and language", async () => {
+    await trained('2026-12-15');
+    await sql`INSERT INTO push_subscription (endpoint, user_id, p256dh, auth, lang, tz)
+              VALUES (${`${APPLE}2`}, ${uid}, 'k', 'a', 'ru', 'America/New_York')`;
+    await push.sendReports(MORNING);
+    expect(sent.map((s) => s.endpoint)).toEqual([APPLE]);
+    await push.sendReports(new Date('2027-01-01T15:00:00Z')); // 10:00 in New York
+    expect(sent).toHaveLength(2);
+    expect(JSON.parse(sent[1]!.payload).body).toContain('декабрь');
+  });
+
+  it('is skipped without a workout that month, without a time zone, or when turned off', async () => {
+    await trained('2026-11-30');
+    await push.sendReports(MORNING);
+    await trained('2026-12-15');
+    await sql`UPDATE push_subscription SET tz = NULL`;
+    await push.sendReports(MORNING);
+    await sql`UPDATE push_subscription SET tz = 'Europe/Moscow'`;
+    await sql`INSERT INTO user_settings (user_id, monthly_report) VALUES (${uid}, false)`;
+    await push.sendReports(MORNING);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('is tried again after a temporary failure', async () => {
+    await trained('2026-12-15');
+    failWith = 500;
+    await push.sendReports(MORNING);
+    failWith = undefined;
+    await push.sendReports(MORNING);
+    expect(sent).toHaveLength(1);
+  });
+});

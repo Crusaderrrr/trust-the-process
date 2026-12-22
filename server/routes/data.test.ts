@@ -193,8 +193,8 @@ describe('exercise library', () => {
     expect((await call('GET', `/api/exercises/${await exerciseId(ann, 'Shrug')}`, ann)).json.restSeconds).toBe(90);
     expect((await call('GET', `/api/exercises/${await exerciseId(ann, 'Treadmill')}`, ann)).json.restSeconds).toBe(0);
     expect((await call('PATCH', `/api/exercises/${id}`, ann, { restSeconds: null })).json.restSeconds).toBe(90);
-    expect((await call('GET', '/api/settings', ann)).json).toEqual({ defaultRestSeconds: 90, maxWorkoutMinutes: 240, templateStart: 'sections' });
-    expect((await call('GET', '/api/settings', bob)).json).toEqual({ defaultRestSeconds: 120, maxWorkoutMinutes: 240, templateStart: 'sections' });
+    expect((await call('GET', '/api/settings', ann)).json).toEqual({ defaultRestSeconds: 90, maxWorkoutMinutes: 240, templateStart: 'sections', monthlyReport: true });
+    expect((await call('GET', '/api/settings', bob)).json).toEqual({ defaultRestSeconds: 120, maxWorkoutMinutes: 240, templateStart: 'sections', monthlyReport: true });
   });
 
   it('keeps the expected maximum workout length per account', async () => {
@@ -545,6 +545,22 @@ describe('push subscriptions', () => {
     expect((await call('POST', '/api/push/subscribe', bob, { endpoint: 'https://web.push.apple.com/a1', keys })).status).toBe(200);
     const rows = await sql`SELECT user_id FROM push_subscription`;
     expect(rows).toHaveLength(1);
+  });
+
+  it('keeps a valid time zone and refuses an unknown one', async () => {
+    const keys = { p256dh: 'k', auth: 'a' };
+    const endpoint = 'https://web.push.apple.com/tz';
+    expect((await call('POST', '/api/push/subscribe', ann, { endpoint, keys, tz: 'Mars/Olympus' })).status).toBe(400);
+    expect((await call('POST', '/api/push/subscribe', ann, { endpoint, keys, tz: 'Europe/Moscow' })).status).toBe(200);
+    expect((await call('POST', '/api/push/subscribe', ann, { endpoint, keys })).status).toBe(200); // an older app
+    expect(await sql`SELECT tz FROM push_subscription WHERE endpoint = ${endpoint}`).toEqual([{ tz: 'Europe/Moscow' }]);
+  });
+
+  it('turns the monthly report off per account', async () => {
+    expect((await call('PUT', '/api/settings/monthly-report', ann, { enabled: false })).status).toBe(200);
+    expect((await call('GET', '/api/settings', ann)).json.monthlyReport).toBe(false);
+    expect((await call('GET', '/api/settings', bob)).json.monthlyReport).toBe(true);
+    expect((await call('PUT', '/api/settings/monthly-report', ann, { enabled: 'no' })).status).toBe(400);
   });
 
   it("remembers the device's language for the push text", async () => {

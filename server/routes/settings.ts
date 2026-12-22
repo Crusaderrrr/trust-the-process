@@ -6,12 +6,13 @@ export function settingsRoutes(sql: Sql) {
   const app = privateRouter(sql);
 
   app.get('/', async (c) => {
-    const rows = await sql<{ default_rest_seconds: number; max_workout_minutes: number; template_start: string }[]>`
-      SELECT default_rest_seconds, max_workout_minutes, template_start FROM user_settings WHERE user_id = ${userId(c)}`;
+    const rows = await sql<{ default_rest_seconds: number; max_workout_minutes: number; template_start: string; monthly_report: boolean }[]>`
+      SELECT default_rest_seconds, max_workout_minutes, template_start, monthly_report FROM user_settings WHERE user_id = ${userId(c)}`;
     return c.json({
       defaultRestSeconds: rows[0]?.default_rest_seconds ?? 120,
       maxWorkoutMinutes: rows[0]?.max_workout_minutes ?? 240,
       templateStart: rows[0]?.template_start ?? 'sections',
+      monthlyReport: rows[0]?.monthly_report ?? true,
     });
   });
 
@@ -32,6 +33,16 @@ export function settingsRoutes(sql: Sql) {
     await sql`
       INSERT INTO user_settings (user_id, template_start) VALUES (${userId(c)}, ${data.mode})
       ON CONFLICT (user_id) DO UPDATE SET template_start = excluded.template_start`;
+    return c.json({ ok: true });
+  });
+
+  /** Whether this account is told on the 1st that last month's report is ready. */
+  app.put('/monthly-report', async (c) => {
+    const { data, error } = await parseBody(c, z.object({ enabled: z.boolean() }));
+    if (error) return error;
+    await sql`
+      INSERT INTO user_settings (user_id, monthly_report) VALUES (${userId(c)}, ${data.enabled})
+      ON CONFLICT (user_id) DO UPDATE SET monthly_report = excluded.monthly_report`;
     return c.json({ ok: true });
   });
 

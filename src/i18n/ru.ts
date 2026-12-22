@@ -65,6 +65,13 @@ export const ru: Record<string, string> = {
   'stats.mostUsed': 'Чаще всего',
   'stats.allExercises': 'Все упражнения',
   'stats.records': 'Последние рекорды',
+  'report.title': 'Отчёты за месяц',
+  'report.all': 'Все отчёты',
+  'report.new': 'Новый',
+  'report.empty': 'Первый отчёт появится, когда закончится месяц с тренировкой.',
+  'report.weeks': 'Тоннаж по неделям',
+  'report.best': 'Лучшая тренировка',
+  'report.records': 'Рекорды',
 
   // Names of built-in values
   'muscle.chest': 'Грудь',
@@ -467,6 +474,9 @@ export const ru: Record<string, string> = {
   'settings.maxWorkoutHint': 'Если тренировка идёт дольше, приложение спросит, продолжаете ли вы.',
   'settings.templateStart': 'По шаблону',
   'settings.templateStartTitle': 'Начинать по шаблону с',
+  'settings.notifications': 'Уведомления',
+  'settings.monthlyReport': 'Отчёт за месяц',
+  'settings.monthlyReportHint': '1-го числа придёт уведомление о готовом отчёте за прошлый месяц.',
   'templateStart.sections': 'Пустые разделы',
   'templateStart.sectionsHint': 'Упражнение для каждого раздела выбирается во время тренировки.',
   'templateStart.last': 'Прошлая тренировка',

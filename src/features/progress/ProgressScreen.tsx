@@ -2,11 +2,13 @@ import { useState } from 'react';
 import Icon from '../../components/Icon';
 import { GlassCard, LinkButton, PageHeader, Row, Segmented } from '../../components/ui';
 import { parseLocalDate, today, type Period } from '../../domain/dates';
-import { RANGES, rangePeriod, type Range } from '../../domain/progress';
+import { distribution, inPeriod } from '../../domain/distribution';
+import { previousPeriod, RANGES, rangePeriod, type Range } from '../../domain/progress';
 import { dateLocale, t } from '../../i18n';
 import { MostUsed, RecentRecords, Streak } from './Highlights';
 import MuscleDistribution from './MuscleDistribution';
 import RangeSheet from './RangeSheet';
+import { LatestReport } from './ReportsScreen';
 import Summary from './Summary';
 import TonnageChart from './TonnageChart';
 import { useExerciseMap } from './useExerciseMap';
@@ -36,6 +38,10 @@ export default function ProgressScreen() {
   const [picking, setPicking] = useState(false);
   const select = (s: Selection) => setSelection((remembered = s));
   const period = typeof selection === 'string' ? rangePeriod(selection, today()) : selection;
+  const compared = data && distribution(data.history, period);
+  const before = previousPeriod(period);
+  const prsIn = (p: Period | null) =>
+    p && data ? inPeriod(data.history, p).reduce((sum, w) => sum + (data.prs.get(w.id) ?? 0), 0) : 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,7 +59,7 @@ export default function ProgressScreen() {
           {t('history.empty')}
         </div>
       )}
-      {data && data.history.length > 0 && (
+      {data && compared && data.history.length > 0 && (
         <>
           <Segmented
             size="lg"
@@ -66,12 +72,13 @@ export default function ProgressScreen() {
               <Row icon="calendar" iconBg="ui-row-accent" title={periodLabel(period)} onClick={() => setPicking(true)} chevron />
             </div>
           </GlassCard>
-          <Summary history={data.history} prs={data.prs} period={period} />
+          <Summary {...compared} prs={prsIn(period)} previousPrs={prsIn(before)} />
           <TonnageChart workouts={data.history} period={period} />
           <Streak dates={data.history.map((w) => w.date)} />
+          <LatestReport dates={data.history.map((w) => w.date)} />
           {exercises && <MostUsed sessions={data.sessions} exercises={exercises} />}
           {exercises && <RecentRecords sessions={data.sessions} exercises={exercises} />}
-          <MuscleDistribution history={data.history} period={period} />
+          <MuscleDistribution {...compared} />
         </>
       )}
       {picking && <RangeSheet initial={period} onApply={select} onClose={() => setPicking(false)} />}

@@ -11,6 +11,11 @@ export function requestNotificationPermission() {
   else void syncPush();
 }
 
+/** On app start: keeps the server's record of this device (language, time zone) current. */
+export function syncPushIfAllowed() {
+  if ('Notification' in window) void syncPush();
+}
+
 // While the app is closed iOS runs no timers, so the server sends the "time's up" as a Web Push.
 // This registers the device with the server: once per page load, and only with permission.
 let synced = false;
@@ -27,7 +32,9 @@ async function syncPush() {
       sub = null;
     }
     sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromBase64Url(publicKey) });
-    await api('POST', '/push/subscribe', { ...sub.toJSON(), lang }); // the server sends the push in this language
+    // the server writes the push in this language, and times the monthly report by this zone
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    await api('POST', '/push/subscribe', { ...sub.toJSON(), lang, tz });
     synced = true;
   } catch (e) {
     console.error('push subscription failed', e);
