@@ -174,7 +174,7 @@ export const ru: Record<string, string> = {
   'tpl.resetConfirm': 'Заменить ваши изменения шаблоном по умолчанию?',
   'tpl.delete': 'Удалить шаблон',
   'tpl.deleteConfirm': 'Удалить шаблон «{name}»?',
-  'theme.original': 'Классика',
+  'theme.original': 'Лайм',
   'theme.amber': 'Янтарь',
   'theme.terracotta': 'Терракота',
   'theme.midnight': 'Полночь',

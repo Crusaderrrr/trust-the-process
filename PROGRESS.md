@@ -399,3 +399,6 @@ Live URL: https://crusaderrrr.github.io/
 - [x] A device with no saved theme starts in Mono; one that has run the app before keeps the theme it has
 - [x] New white-on-black logo for the favicon, app icons, login screen and splash (`ttp-logo.png`, 512 px)
 - [ ] Check in the browser and on the phone (an installed app needs re-adding to show the new icon)
+
+## 0.29.2 — The Original theme is called Lime
+- [x] Label only (Лайм in Russian); its id stays `original`, so a saved choice still applies

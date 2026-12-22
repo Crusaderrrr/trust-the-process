@@ -171,7 +171,7 @@ export const en = {
   'tpl.resetConfirm': 'Replace your changes with the default template?',
   'tpl.delete': 'Delete template',
   'tpl.deleteConfirm': 'Delete the template "{name}"?',
-  'theme.original': 'Original',
+  'theme.original': 'Lime',
   'theme.amber': 'Amber',
   'theme.terracotta': 'Terracotta',
   'theme.midnight': 'Midnight',
