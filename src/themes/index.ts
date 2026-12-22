@@ -19,13 +19,14 @@ export const THEMES = [
 export type ThemeId = (typeof THEMES)[number]['id'];
 
 const KEY = 'theme';
+const DEFAULT: ThemeId = 'mono';
 
 export function getTheme(): ThemeId {
   try {
     const saved = localStorage.getItem(KEY);
-    return THEMES.find((t) => t.id === saved)?.id ?? THEMES[0].id;
+    return THEMES.find((t) => t.id === saved)?.id ?? DEFAULT;
   } catch {
-    return THEMES[0].id; // storage blocked
+    return DEFAULT; // storage blocked
   }
 }
 
