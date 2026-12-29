@@ -1,4 +1,6 @@
 import { api } from '../api/client';
+import { aiSummary, summaryStart, type SummaryWeeks } from '../domain/aiSummary';
+import { today } from '../domain/dates';
 import { buildExport, parseExport } from '../domain/dataExport';
 import type { Exercise } from '../domain/exercises';
 import { guessExercise, HEVY_RENAMED, importGrip, parseHevy, type ImportWorkout } from '../domain/hevyImport';
@@ -15,6 +17,18 @@ export async function exportData(): Promise<string> {
   for (const h of history) workouts.push((await api<{ workout: WorkoutDetail }>('GET', `/workouts/${h.id}`)).workout);
   const exercises = await api<Exercise[]>('GET', '/exercises');
   return buildExport(workouts, exercises, new Date());
+}
+
+/** The last weeks as text for the user's AI assistant; null if nothing was logged in them. */
+export async function exportAiSummary(weeks: SummaryWeeks, replyIn?: string): Promise<string | null> {
+  const now = today();
+  const from = summaryStart(weeks, now);
+  const history = await api<HistoryItem[]>('GET', '/history');
+  const workouts: WorkoutDetail[] = [];
+  for (const h of history.filter((x) => x.date >= from)) {
+    workouts.push((await api<{ workout: WorkoutDetail }>('GET', `/workouts/${h.id}`)).workout);
+  }
+  return aiSummary(workouts, weeks, now, replyIn);
 }
 
 /** Stable UUID from the workout key, so importing the same file twice overwrites instead of duplicating. */

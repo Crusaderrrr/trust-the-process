@@ -17,6 +17,7 @@ import { getMonthlyReport, setMonthlyReport } from '../../repositories/monthlyRe
 import { requestNotificationPermission } from '../workout/notify';
 import { applyTheme, getTheme, THEMES } from '../../themes';
 import { useAuth } from '../auth/AuthGate';
+import AiSummarySheet from './AiSummarySheet';
 import InviteSheet from './InviteSheet';
 import { dateLocale, lang, LANGUAGES, setLang, t, tn, type Lang } from '../../i18n';
 
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
   const monthlyReport = useDbQuery(getMonthlyReport, [], { key: 'monthly-report' });
   const { user, logout } = useAuth();
   const [inviteSheet, setInviteSheet] = useState(false);
+  const [aiSheet, setAiSheet] = useState(false);
   const [importMsg, setImportMsg] = useState('');
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -202,6 +204,9 @@ export default function SettingsScreen() {
         <Button size="lg" disabled={importing} icon={<Icon name="upload" className="h-5 w-5 text-green-500" />} onClick={() => void runExport()}>
           {t('data.export')} <span className="text-neutral-500">(JSON)</span>
         </Button>
+        <Button size="lg" icon={<Icon name="trending" className="h-5 w-5 text-green-500" />} onClick={() => setAiSheet(true)}>
+          {t('ai.title')}
+        </Button>
         <Button size="lg" disabled={importing} icon={<Icon name="download" className="h-5 w-5 text-green-500" />} onClick={() => fileInput.current?.click()}>
           {t('data.import')} <span className="text-neutral-500">{t('data.importFormats')}</span>
         </Button>
@@ -249,6 +254,7 @@ export default function SettingsScreen() {
       </section>
 
       {inviteSheet && <InviteSheet onClose={() => setInviteSheet(false)} />}
+      {aiSheet && <AiSummarySheet onClose={() => setAiSheet(false)} />}
 
       {maxSheet && (
         <Sheet title={t('settings.maxWorkout')} onClose={() => setMaxSheet(false)}>

@@ -426,3 +426,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.29.8 — Grip list is less see-through
 - [x] The workout card's grip list is nearly solid
 - [ ] Check in the browser and on the phone
+
+## 0.30.0 — Summary for your AI
+- [x] Settings → Data: the last 4 or 12 weeks as a short text to copy or share into the user's own assistant (sessions per exercise and grip, 1RM trend, weekly sets per muscle, notes)
+- [ ] Check in the browser and on the phone
