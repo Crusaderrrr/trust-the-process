@@ -14,6 +14,7 @@ import { useDays } from '../calendar/useDays';
 import { formatDate } from '../history/HistoryScreen';
 import { dateLocale, lang, t } from '../../i18n';
 import TemplateSheet from '../templates/TemplateSheet';
+import { hideSplash } from '../../splash';
 
 /** "Wed 25 Nov". English uses en-US: its short names are always three letters (en-GB says "Sept"). */
 const headerDate = (date: string) => {
@@ -54,7 +55,13 @@ export default function TodayScreen() {
     const timer = setTimeout(() => setTimedOut(true), 1500);
     return () => clearTimeout(timer);
   }, []);
-  const entrance = !rise ? '' : loaded || timedOut ? 'rise-in' : 'rise-wait';
+  // The cards rise as the launch splash fades, not hidden behind it.
+  const ready = loaded || timedOut;
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (ready) void hideSplash().then(() => setRevealed(true));
+  }, [ready]);
+  const entrance = !rise ? '' : revealed ? 'rise-in' : 'rise-wait';
 
   // Creating the workout refetches `active` at once, which swapped Start for Continue in view just
   // before the workout opened. Keep Start until this screen goes; Continue shows on the next visit.

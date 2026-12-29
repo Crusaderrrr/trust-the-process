@@ -418,3 +418,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.29.6 — Grip icons are back
 - [x] The workout card's grip list draws each grip's icon again (a Glisse menu instead of the system picker); the progress screen's grip chips have them too
 - [ ] Check in the browser and on the phone
+
+## 0.29.7 — Launch splash
+- [x] The logo on black shows from the first paint, fading in, and fades out once the first screen is ready; Today's cards rise as it goes
+- [ ] Check in the browser and on the phone (cold start of the installed app)

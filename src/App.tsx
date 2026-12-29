@@ -27,6 +27,7 @@ import ProgramsScreen from './features/templates/ProgramsScreen';
 import ExerciseProgressScreen from './features/progress/ExerciseProgressScreen';
 import ActiveWorkoutScreen from './features/workout/ActiveWorkoutScreen';
 import { t } from './i18n';
+import { hideSplash } from './splash';
 import { loadExerciseNames } from './repositories/exerciseNames';
 
 export default function App() {
@@ -39,6 +40,10 @@ export default function App() {
   useLayoutEffect(() => {
     if (navigation === 'PUSH') main.current?.scrollTo(0, 0);
   }, [pathname, navigation]);
+  // Today takes the splash down itself, once its data is in; any other first page does it at once.
+  useEffect(() => {
+    if (pathname !== '/') void hideSplash();
+  }, [pathname]);
   // Keep the offline copies of "Previous" and of the latest notes fresh.
   useEffect(() => {
     void refreshLastSets();

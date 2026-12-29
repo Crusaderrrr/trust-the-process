@@ -11,6 +11,7 @@ import { forgetPrograms } from '../../repositories/programs';
 import { forgetTemplateStart } from '../../repositories/templateStart';
 import { t } from '../../i18n';
 import { getTheme, showTheme } from '../../themes';
+import { hideSplash } from '../../splash';
 
 const LAST_USER_KEY = 'ttp.lastUser';
 
@@ -104,6 +105,7 @@ function AuthScreen({ onAuthed }: { onAuthed: (user: authApi.User) => void }) {
   const [invite, setInvite] = useState(linkInvite ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  useEffect(() => void hideSplash(), []);
   // Signed out, the page is Mono; the device's own theme comes back once in.
   useLayoutEffect(() => {
     showTheme('mono');
