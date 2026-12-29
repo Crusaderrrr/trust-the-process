@@ -422,3 +422,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.29.7 — Launch splash
 - [x] The logo on black shows from the first paint, fading in, and fades out once the first screen is ready; Today's cards rise as it goes
 - [ ] Check in the browser and on the phone (cold start of the installed app)
+
+## 0.29.8 — Grip list is less see-through
+- [x] The workout card's grip list is nearly solid
+- [ ] Check in the browser and on the phone

@@ -106,6 +106,10 @@ body .grip-menu > .lg-button[data-icon='only'] {
 body .grip-menu .lg-menu-card {
   width: 240px;
 }
+/* Nearly solid: the sets underneath showed through the list and made it hard to read. */
+body .grip-menu .lg-menu-surface.lg-glass {
+  --lg-glass: color-mix(in srgb, var(--color-neutral-900) 92%, transparent);
+}
 /* Bigger than Glisse's 18px menu icons: the hand positions have to be told apart. */
 body .grip-menu .lg-menu-icon,
 body .grip-menu .lg-menu-icon > svg {
