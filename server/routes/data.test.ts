@@ -205,6 +205,16 @@ describe('exercise library', () => {
     expect((await call('PUT', '/api/settings/max-workout', ann, { minutes: 90.5 })).status).toBe(400);
   });
 
+  it('remembers per account what was seen of the guide', async () => {
+    expect((await call('GET', '/api/settings/guide', ann)).json).toEqual({ seen: [] });
+    expect((await call('PUT', '/api/settings/guide', ann, { add: ['welcome', 'hint:grips'] })).status).toBe(200);
+    await call('PUT', '/api/settings/guide', ann, { add: ['welcome', 'new:ai'] });
+    const seen = (await call('GET', '/api/settings/guide', ann)).json.seen as string[];
+    expect([...seen].sort()).toEqual(['hint:grips', 'new:ai', 'welcome']);
+    expect((await call('GET', '/api/settings/guide', bob)).json).toEqual({ seen: [] });
+    expect((await call('PUT', '/api/settings/guide', ann, { add: ['Not a key'] })).status).toBe(400);
+  });
+
   it('keeps what template workouts start with per account', async () => {
     expect((await call('PUT', '/api/settings/template-start', ann, { mode: 'last' })).status).toBe(200);
     expect((await call('GET', '/api/settings', ann)).json.templateStart).toBe('last');

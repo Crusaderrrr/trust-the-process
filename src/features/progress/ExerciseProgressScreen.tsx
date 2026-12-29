@@ -26,6 +26,7 @@ import {
 } from '../../repositories/exercises';
 import { sessionsByExercise } from '../../repositories/progress';
 import ExercisePicker from '../exercises/ExercisePicker';
+import Hint from '../guide/Hint';
 import { photoToDataUrl } from '../exercises/photo';
 import RenameExerciseSheet from '../exercises/RenameExerciseSheet';
 import { formatDate } from '../history/HistoryScreen';
@@ -134,6 +135,8 @@ function Exercise({ id }: { id: number }) {
           aria-label={exercise.favorite ? t('exercise.unfavourite') : t('exercise.favourite')}
         />
       </div>
+
+      {!!exercise.isCustom && !catalogId && id > 0 && <Hint id="own" />}
 
       {catalogId && (
         <Segmented

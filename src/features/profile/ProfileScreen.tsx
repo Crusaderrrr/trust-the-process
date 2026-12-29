@@ -73,6 +73,15 @@ export default function ProfileScreen() {
           <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
         </Link>
       </GlassCard>
+      <GlassCard interactive>
+        <Link to="/guide" className="flex items-center gap-3 px-4 py-3">
+          <span className="ui-row-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+            <Icon name="search" className="h-[18px] w-[18px]" />
+          </span>
+          <span className="flex-1 font-medium">{t('guide.title')}</span>
+          <Icon name="chevronRight" className="h-5 w-5 text-neutral-600" />
+        </Link>
+      </GlassCard>
     </div>
   );
 }

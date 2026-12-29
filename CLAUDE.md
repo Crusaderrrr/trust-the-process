@@ -41,6 +41,10 @@ Test account `dev` on the running app (production DB, not admin): log in there t
 - `npm run seed:dev` resets its workouts to fresh test data through the API, and can't touch other
   accounts (`server/dev-seed.ts`).
 
+## Guide
+- A new user-facing feature gets an entry in `src/domain/guide.ts` and its text in both languages, in the
+  same change. Simple features get a line; our own ones get the steps.
+
 ## Architecture rules
 - UI → `src/repositories/` → `src/api/client.ts` → Hono routes in `server/routes/` → Postgres.
   SQL only in `server/` (migrations in `server/migrations/`, never edit an applied one).

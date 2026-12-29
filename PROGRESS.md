@@ -430,3 +430,8 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.30.0 — Summary for your AI
 - [x] Settings → Data: the last 4 or 12 weeks as a short text to copy or share into the user's own assistant (sessions per exercise and grip, 1RM trend, weekly sets per muscle, notes)
 - [ ] Check in the browser and on the phone
+
+## 0.31.0 — Guide
+- [x] New accounts get three welcome cards on Today; four one-time hints (programs, grips, own exercises, progress); Profile → Guide lists every feature; features added later show as "New in the app"
+- [x] What was seen is stored on the account (migration 022); existing accounts get no welcome
+- [ ] Check in the browser and on the phone (Guide → Show the welcome again)

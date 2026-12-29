@@ -14,6 +14,10 @@ import { useDays } from '../calendar/useDays';
 import { formatDate } from '../history/HistoryScreen';
 import { dateLocale, lang, t } from '../../i18n';
 import TemplateSheet from '../templates/TemplateSheet';
+import Welcome from '../guide/Welcome';
+import WhatsNew from '../guide/WhatsNew';
+import { WELCOME } from '../../domain/guide';
+import { useGuideSeen } from '../../repositories/guide';
 import { hideSplash } from '../../splash';
 
 /** "Wed 25 Nov". English uses en-US: its short names are always three letters (en-GB says "Sept"). */
@@ -43,6 +47,10 @@ export default function TodayScreen() {
   const weekDone = week.filter((d) => d.status === 'done').length;
 
   const [picking, setPicking] = useState(false);
+  // Latched: replayed from the Guide, or dismissed, it is the sheet itself that decides when it goes.
+  const seen = useGuideSeen();
+  const [welcome, setWelcome] = useState(false);
+  if (!welcome && seen && !seen.has(WELCOME)) setWelcome(true);
 
   // Rise in only once the data is here: started at mount, the cards animated while the cold app was
   // still busy (the frames were dropped, so they just appeared) and the late "Last workout" card was
@@ -83,6 +91,8 @@ export default function TodayScreen() {
         title={t('tab.today')}
         subtitle={headerDate(day)}
       />
+
+      <WhatsNew />
 
       <GlassCard>
         <section className="ui-hero flex flex-col gap-4 p-4">
@@ -168,6 +178,7 @@ export default function TodayScreen() {
         </section>
       )}
 
+      {welcome && revealed && <Welcome onClose={() => setWelcome(false)} />}
       {picking && <TemplateSheet onStart={start} onClose={() => setPicking(false)} />}
     </div>
   );

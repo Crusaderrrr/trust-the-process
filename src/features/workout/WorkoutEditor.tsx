@@ -25,6 +25,7 @@ import { cachedLastNotes, getLastNotes } from '../../repositories/lastNotes';
 import { getTemplateColors } from '../../repositories/templates';
 import { fillSlot, getRun } from '../../repositories/templateRun';
 import ExercisePicker from '../exercises/ExercisePicker';
+import Hint from '../guide/Hint';
 import ExerciseCard from './ExerciseCard';
 import FinishSheet, { resolvableSets } from './FinishSheet';
 import LongWorkoutSheet from './LongWorkoutSheet';
@@ -132,6 +133,7 @@ export default function WorkoutEditor({ workout, mode }: { workout: WorkoutDetai
         }`}
       >
         {mode === 'edit' && <EditFields workout={workout} />}
+        {workout.exercises.some((e) => e.grip) && <Hint id="grips" />}
 
         {layout?.rows.map(({ slot, name, we }) =>
           we ? (

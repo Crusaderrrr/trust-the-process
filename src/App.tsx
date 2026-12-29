@@ -23,6 +23,7 @@ import CalendarScreen from './features/calendar/CalendarScreen';
 import ProfileScreen from './features/profile/ProfileScreen';
 import ExercisesScreen from './features/exercises/ExercisesScreen';
 import SettingsScreen from './features/settings/SettingsScreen';
+import GuideScreen from './features/guide/GuideScreen';
 import ProgramsScreen from './features/templates/ProgramsScreen';
 import ExerciseProgressScreen from './features/progress/ExerciseProgressScreen';
 import ActiveWorkoutScreen from './features/workout/ActiveWorkoutScreen';
@@ -87,6 +88,7 @@ export default function App() {
           <Route path="/exercises" element={<ExercisesScreen />} />
           <Route path="/exercises/:id" element={<ExerciseProgressScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/guide" element={<GuideScreen />} />
           <Route path="/programs" element={<ProgramsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

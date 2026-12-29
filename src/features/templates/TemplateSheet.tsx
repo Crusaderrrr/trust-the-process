@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from 'glisse';
 import Icon from '../../components/Icon';
+import Hint from '../guide/Hint';
 import Sheet from '../../components/Sheet';
 import { GlassCard } from '../../components/ui';
 import type { ProgramTemplate } from '../../domain/programs';
@@ -41,6 +42,7 @@ export default function TemplateSheet({
         onClose={onClose}
         leading={<Button icon={<Icon name="plan" className="h-5 w-5" />} aria-label={t('programs.choose')} onClick={() => setChoosing(true)} />}
       >
+        {!pickOnly && <Hint id="programs" className="mb-3" />}
         {active.templates.length === 0 ? (
           <p className="py-6 text-center text-sm text-neutral-500">{t('programs.empty')}</p>
         ) : (

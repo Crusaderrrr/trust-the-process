@@ -78,6 +78,24 @@ export function settingsRoutes(sql: Sql) {
     return c.json({ ok: true });
   });
 
+  /** What the account has seen of the guide: welcome, hints, announced features. */
+  app.get('/guide', async (c) => {
+    const rows = await sql<{ guide_seen: string[] }[]>`SELECT guide_seen FROM user_settings WHERE user_id = ${userId(c)}`;
+    return c.json({ seen: rows[0]?.guide_seen ?? [] });
+  });
+
+  app.put('/guide', async (c) => {
+    const key = z.string().max(40).regex(/^[a-z]+(:[a-z]+)?$/);
+    const { data, error } = await parseBody(c, z.object({ add: z.array(key).max(100) }));
+    if (error) return error;
+    // the slice bounds what made-up keys could grow the row to
+    await sql`
+      INSERT INTO user_settings (user_id, guide_seen) VALUES (${userId(c)}, ${data.add})
+      ON CONFLICT (user_id) DO UPDATE
+      SET guide_seen = (ARRAY(SELECT DISTINCT unnest(user_settings.guide_seen || excluded.guide_seen)))[1:200]`;
+    return c.json({ ok: true });
+  });
+
   app.get('/avatar', async (c) => {
     const rows = await sql<{ avatar: string | null }[]>`SELECT avatar FROM user_settings WHERE user_id = ${userId(c)}`;
     return c.json({ avatar: rows[0]?.avatar ?? null });

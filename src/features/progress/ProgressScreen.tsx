@@ -6,6 +6,7 @@ import { distribution, inPeriod } from '../../domain/distribution';
 import { previousPeriod, RANGES, rangePeriod, type Range } from '../../domain/progress';
 import { dateLocale, t } from '../../i18n';
 import { MostUsed, RecentRecords, Streak } from './Highlights';
+import Hint from '../guide/Hint';
 import MuscleDistribution from './MuscleDistribution';
 import RangeSheet from './RangeSheet';
 import { LatestReport } from './ReportsScreen';
@@ -70,6 +71,7 @@ export default function ProgressScreen() {
               onValueChange={(r) => select(r as Range)}
             />
           </div>
+          <Hint id="reports" />
           <GlassCard>
             <div className="overflow-hidden">
               <Row icon="calendar" iconBg="ui-row-accent" title={periodLabel(period)} onClick={() => setPicking(true)} chevron />

@@ -14,7 +14,7 @@ Feature work that isn't done yet. The plan to go public is in `ROADMAP.md`; what
 - [ ] A monthly goal (workouts or tonnage) shown in the report
 
 ## First-run guide
-- [ ] One-time guide when the user first opens the app, showing that the main features of other apps
+- [x] One-time guide when the user first opens the app, showing that the main features of other apps
   are here: start an empty workout or from a template, the usual exercises, our grips, import from
   Hevy. Idea: a few full-screen cards with Next and Skip.
 

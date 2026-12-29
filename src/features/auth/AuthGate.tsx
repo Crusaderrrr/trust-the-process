@@ -3,6 +3,7 @@ import * as authApi from '../../api/auth';
 import { isNetworkError } from '../../api/client';
 import { Button, Input } from 'glisse';
 import { clearQueryCache } from '../../hooks/useDbQuery';
+import { forgetGuide } from '../../repositories/guide';
 import { forgetExercises } from '../../repositories/exerciseCache';
 import { forgetLastNotes } from '../../repositories/lastNotes';
 import { forgetLastSets } from '../../repositories/lastSets';
@@ -67,6 +68,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   const onAuthed = useCallback((user: authApi.User) => {
     clearQueryCache(); // a session that expired may be followed by a different account
+    forgetGuide();
     remember(user);
     setGate({ status: 'user', user });
   }, []);
@@ -79,6 +81,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     forgetPrograms();
     forgetLastTemplates();
     forgetTemplateStart();
+    forgetGuide();
     // Caches and route state all belong to the previous account.
     location.reload();
   }, []);
