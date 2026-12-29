@@ -514,6 +514,8 @@ export const ru: Record<string, string> = {
   'data.exporting': 'Экспорт…',
   'data.exported': 'Экспорт готов.',
   'data.exportFailed': 'Ошибка экспорта: {error}',
+  'guide.preview.mine': 'Ваше',
+  'guide.preview.library': 'Из библиотеки',
   'guide.title': 'Гид по приложению',
   'guide.open': 'Открыть',
   'guide.gotIt': 'Понятно',

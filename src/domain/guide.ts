@@ -1,6 +1,6 @@
 // Every feature the app explains, once. The welcome, the hints, the Guide page and "What's new" all read
-// from here. A new feature: add an entry, its `guide.<id>.title` / `.body` in both languages, and an id in
-// GuideId. It then shows as new to everyone already welcomed.
+// from here. A new feature: add an entry, its `guide.<id>.title` / `.body` in both languages, an id in
+// GuideId, and its icon and preview (features/guide; the types insist). It then shows as new to everyone already welcomed.
 
 export type GuideGroup = 'basics' | 'yours' | 'progress';
 export type GuideId =

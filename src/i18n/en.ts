@@ -495,6 +495,8 @@ export const en = {
   'data.exporting': 'Exporting…',
   'data.exported': 'Exported.',
   'data.exportFailed': 'Export failed: {error}',
+  'guide.preview.mine': 'Yours',
+  'guide.preview.library': 'Library',
   'guide.title': 'Guide',
   'guide.open': 'Open',
   'guide.gotIt': 'Got it',

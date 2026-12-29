@@ -435,3 +435,7 @@ Live URL: https://crusaderrrr.github.io/
 - [x] New accounts get three welcome cards on Today; four one-time hints (programs, grips, own exercises, progress); Profile → Guide lists every feature; features added later show as "New in the app"
 - [x] What was seen is stored on the account (migration 022); existing accounts get no welcome
 - [ ] Check in the browser and on the phone (Guide → Show the welcome again)
+
+## 0.31.1 — A guide that is less to read
+- [x] Each feature is one row with an icon; tapping it shows a small picture, the text and Open
+- [ ] Check in the browser and on the phone
