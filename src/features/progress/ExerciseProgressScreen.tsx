@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { Button } from 'glisse';
 import { confirmAsync } from '../../components/confirm';
+import GripIcon from '../../components/GripIcon';
 import Icon from '../../components/Icon';
 import MuscleIcon from '../../components/MuscleIcon';
 import { BackButton, Chip, GlassCard, LinkButton, Row, SectionTitle, Segmented } from '../../components/ui';
@@ -167,7 +168,7 @@ function Exercise({ id }: { id: number }) {
             {t('progress.allGrips')}
           </Chip>
           {usedGrips.map((g) => (
-            <Chip key={g} on={grip === g} onClick={() => setGrip(g)}>
+            <Chip key={g} on={grip === g} icon={<GripIcon grip={g} />} onClick={() => setGrip(g)}>
               {t(`grip.${g}`)}
             </Chip>
           ))}

@@ -414,3 +414,7 @@ Live URL: https://crusaderrrr.github.io/
 ## 0.29.5 — The active theme button is bigger
 - [x] The chosen theme pill rests at 110%, springing to it as part of the tap bounce
 - [ ] Check in the browser and on the phone
+
+## 0.29.6 — Grip icons are back
+- [x] The workout card's grip list draws each grip's icon again (a Glisse menu instead of the system picker); the progress screen's grip chips have them too
+- [ ] Check in the browser and on the phone

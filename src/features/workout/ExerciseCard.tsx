@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { Button, Menu, Select } from 'glisse';
+import { Button, Menu } from 'glisse';
 import { Link } from 'react-router';
 import ExerciseThumb from '../../components/ExerciseThumb';
 import Icon, { type IconName } from '../../components/Icon';
 import Sheet from '../../components/Sheet';
 import { Chip, GlassCard } from '../../components/ui';
 import { completeValues, SET_TYPES, setLabels, type SetType } from '../../domain/sets';
-import type { Grip } from '../../domain/exercises';
 import { setRecordFlags } from '../../domain/progress';
 import { formatRest, REST_OPTIONS } from '../../domain/workout';
 import { useDbQuery } from '../../hooks/useDbQuery';
@@ -29,6 +28,7 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '../../repositories/workouts';
+import GripMenu from './GripMenu';
 import { requestNotificationPermission } from './notify';
 import SetRow, { CARDIO_GRID, SET_GRID, SET_TYPE_COLOR } from './SetRow';
 import { t } from '../../i18n';
@@ -125,13 +125,11 @@ export default function ExerciseCard({
         {(withRest || we.grip) && (
           <div className="mt-2 flex flex-wrap gap-2">
             {we.grip && (
-              <Select
-                size="sm"
-                aria-label={t('grip.named', { grip: t(`grip.${we.grip}`) })}
+              <GripMenu
                 // a workout cached before 0.8.0 has no `grips`; offer every grip until it is reloaded
-                items={(we.grips ?? GRIPS).map((g) => ({ value: g, label: t('grip.named', { grip: t(`grip.${g}`) }) }))}
+                grips={we.grips ?? GRIPS}
                 value={we.grip}
-                onValueChange={(g) => void setGrip(workoutId, we.id, g as Grip)}
+                onChange={(g) => void setGrip(workoutId, we.id, g)}
               />
             )}
             {withRest && (

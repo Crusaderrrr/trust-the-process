@@ -95,6 +95,27 @@ body .lg-tab-bar .lg-tab-icon > svg {
 body :is(.lg-menu-surface, .lg-dialog-card).lg-glass {
   --lg-glass: var(--lg-field-glass);
 }
+/* The grip picker (GripMenu): Glisse's round icon button, widened into a pill with the grip's name. */
+body .grip-menu > .lg-button[data-icon='only'] {
+  width: auto;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+body .grip-menu .lg-menu-card {
+  width: 240px;
+}
+/* Bigger than Glisse's 18px menu icons: the hand positions have to be told apart. */
+body .grip-menu .lg-menu-icon,
+body .grip-menu .lg-menu-icon > svg {
+  width: 24px;
+  height: 24px;
+}
+/* A card of glass is its own layer: lift it while the list is open, so the next card doesn't cover it. */
+body .lg-glass:has(.grip-menu .lg-menu-card:not([data-phase='ahead'])) {
+  z-index: 1;
+}
 /* Glisse's label is always white, which reads poorly on a bright fill. */
 body .lg-button[data-variant='filled'] {
   color: var(--color-on-accent);
